@@ -36,3 +36,38 @@ Citizens can reply to a campaign SMS with a question. Kiola then:
 ## Goal
 
 Make institutional communication more responsive, accountable, and scalable, while keeping SMS as the familiar, widely-supported delivery channel.
+
+==========================================================================================
+
+## ## Project Finality
+
+Kiola Messenger is being developed as an official submission to the **Kiroween Hackathon 2026**.
+
+The primary objective is to build a complete, innovative, production-minded, and demonstrable product that maximizes its competitiveness across all five official judging criteria, each weighted equally at 20%.
+
+**Kiro must consistently consider these criteria throughout project planning, architecture, implementation, testing, and refinement:**
+
+1. **Potential Impact (20%)** — Solve a genuine communication problem for governments, NGOs, and citizens. Prioritize practical usefulness, accessibility, reliability, and real-world adoption potential.
+
+2. **Technological Implementation (20%)** — Demonstrate deep, meaningful use of Kiro throughout development. Leverage its relevant features, including specs, steering files, hooks, and AI-assisted workflows. Make Kiro's contributions visible, intentional, and technically justified.
+
+3. **Design (20%)** — Deliver a polished, intuitive, consistent, responsive, and professional product experience. The application must feel like a complete product rather than a technical prototype.
+
+4. **Innovation/Idea (20%)** — Emphasize Kiola's distinctive combination of campaign-aware bidirectional SMS, institution-controlled RAG, multi-tenant isolation, human-in-the-loop escalation, and actionable communication analytics. Demonstrate how these capabilities meaningfully improve existing communication approaches.
+
+5. **Presentation (20%)** — Ensure the product supports a compelling end-to-end demonstration. Core workflows must be functional, reliable, visually clear, and easy to explain in a demonstration video.
+
+### Development Principles
+
+- Prioritize features that directly strengthen the judging criteria.
+- Build functional, integrated workflows rather than disconnected demonstrations.
+- Maintain clean architecture, robust security, tenant isolation, and maintainable code.
+- Ensure the main user journey can be demonstrated end-to-end, including SMS simulation when necessary.
+- Use Kiro's capabilities strategically and preserve evidence of their meaningful contribution.
+- Avoid unnecessary complexity, unfinished features, and functionality that does not improve the product's value.
+- Treat accessibility, usability, and professional visual design as core requirements.
+- Ensure the implementation meets the hackathon's theme and required-tool eligibility conditions.
+
+**Ultimate Goal:** Deliver a compelling, functional, innovative, and professionally designed Kiola Messenger submission that demonstrates real-world impact, technical excellence, thoughtful Kiro integration, and a memorable product experience.
+
+**Official judging criteria:** https://kiroween.devpost.com/rules
