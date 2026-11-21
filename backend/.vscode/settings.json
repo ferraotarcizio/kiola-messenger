@@ -1,0 +1,8 @@
+{
+  "python.analysis.extraPaths": ["./app"],
+  "python.analysis.typeCheckingMode": "basic",
+  "python.defaultInterpreterPath": "python",
+  "files.exclude": {
+    "**/__pycache__": true
+  }
+}

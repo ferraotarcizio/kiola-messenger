@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+alembic
+psycopg[binary]
+pgvector
+pydantic-settings
+redis
+celery
+packaging
+python-dotenv
+pyjwt
+pwdlib[argon2]
+email-validator
+httpx

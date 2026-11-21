@@ -1,0 +1,54 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+const PHRASE = "Transforme anúncios institucionais em conversas reais.";
+const TYPING_SPEED_MS = 55;
+const HOLD_DURATION_MS = 6000;
+
+/**
+ * Brand/value-proposition panel. The headline types into view, stays fully visible
+ * for 6 seconds, then clears and types again — looping indefinitely.
+ */
+export function LoginSideBar() {
+  const [typedText, setTypedText] = useState("");
+  const [isTyping, setIsTyping] = useState(true);
+  const [cycleKey, setCycleKey] = useState(0);
+
+  useEffect(() => {
+    setTypedText("");
+    setIsTyping(true);
+    let charIndex = 0;
+
+    const typingInterval = setInterval(() => {
+      charIndex += 1;
+      setTypedText(PHRASE.slice(0, charIndex));
+
+      if (charIndex >= PHRASE.length) {
+        clearInterval(typingInterval);
+        setIsTyping(false);
+      }
+    }, TYPING_SPEED_MS);
+
+    return () => clearInterval(typingInterval);
+  }, [cycleKey]);
+
+  useEffect(() => {
+    if (isTyping) return;
+
+    const holdTimeout = setTimeout(() => {
+      setCycleKey((current) => current + 1);
+    }, HOLD_DURATION_MS);
+
+    return () => clearTimeout(holdTimeout);
+  }, [isTyping]);
+
+  return (
+    <div className="flex w-full items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-100 px-6 py-5">
+      <p className="text-center text-base font-medium text-neutral-500">
+        {typedText}
+        {isTyping && <span className="animate-pulse">|</span>}
+      </p>
+    </div>
+  );
+}

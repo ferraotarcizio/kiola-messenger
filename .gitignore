@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# IMPORTANT: never ignore the `.kiro/` directory (specs, steering, hooks).
+# The Kiroween rules require it in the repository; ignoring it can disqualify the submission.
+# ---------------------------------------------------------------------------
+
+# Environment variables / secrets (only the .env.example templates are committed)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Celery beat runtime files
+celerybeat-schedule*
+celerybeat.pid
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/dist/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+.vercel/
+
+# Docker volumes (local)
+db_data/
+minio_data/
+
+# Logs
+*.log
+
+# Editor (keep the shared settings.json files)
+**/.vscode/*
+!**/.vscode/settings.json
+
+# OS
+.DS_Store
+Thumbs.db
