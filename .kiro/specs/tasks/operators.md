@@ -323,7 +323,7 @@ register:  token -> sha256 -> SELECT invitation + institution FOR UPDATE
 
 ## Status
 
-- [ ] Backend: migration, models, services, routes
-- [ ] Backend: tests
-- [ ] Frontend: "Adicionar" menu entry
-- [ ] Docs: `development_endpoints.md`
+- [x] Backend: migration, models, services, routes
+- [ ] Backend: tests (`backend/tests/` is still empty; not written yet)
+- [x] Frontend: "Adicionar" menu entry
+- [x] Docs: `development_endpoints.md`

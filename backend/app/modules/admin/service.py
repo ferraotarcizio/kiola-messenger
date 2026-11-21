@@ -40,7 +40,7 @@ def _change_status(
     try:
         parsed_id = uuid.UUID(institution_id)
     except ValueError:
-        raise InstitutionNotFoundError(institution_id)
+        raise InstitutionNotFoundError(institution_id) from None
 
     institution = (
         db.query(Institution)

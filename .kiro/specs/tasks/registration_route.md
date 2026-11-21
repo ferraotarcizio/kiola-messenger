@@ -81,3 +81,11 @@ Future note — Admin model (not implemented in this task, for login design refe
   If User has multiple InstitutionMemberships -> generate_jwt(type="choose_institution").
 - MembershipRole enum gets a reserved value: ADMIN_MAJOR = "admin_major" (not assigned via
   InstitutionMembership — only via the Admin model above).
+
+## Status
+
+- [x] `validate_password` (6 to 20 characters, 1 special character, matches confirmation)
+- [x] Email verification code check
+- [x] `create_institution` (User, Institution and admin Membership in one transaction)
+- [x] `generate_jwt` (30 minutes); the token is returned as `access_token` in the response body
+- [x] `POST /institutions/institution-registration` returns the `{success, message, local}` envelope

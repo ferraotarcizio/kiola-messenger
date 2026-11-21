@@ -78,3 +78,11 @@ Notes:
 
 - All messages in English, per response_pattern.md steering.
 - Password check happens AFTER is_active/is_verified checks, per the agreed order (1-2-3-4).
+
+## Status
+
+- [x] `institution_registration` rejects an existing email with "User already exists!"
+- [x] `Admin` model and `AdminRole` enum (now in `app/modules/admin/`, with a migration)
+- [x] `POST /users/login` with the checks in order: user, active, verified, password
+- [x] JWT by type: `normal` (one membership), `choose_institution` (several), `super` (admin record)
+- [x] Failures return the `{success, message, local}` envelope

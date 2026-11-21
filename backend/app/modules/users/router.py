@@ -49,14 +49,14 @@ def request_email_verification(
     payload: EmailVerificationRequest, db: Session = Depends(get_db)
 ) -> EmailVerificationResponse:
     """Validate a Turnstile token and send a 6-digit email verification code."""
-    
+
     if not service.validate_turnstile_code(payload.turnstile_code):
         return EmailVerificationResponse(
             success=False,
             message="Invalid turnstile code!",
             local="email_verification",
         )
-    
+
     _verification, code = service.create_verification(db, payload.email)
 
     send_email_task.delay(

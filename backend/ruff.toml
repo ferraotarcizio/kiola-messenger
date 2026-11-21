@@ -1,0 +1,16 @@
+# Ruff (linter) configuration for the backend. Run from the repository root:
+#   python -m ruff check backend/app
+line-length = 100
+target-version = "py312"
+
+[lint]
+# E/W: pycodestyle, F: pyflakes (unused imports/variables, undefined names),
+# I: import sorting, B: likely bugs (flake8-bugbear).
+select = ["E", "W", "F", "I", "B"]
+ignore = [
+    "B008",  # FastAPI uses Depends()/Query()/Body() in argument defaults by design
+]
+
+[lint.per-file-ignores]
+"alembic/versions/*" = ["E501", "I001", "W291"]  # auto-generated migrations
+"alembic/env.py" = ["I001"]  # model imports must stay in the order Alembic needs

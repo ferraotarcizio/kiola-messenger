@@ -36,3 +36,11 @@ Registration Models — Task 1 (Models)
    Kiro error: "
    A problem occurred: Cannot read properties of undefined (reading 'length')"
    ========================================================================================
+
+## Status
+
+- [x] `User` model (`app/modules/users/models.py`)
+- [x] `Institution` model (`app/modules/institutions/models.py`; `country` was later replaced by `country_id`, see `countries.md`)
+- [x] `InstitutionMembership` model with `UNIQUE(user_id, institution_id)`
+- [x] Enums stored as VARCHAR (`native_enum=False`)
+- [x] Alembic migration `ad735f1e3c67`

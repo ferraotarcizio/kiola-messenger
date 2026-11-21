@@ -60,7 +60,7 @@ PROFILE_ROLES = INSTITUTION_ROLES | {"admin_major"}
 def get_caller_identity(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
 ) -> CallerIdentity:
-    """FastAPI dependency: return `user_id`, `role` and (when it exists) `institution_id` from the JWT.
+    """FastAPI dependency: return `user_id`, `role` and `institution_id` (if any) from the JWT.
 
     `institution_id` is required for `admin` and `operator` (`institution_details.id`).
     Raises HTTP 401 (standard Kiola envelope) when the token is missing, invalid, expired,
@@ -87,7 +87,7 @@ def get_caller_identity(
                 raise unauthorised
             institution_id = uuid.UUID(str(institution_details.get("id")))
     except ValueError:
-        raise unauthorised
+        raise unauthorised from None
 
     return CallerIdentity(user_id=user_id, role=role, institution_id=institution_id)
 
@@ -115,4 +115,4 @@ def get_caller_institution_id(
     try:
         return uuid.UUID(str(institution_details.get("id")))
     except ValueError:
-        raise unauthorised
+        raise unauthorised from None

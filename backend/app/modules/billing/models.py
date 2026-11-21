@@ -6,7 +6,6 @@ from sqlalchemy import Enum, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, UUIDPrimaryKeyMixin
-
 from app.modules.billing.enums import CountryStatus
 
 if TYPE_CHECKING:

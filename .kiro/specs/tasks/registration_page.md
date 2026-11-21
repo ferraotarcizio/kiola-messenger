@@ -90,3 +90,13 @@ frontend/.env.local / .env.example (new)
 - NEXT_PUBLIC_API_BASE_URL — backend base URL (e.g. http://localhost:8000/api/v1)
 - NEXT_PUBLIC_TURNSTILE_SITE_KEY — Cloudflare Turnstile site key (test key for now,
   same value as backend TURNSTILE_SITE_KEY)
+
+## Status
+
+- [x] Step 1: `EmailVerificationForm.tsx` (email, terms checkbox, Turnstile, "Obter código")
+- [x] Step 2: `VerificationCodeDialog.tsx`
+- [x] Step 3: `InstitutionDetailsForm.tsx` (the country field is now a dropdown of countries, see `countries.md`)
+- [x] Hooks `useEmailVerification` and `useInstitutionRegistration`
+- [x] `lib/api/client.ts`, `users.ts`, `institutions.ts` and the auth types
+- [x] `app/api/auth/session/route.ts` (httpOnly cookie)
+- [x] `frontend/.env.example`

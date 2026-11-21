@@ -77,3 +77,11 @@ Verification code re-request rule:
 
 - If a pending, non-expired Verification already exists for the same email, it is
   invalidated (status -> inactive) before creating the new pending one.
+
+## Status
+
+- [x] `Verification` model and migration
+- [x] Service functions (`validate_turnstile_code`, `invalidate_pending_verifications`, code generation, hash and verify)
+- [x] `POST /users/email-verification`
+- [x] Email integration (`app/integrations/email/`) and Celery task (`app/workers/email_tasks.py`)
+- [x] Turnstile integration (`app/integrations/turnstile/`)

@@ -37,4 +37,10 @@ Location: frontend/src/styles/
      root layout's <body> className. No separate "fonts.tsx" component — this is Next.js
      convention, not a widget tree.
 
+## Status
 
+- [x] `Button.tsx` (variants `primary`, `text`, `action`, with `loading`)
+- [x] `TextField.tsx` (text, email, password, number and multiline)
+- [x] `Dropdown.tsx`
+- [x] `Checkbox.tsx`
+- [x] Theme: Tailwind v4 palette and font tokens in `app/globals.css` (no `tailwind.config.ts` is needed in v4), fonts in `app/layout.tsx`

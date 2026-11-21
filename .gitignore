@@ -1,8 +1,3 @@
-# ---------------------------------------------------------------------------
-# IMPORTANT: never ignore the `.kiro/` directory (specs, steering, hooks).
-# The Kiroween rules require it in the repository; ignoring it can disqualify the submission.
-# ---------------------------------------------------------------------------
-
 # Environment variables / secrets (only the .env.example templates are committed)
 .env
 .env.*

@@ -84,7 +84,7 @@ class Security:
                         "message": "Unauthorised access.",
                         "local": "permission",
                     },
-                )
+                ) from None
 
             role = token_payload.get("role")
             if role != permission:

@@ -55,3 +55,8 @@ Location: `frontend/src/app/dashboard/countries/list/page.tsx`
 
 - No changes to `Button.tsx` or `ListItems.tsx` behavior.
 - No new API endpoints — reuses `deactivateCountry` / `reactivateCountry`.
+
+## Status
+
+- [x] `Confirmation.tsx` created (`open`, `text`, `onConfirm`, `onCancel`, `loading`)
+- [x] Countries list page uses `Confirmation` for "Ativar" / "Desativar"

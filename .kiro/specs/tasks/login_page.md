@@ -71,3 +71,11 @@ Notes:
   remain in English, per project convention.
 - "Esqueci minha senha" has no backend endpoint yet — button can be non-functional or
   link to a placeholder route for now; full password recovery is a future task.
+
+## Status
+
+- [x] `app/page.tsx` boilerplate removed; `/` redirects to `/login` (`proxy.ts`)
+- [x] Login page layout (`app/login/page.tsx`); the top bar uses the shared `common/Menu` instead of a separate `LoginMenu`
+- [x] `LoginSideBar.tsx`
+- [x] `LoginForm.tsx`
+- [x] `hooks/useLogin.ts`, `loginUser()` in `lib/api/users.ts` and the login types in `types/auth.ts`

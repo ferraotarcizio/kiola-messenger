@@ -73,7 +73,7 @@ with `status = active`.
 - [x] Router implemented (list, add, reactivate, deactivate)
 - [x] Admin-only routes protected with `Security.permission("admin_major")`
 - [x] Alembic migration created (`1bc79f618e73_create_countries_table_and_link_.py`)
-- [ ] Data populated
+- [x] Data populated
 
 ### Bug Fix: `countries` table never created
 

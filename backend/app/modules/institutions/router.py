@@ -154,7 +154,7 @@ def list_operators(
 def register_operator(
     payload: OperatorRegistrationRequest, db: Session = Depends(get_db)
 ) -> OperatorRegistrationResponse:
-    """Register an invited operator from an invitation token. Public: the token is the credential."""
+    """Register an invited operator from an invitation token. Public: the token is the key."""
     local = "operator_registration"
 
     password_error = service.validate_password(payload.password, payload.confirm_password)

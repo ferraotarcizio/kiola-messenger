@@ -13,13 +13,13 @@ from sqlalchemy.orm import Session, joinedload
 from app.core.pagination import PageInfo, PaginationParams, build_page, get_window
 from app.core.security import create_access_token
 from app.modules.billing import service as billing_service
-from app.modules.institutions.models import Institution, InstitutionMembership, Invitation
 from app.modules.institutions.enums import (
     InstitutionStatus,
     InstitutionType,
     MembershipRole,
     MembershipStatus,
 )
+from app.modules.institutions.models import Institution, InstitutionMembership, Invitation
 from app.modules.users import service as users_service
 from app.modules.users.enums import VerificationStatus
 from app.modules.users.models import User, Verification
@@ -305,7 +305,7 @@ def register_operator(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise UserAlreadyExistsError(email)
+        raise UserAlreadyExistsError(email) from None
     except Exception:
         db.rollback()
         raise
@@ -344,7 +344,7 @@ def set_operator_status(
 def list_operators(
     db: Session, institution_id: uuid.UUID, params: PaginationParams
 ) -> tuple[list[dict], PageInfo]:
-    """List one page of the operators of an institution with one joined query (users + memberships)."""
+    """List one page of an institution's operators with one joined query (users + memberships)."""
     limit, offset = get_window(params)
     rows = db.execute(
         select(
