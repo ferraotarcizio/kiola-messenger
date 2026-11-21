@@ -6,6 +6,8 @@ import type { Pagination } from "@/types/pagination";
 
 export interface ListItemAction {
   label: string;
+  /** Accessible name when the visible label is not enough (e.g. "+" or "-"). */
+  ariaLabel?: string;
   onClick: () => void;
   loading?: boolean;
 }
@@ -20,6 +22,8 @@ interface ListItemsProps<T> {
   getKey: (item: T) => string;
   columns: ListItemColumn<T>[];
   getActions: (item: T) => ListItemAction[];
+  /** Optional border classes of an item's card (default: thin neutral border). */
+  getItemBorder?: (item: T) => string;
   emptyMessage?: string;
   /** Backend pagination info. "Anterior"/"Seguinte" are shown only when there is a page to go to. */
   pagination?: Pagination | null;
@@ -40,6 +44,7 @@ export function ListItems<T>({
   getKey,
   columns,
   getActions,
+  getItemBorder,
   emptyMessage = "Nenhum item encontrado.",
   pagination,
   onPrevious,
@@ -82,7 +87,9 @@ export function ListItems<T>({
       {items.map((item) => (
         <div
           key={getKey(item)}
-          className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3 shadow-sm md:flex-row md:items-center md:justify-between md:gap-4"
+          className={`flex flex-col gap-3 rounded-lg bg-white px-4 py-3 shadow-sm md:flex-row md:items-center md:justify-between md:gap-4 ${
+            getItemBorder?.(item) ?? "border border-neutral-200"
+          }`}
         >
           <dl
             style={{ "--cols": columns.length } as React.CSSProperties}
@@ -105,6 +112,7 @@ export function ListItems<T>({
                 key={action.label}
                 type="button"
                 variant="action"
+                aria-label={action.ariaLabel}
                 loading={action.loading}
                 onClick={action.onClick}
               >

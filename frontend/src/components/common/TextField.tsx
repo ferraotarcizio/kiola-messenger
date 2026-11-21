@@ -23,6 +23,13 @@ type TextFieldProps = InputVariant | TextareaVariant;
 const FIELD_CLASSES =
   "w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-secondary shadow-sm placeholder:text-neutral-400 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-light/60 focus:border-primary disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500";
 
+/** Props safe to spread on a <textarea>: `multiline` is only a switch of this component. */
+function textareaProps(props: TextareaVariant) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { multiline, ...rest } = props;
+  return rest;
+}
+
 /** Shared text input. Covers text/email/password/number via `type`, and textarea via `multiline`. */
 export function TextField(props: TextFieldProps) {
   const { label, hint, error } = props;
@@ -39,7 +46,7 @@ export function TextField(props: TextFieldProps) {
 
       {props.multiline ? (
         <textarea
-          {...(props as TextareaVariant)}
+          {...textareaProps(props as TextareaVariant)}
           placeholder={hint}
           className={`${FIELD_CLASSES} min-h-24 resize-none ${
             error ? "border-error focus:border-error focus:ring-error/30" : "border-neutral-300"

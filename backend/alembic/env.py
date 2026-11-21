@@ -17,6 +17,14 @@ from app.modules.institutions.models import (  # noqa: F401
     Invitation,
 )
 from app.modules.billing.models import Country  # noqa: F401
+from app.modules.messaging.models import (  # noqa: F401
+    Broadcast,
+    Contact,
+    Conversation,
+    Group,
+    GroupMember,
+    Message,
+)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

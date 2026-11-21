@@ -92,6 +92,20 @@ def get_caller_identity(
     return CallerIdentity(user_id=user_id, role=role, institution_id=institution_id)
 
 
+def get_member_identity(identity: CallerIdentity = Depends(get_caller_identity)) -> CallerIdentity:
+    """FastAPI dependency: allow only institution Members (`admin` or `operator`).
+
+    Raises HTTP 401 (standard Kiola envelope) for `admin_major` or when there is no
+    institution id. A missing or invalid token is already rejected by `get_caller_identity`.
+    """
+    if identity.role not in INSTITUTION_ROLES or identity.institution_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"success": False, "message": "Unauthorised access.", "local": "permission"},
+        )
+    return identity
+
+
 def get_caller_institution_id(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
 ) -> uuid.UUID:

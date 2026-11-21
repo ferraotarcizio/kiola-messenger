@@ -4,6 +4,7 @@ import {
   User,
   Users,
   MessageSquare,
+  BookUser,
   FileText,
   UserCog,
   Globe,
@@ -52,14 +53,22 @@ const GROUPS: GroupedMenuItem = {
   ],
 };
 
-const MESSAGES: GroupedMenuItem = {
+const CONTACTS: GroupedMenuItem = {
   type: "grouped",
-  label: "Mensagens",
-  icon: MessageSquare,
+  label: "Contactos",
+  icon: BookUser,
   subLinks: [
-    { label: "Recebidas", href: "/dashboard/messages/received" },
-    { label: "Enviadas", href: "/dashboard/messages/sent" },
+    { label: "Adicionar", href: "/dashboard/contacts/add" },
+    { label: "Pesquisar", href: "/dashboard/contacts/search" },
+    { label: "Listar", href: "/dashboard/contacts/list" },
   ],
+};
+
+const MESSAGES: SimpleMenuItem = {
+  type: "simple",
+  label: "Mensagens",
+  href: "/dashboard/messages",
+  icon: MessageSquare,
 };
 
 const DOCUMENTS: GroupedMenuItem = {
@@ -114,9 +123,10 @@ const BILLING: GroupedMenuItem = {
 };
 
 const MENU_BY_ROLE: Record<string, MenuItem[]> = {
-  operator: [PROFILE, GROUPS, MESSAGES, DOCUMENTS, LOGOUT],
-  admin: [PROFILE, GROUPS, MESSAGES, DOCUMENTS, OPERATORS, LOGOUT],
-  admin_major: [PROFILE, COUNTRIES, INSTITUTIONS, MESSAGES, BILLING, LOGOUT],
+  operator: [PROFILE, GROUPS, CONTACTS, MESSAGES, DOCUMENTS, LOGOUT],
+  admin: [PROFILE, GROUPS, CONTACTS, MESSAGES, DOCUMENTS, OPERATORS, LOGOUT],
+  // Messaging needs an institution membership, so "Mensagens" is not offered here.
+  admin_major: [PROFILE, COUNTRIES, INSTITUTIONS, BILLING, LOGOUT],
 };
 
 /** Returns the dashboard menu items for a given role. Unknown/absent role -> only "Sair". */
