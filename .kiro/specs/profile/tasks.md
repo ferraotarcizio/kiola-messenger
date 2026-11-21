@@ -1,0 +1,23 @@
+# Implementation Plan
+
+- [x] 1. Add the admin status
+  - `AdminStatus` enum, `Admin.status` column, Alembic migration
+  - _Requirements: 3.1_
+- [x] 2. Read the caller identity from the JWT
+  - `get_caller_identity` and `CallerIdentity`
+  - _Requirements: 1.3_
+- [x] 3. Implement `get_profile` and `GET /users/me`
+  - One query per role, `ProfileData` with `editable_fields`
+  - _Requirements: 1.1, 1.2, 1.4, 1.5_
+- [x] 4. Implement `update_profile` and `PATCH /users/me`
+  - Per-role editable fields, "Unauthorised action!" for forbidden fields, validation
+  - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
+- [x] 5. Build the frontend data layer
+  - Types, API client, route handler
+  - _Requirements: 4.5_
+- [x] 6. Build `UpdateProfile` and the profile page
+  - Generic modal with editable and disabled fields, page with `ListItems` and `Snackbar`
+  - _Requirements: 4.1, 4.2, 4.3, 4.4_
+- [x] 7. Document the endpoints
+  - `docs/development_endpoints.md`
+  - _Requirements: 1.1, 2.1_

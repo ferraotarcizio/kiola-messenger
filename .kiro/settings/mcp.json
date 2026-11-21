@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "postgres": {
+      "command": "npx",
+      "args": ["-y", "@contextflo/postgres-mcp", "--no-log"],
+      "env": {
+        "DATABASE_URL": "postgresql://mcp_readonly:mcp_readonly@localhost:5432/kiola"
+      },
+      "disabled": false,
+      "autoApprove": ["list_tables", "get_table_context"]
+    }
+  }
+}

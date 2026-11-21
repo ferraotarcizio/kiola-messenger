@@ -1,0 +1,26 @@
+# Implementation Plan
+
+- [x] 1. Add the operators menu entry
+  - Add, Search and List sub-links for the `admin` role
+  - _Requirements: 1.1, 1.2_
+- [x] 2. Create the invitation schema and token helpers
+  - Migration for `users.contact` and `invitations`, `generate_invitation_token`, `hash_invitation_token`, `verify_user_existence`
+  - _Requirements: 2.3, 2.4, 3.3_
+- [x] 3. Implement the invite route and dialog
+  - `invite_operators`, one email task per invitation, `OperatorInvitationForm`, `Snackbar`, proxy route
+  - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
+- [x] 4. Implement operator registration
+  - `register_operator` with row lock, `/register/operator` page, `OperatorDetailsForm`
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
+- [x] 5. Implement list and search
+  - `list_operators`, `search_users`, trigram index, list page, `SearchUserDialog`
+  - _Requirements: 4.1, 4.2, 4.3, 4.4_
+- [x] 6. Implement activate and deactivate
+  - `set_operator_status`, buttons with `Confirmation`, proxy routes
+  - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
+- [x] 7. Apply authorisation and document the endpoints
+  - Role and institution from the JWT, `docs/development_endpoints.md`
+  - _Requirements: 6.1, 6.2, 6.3_
+- [ ] 8. Write backend tests
+  - `backend/tests/` is still empty
+  - _Requirements: 2.1, 3.3, 3.5, 5.2_

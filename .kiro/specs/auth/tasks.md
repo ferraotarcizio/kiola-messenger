@@ -1,0 +1,23 @@
+# Implementation Plan
+
+- [x] 1. Create the data models and migrations
+  - `User`, `Institution`, `InstitutionMembership`, `Verification`, `Admin` (with `status`), enums stored as VARCHAR
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
+- [x] 2. Implement the email verification route
+  - Code generation and hashing, Turnstile integration, email integration and Celery task
+  - _Requirements: 2.1, 2.2, 2.3, 2.4_
+- [x] 3. Implement institution registration
+  - Password and code checks, `create_institution` in one transaction, JWT, `contact` field
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
+- [x] 4. Implement login
+  - `authenticate_user` with one eager-loaded query, JWT by type
+  - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
+- [x] 5. Implement access control helpers
+  - `Security.permission`, `Security.optional_role`, `jwt_extract_fields`, `get_caller_institution_id`, `get_caller_identity`
+  - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
+- [x] 6. Build the registration page
+  - Three steps, hooks, API clients, session route handler, `.env.example`
+  - _Requirements: 6.1, 6.2, 6.4, 6.5, 6.6_
+- [x] 7. Build the login page
+  - Login form, side panel, top menu, `/` redirect
+  - _Requirements: 6.3, 6.4, 6.5, 6.6_

@@ -1,0 +1,23 @@
+# Implementation Plan
+
+- [x] 1. Create the country model and migration
+  - `Country`, `CountryStatus`, migration `1bc79f618e73`, `Institution.country_id`
+  - _Requirements: 4.1_
+- [x] 2. Implement the countries routes
+  - List, add, reactivate and deactivate with `Security.permission("admin_major")`
+  - _Requirements: 1.1, 1.2, 1.3, 2.1, 2.2, 3.1, 3.2_
+- [x] 3. Validate the country at institution registration
+  - `CountryDoesNotExistError` and the "Country does not exist." answer
+  - _Requirements: 4.2_
+- [x] 4. Build the add dialog
+  - `world-countries` adapter, `CountrySelector`, `AddCountryDialog`
+  - _Requirements: 2.3, 2.4_
+- [x] 5. Build the list page
+  - `ListItems` with Activate / Deactivate and `Confirmation`
+  - _Requirements: 3.3, 3.4, 5.1_
+- [x] 6. Add the route handlers and API client
+  - `app/api/billing/countries/**`, `lib/api/billing.ts`
+  - _Requirements: 5.2_
+- [x] 7. Populate the countries data
+  - At least one country exists in the development database
+  - _Requirements: 1.1_
