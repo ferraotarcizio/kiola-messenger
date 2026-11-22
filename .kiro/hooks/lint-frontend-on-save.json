@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint frontend on save",
+      "description": "Runs ESLint on the frontend whenever a .ts or .tsx file is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "(frontend/src/.*[^/]*\\.ts$|frontend/src/.*[^/]*\\.tsx$)",
+      "action": {
+        "type": "command",
+        "command": "cd frontend && npm run lint"
+      },
+      "timeout": 120,
+      "enabled": false
+    }
+  ]
+}

@@ -91,7 +91,8 @@ Contacts are always created first (menu "Contactos"), and are added to a group a
 3. THE Dashboard SHALL show the Row result of each row next to that row, so that valid rows are not blocked by invalid or duplicate rows.
 4. IF the phone of a row is not in E.164 format, THEN THE Dashboard SHALL mark that row as invalid.
 5. THE AddContact dialog SHALL have an "X" button that clears the form and closes it, going to `/dashboard`.
-6. WHEN every filled row is `created` or `duplicate`, THE Dashboard SHALL clear the form and close the dialog by itself, going to `/dashboard`.
+6. WHEN every filled row is `created`, THE Dashboard SHALL clear the form and close the dialog by itself, going to `/dashboard`.
+7. IF a contact already exists, THEN THE Dashboard SHALL keep the dialog open and show the message "Contact already exists." on that row, where the Member can correct or remove it.
 
 ### Requirement 7: Contact search and list
 

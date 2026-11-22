@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { AlertCircle, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/common/Button";
-import { Snackbar, type SnackbarType } from "@/components/common/Snackbar";
 import { TextField } from "@/components/common/TextField";
 import { createContactsBulk } from "@/lib/api/messaging";
 import type { ContactBulkResult } from "@/types/messaging";
@@ -23,18 +22,9 @@ type RowResult = Pick<ContactBulkResult, "status" | "message">;
 interface AddContactProps {
   /** Closes the dialog (the X button, and automatically when every contact was saved). */
   onClose: () => void;
-  /**
-   * Called after a request that created or found contacts (e.g. to refresh a list).
-   * `message` is only set when every row succeeded, i.e. when the form is about to close.
-   */
-  onDone?: (message?: string) => void;
+  /** Called after a request that created contacts (e.g. to refresh a list). */
+  onDone?: () => void;
 }
-
-const RESULT_STYLE: Record<ContactBulkResult["status"], { label: string; className: string }> = {
-  created: { label: "Criado", className: "text-success" },
-  duplicate: { label: "Já existe", className: "text-neutral-500" },
-  invalid: { label: "Inválido", className: "text-error" },
-};
 
 /** Row keys only need to be unique inside the page, so a module counter is enough. */
 let lastRowKey = 0;
@@ -44,8 +34,9 @@ function newRow(): Row {
   return { key: lastRowKey, phone: "", full_name: "", notes: "" };
 }
 
+/** A row is saved only when its contact was created; duplicates and invalid rows stay editable. */
 function isDone(result: RowResult | undefined): boolean {
-  return result?.status === "created" || result?.status === "duplicate";
+  return result?.status === "created";
 }
 
 function isEmpty(row: Row): boolean {
@@ -62,8 +53,6 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
   const [results, setResults] = useState<Record<number, RowResult>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [snackbar, setSnackbar] = useState<{ type: SnackbarType; message: string } | null>(null);
-  const closeSnackbar = useCallback(() => setSnackbar(null), []);
 
   const pendingRows = rows.filter((row) => !isDone(results[row.key]) && !isEmpty(row));
 
@@ -71,7 +60,7 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
     setRows((prev) => prev.map((row) => (row.key === key ? { ...row, [field]: value } : row)));
     setResults((prev) => {
       if (!prev[key] || isDone(prev[key])) return prev;
-      const next = { ...prev }; // editing an invalid row clears its error
+      const next = { ...prev }; // editing a row with a problem clears its message
       delete next[key];
       return next;
     });
@@ -85,7 +74,6 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
     setRows([newRow()]);
     setResults({});
     setError(null);
-    setSnackbar(null);
     onClose();
   }
 
@@ -125,16 +113,11 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
       const merged = { ...results, ...byKey };
       setResults(merged);
 
-      // Every filled row succeeded: the dialog closes by itself.
-      const allDone = rows.every((row) => isEmpty(row) || isDone(merged[row.key]));
-      if (allDone) {
-        onDone?.(result.message);
-        close();
-        return;
-      }
+      if (result.data.some((item) => item.status === "created")) onDone?.();
 
-      setSnackbar({ type: "warning", message: result.message });
-      if (result.data.some((item) => item.status !== "invalid")) onDone?.();
+      // Every filled row was created: the dialog closes by itself. If a contact already exists
+      // (or a phone is invalid) it stays open, showing the message on that row.
+      if (rows.every((row) => isEmpty(row) || isDone(merged[row.key]))) close();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unexpected error");
     } finally {
@@ -167,7 +150,6 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
       {rows.map((row, index) => {
         const result = results[row.key];
         const done = isDone(result);
-        const style = result ? RESULT_STYLE[result.status] : null;
 
         return (
           <fieldset
@@ -214,10 +196,9 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
               </div>
             </div>
 
-            {result && style && (
-              <p className={`text-body ${style.className}`}>
-                {style.label}
-                {result.message ? `: ${result.message}` : ""}
+            {result && (
+              <p className={`text-body ${done ? "text-success" : "text-error"}`}>
+                {done ? "Criado" : (result.message ?? "Inválido")}
               </p>
             )}
           </fieldset>
@@ -242,15 +223,6 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
     </form>
   );
 
-  const snackbarElement = (
-    <Snackbar
-      open={snackbar !== null}
-      message={snackbar?.message ?? ""}
-      type={snackbar?.type ?? "success"}
-      onClose={closeSnackbar}
-    />
-  );
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
       <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-8 shadow-2xl shadow-neutral-900/20">
@@ -264,7 +236,6 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
         </button>
         {form}
       </div>
-      {snackbarElement}
     </div>
   );
 }

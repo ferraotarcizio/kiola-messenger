@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint backend on save",
+      "description": "Runs ruff (rules in backend/ruff.toml) on the backend app whenever a Python file is saved. Install once with: pip install -r backend/requirements-dev.txt",
+      "trigger": "PostFileSave",
+      "matcher": "backend/app/.*[^/]*\\.py$",
+      "action": {
+        "type": "command",
+        "command": "python -m ruff check backend/app"
+      },
+      "timeout": 60,
+      "enabled": false
+    }
+  ]
+}
