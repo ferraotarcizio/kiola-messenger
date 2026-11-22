@@ -5,6 +5,7 @@ request) and filters by it. Write functions commit on success and roll back befo
 Lists use a fixed number of queries (joins / eager loading / batch inserts), never one per row.
 """
 
+import logging
 import re
 import string
 import uuid
@@ -13,12 +14,13 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import exists, func, insert, or_, select, update
+from sqlalchemy import and_, exists, func, insert, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.core.pagination import PageInfo, PaginationParams, build_page, get_window
+from app.integrations.sms.base import GatewayError, SmsGateway
 from app.modules.institutions.enums import MembershipStatus
 from app.modules.institutions.models import InstitutionMembership
 from app.modules.messaging.enums import (
@@ -36,11 +38,18 @@ from app.modules.messaging.models import (
     GroupMember,
     Message,
 )
+from app.workers.celery_app import celery_app
+
+logger = logging.getLogger(__name__)
+
+SEND_PENDING_SMS_TASK = "send_pending_sms_task"  # registered in app/workers/sms_tasks.py
 
 PHONE_PATTERN = re.compile(r"^\+[1-9]\d{7,14}$")  # E.164
 MAX_BODY_LENGTH = 1600  # about ten SMS segments
+MAX_PROVIDER_MESSAGE_ID_LENGTH = 100  # size of messages.provider_message_id
 PREVIEW_LENGTH = 120
 MAX_BULK_ROWS = 200
+SMS_SEND_CHUNK_SIZE = 10  # outbound messages handed to the gateway per transaction
 STOP_KEYWORDS = frozenset({"stop", "stopall", "unsubscribe"})
 
 # Allowed delivery transitions. Any other report is ignored (idempotent).
@@ -127,10 +136,40 @@ class AssigneeNotMemberError(MessagingError):
 
 
 class NoConversationForPhoneError(MessagingError):
-    message = "No conversation found for this phone number."
+    message = "No conversation found for this message."
+
+
+class InvalidDeviceError(MessagingError):
+    message = "Unknown device."
+
+
+class UnknownSenderAddressError(MessagingError):
+    # Also used for an address of another institution, so its existence is not revealed.
+    message = "Unknown sender address."
+
+
+class ReplyNotRecordedError(MessagingError):
+    message = "The reply was not recorded."
+
+
+class TestKitError(MessagingError):
+    message = "The Test Kit could not be prepared. Try again."
+    __test__ = False  # not a pytest test class, despite the "Test" prefix
 
 
 # --------------------------------------------------------------------------- helpers
+
+
+def format_sender_address(n: int) -> str:
+    """Format a sequence number as a sender address in the fictitious +9991 range."""
+    return f"+9991{n:07d}"
+
+
+def validate_sender_address(value: str) -> str:
+    """Return the sender address if it is valid E.164, otherwise raise InvalidInputError."""
+    if not isinstance(value, str) or not PHONE_PATTERN.match(value):
+        raise InvalidInputError("Sender address must be in E.164 format.")
+    return value
 
 
 @contextmanager
@@ -142,6 +181,25 @@ def _write(db: Session) -> Iterator[None]:
     except BaseException:
         db.rollback()
         raise
+
+
+def _dispatch_send(
+    *, broadcast_id: uuid.UUID | None = None, message_id: uuid.UUID | None = None
+) -> None:
+    """Queue the Celery task that sends pending messages. Call it only after the commit.
+
+    The task is sent by name, so this module never imports `app.workers.sms_tasks` (no import
+    cycle). `retry=False` makes an unreachable broker fail fast. Any failure is logged and
+    swallowed: the messages stay PENDING and the request still succeeds.
+    """
+    kwargs = {
+        "broadcast_id": str(broadcast_id) if broadcast_id is not None else None,
+        "message_id": str(message_id) if message_id is not None else None,
+    }
+    try:
+        celery_app.send_task(SEND_PENDING_SMS_TASK, kwargs=kwargs, retry=False)
+    except Exception:
+        logger.exception("Could not dispatch %s; messages stay PENDING.", SEND_PENDING_SMS_TASK)
 
 
 def _parse_uuid(value: Any, error: type[MessagingError]) -> uuid.UUID:
@@ -885,6 +943,7 @@ def reply_to_conversation(
         conversation.last_message_at = now
         db.flush()
         message_id = message.id
+    _dispatch_send(message_id=message_id)
     return get_message(db, institution_id, message_id)
 
 
@@ -930,8 +989,8 @@ def create_broadcast(
     """Send a message to every eligible member of an active group, in one transaction.
 
     Eligible: active membership, active contact, not opted out. A fixed number of statements
-    is used whatever the group size. SMS delivery itself is done later by the integration:
-    the messages stay PENDING.
+    is used whatever the group size. After the commit, a Celery task is queued to send the
+    messages through the gateway; until it runs (or if the broker is down) they stay PENDING.
     """
     body = _clean_body(body)
     with _write(db):
@@ -992,6 +1051,7 @@ def create_broadcast(
             .values(last_message_at=func.greatest(Conversation.last_message_at, now))
         )
         broadcast_id = broadcast.id
+    _dispatch_send(broadcast_id=broadcast_id)
     return _get_broadcast_row(db, institution_id, broadcast_id)
 
 
@@ -1052,7 +1112,7 @@ def get_broadcast(
 def apply_delivery_report(
     db: Session, provider_message_id: str, status: DeliveryStatus, error: str | None = None
 ) -> Message:
-    """Apply an Africa's Talking delivery report. Idempotent and safe against reordering.
+    """Apply a gateway delivery report. Idempotent and safe against reordering.
 
     Only PENDING -> SENT/DELIVERED/FAILED and SENT -> DELIVERED/FAILED are applied; any other
     report is a no-op. Broadcast counters change by the difference of contributions, so they
@@ -1093,6 +1153,135 @@ def apply_delivery_report(
     return message
 
 
+def _apply_send_outcomes(db: Session, outcomes: list[dict[str, Any]]) -> None:
+    """Persist the outcomes of one send chunk with a fixed number of statements.
+
+    One bulk UPDATE by primary key for the messages, and one UPDATE of the counters per
+    broadcast in the chunk (exactly one when the task is filtered by a broadcast, and none
+    for replies). Every message leaves PENDING here, so its old contribution is (0, 0, 0).
+    Does not commit: the caller owns the transaction.
+    """
+    db.execute(
+        update(Message),
+        [
+            {
+                "id": outcome["id"],
+                "provider_message_id": outcome["provider_message_id"],
+                "delivery_status": outcome["status"],
+                "error": outcome["error"],
+            }
+            for outcome in outcomes
+        ],
+    )
+
+    totals: dict[uuid.UUID, list[int]] = {}
+    for outcome in outcomes:
+        if outcome["broadcast_id"] is None:
+            continue
+        sent, delivered, failed = _COUNTER_CONTRIBUTION[outcome["status"]]
+        counters = totals.setdefault(outcome["broadcast_id"], [0, 0, 0])
+        counters[0] += sent
+        counters[1] += delivered
+        counters[2] += failed
+    for broadcast_id, (sent, delivered, failed) in totals.items():
+        db.execute(
+            update(Broadcast)
+            .where(Broadcast.id == broadcast_id)
+            .values(
+                sent_count=Broadcast.sent_count + sent,
+                delivered_count=Broadcast.delivered_count + delivered,
+                failed_count=Broadcast.failed_count + failed,
+            )
+        )
+
+
+def send_pending_messages(
+    db: Session,
+    gateway: SmsGateway,
+    *,
+    broadcast_id: uuid.UUID | None = None,
+    message_id: uuid.UUID | None = None,
+) -> int:
+    """Send the PENDING outbound messages through the gateway. Returns how many were processed.
+
+    Messages are handled in chunks of SMS_SEND_CHUNK_SIZE, each in its own transaction. A chunk
+    is one joined SELECT (message, conversation, contact, group) locked with
+    FOR UPDATE SKIP LOCKED, so two tasks never send the same message. Filter by `broadcast_id`
+    or `message_id` (both given means both must match).
+
+    - Inactive or opted-out contacts are not sent: the message becomes FAILED.
+    - A gateway-accepted message stores the gateway message id and becomes DELIVERED when the
+      gateway reports final delivery, otherwise SENT.
+    - A GatewayError fails only that message (error text cut to 255 characters).
+
+    Every selected message leaves PENDING in the same transaction, so the loop ends. The number
+    of statements per chunk is constant (see `_apply_send_outcomes`), whatever the chunk content.
+    Any other exception rolls the chunk back and propagates; its messages stay PENDING.
+    """
+    stmt = (
+        select(
+            Message.id,
+            Message.body,
+            Message.broadcast_id,
+            Conversation.group_id,
+            Group.sender_address,
+            Contact.phone,
+            Contact.is_active,
+            Contact.opted_out_at,
+        )
+        .join(Conversation, Conversation.id == Message.conversation_id)
+        .join(Contact, Contact.id == Conversation.contact_id)
+        .join(Group, Group.id == Conversation.group_id)
+        .where(
+            Message.delivery_status == DeliveryStatus.PENDING,
+            Message.direction == MessageDirection.OUTBOUND,
+        )
+    )
+    if broadcast_id is not None:
+        stmt = stmt.where(Message.broadcast_id == broadcast_id)
+    if message_id is not None:
+        stmt = stmt.where(Message.id == message_id)
+    stmt = (
+        stmt.order_by(Message.created_at, Message.id)
+        .limit(SMS_SEND_CHUNK_SIZE)
+        .with_for_update(skip_locked=True, of=Message)
+    )
+
+    total = 0
+    while True:
+        with _write(db):
+            rows = db.execute(stmt).all()
+            if not rows:
+                return total  # leaving the block ends the (read-only) transaction
+
+            outcomes: list[dict[str, Any]] = []
+            for row in rows:
+                outcome: dict[str, Any] = {
+                    "id": row.id,
+                    "broadcast_id": row.broadcast_id,
+                    "provider_message_id": None,
+                    "error": None,
+                }
+                if not row.is_active or row.opted_out_at is not None:
+                    outcome["status"] = DeliveryStatus.FAILED
+                    outcome["error"] = ContactNotMessageableError.message
+                else:
+                    try:
+                        result = gateway.send(row.phone, row.sender_address, row.body, row.group_id)
+                    except GatewayError as exc:
+                        outcome["status"] = DeliveryStatus.FAILED
+                        outcome["error"] = str(exc)[:255] or "Gateway error."
+                    else:
+                        outcome["status"] = (
+                            DeliveryStatus.DELIVERED if result.delivered else DeliveryStatus.SENT
+                        )
+                        outcome["provider_message_id"] = result.message_id
+                outcomes.append(outcome)
+
+            _apply_send_outcomes(db, outcomes)
+            total += len(outcomes)
+
+
 # --------------------------------------------------------------------------- inbound
 
 
@@ -1102,50 +1291,116 @@ def _is_stop_request(body: str) -> bool:
 
 
 def record_inbound_message(
-    db: Session, phone: str, body: str, provider_message_id: str | None = None
-) -> tuple[Conversation, Message]:
-    """Store an inbound SMS in the right conversation (used by the future webhook).
+    db: Session,
+    from_phone: str,
+    to_address: str,
+    body: str,
+    provider_message_id: str,
+) -> tuple[Conversation, Message, bool]:
+    """Store an inbound SMS in the right conversation. Returns (conversation, message, duplicate).
 
-    The conversation is the one of the group of the most recent outbound message sent to the
-    phone. Fallback: the group of the most recent active membership of the phone. Otherwise
-    nothing is stored. The conversation status is never changed here. A STOP body opts the
-    contact out. At most five statements are used, whatever the history size.
+    Resolution, in order:
+    1. Address rule: `to_address` is the sender address of exactly one group. The contact is the
+       one of that group's institution whose phone equals `from_phone`, and the conversation is
+       the one of that contact and group. A missing conversation is created only when the
+       contact is an active member of the group.
+    2. Fallback, only when `to_address` matches no group: the conversation of the most recent
+       outbound message (by created_at, id) sent to any contact with that phone. This is
+       ambiguous when the same phone belongs to contacts of several institutions or groups,
+       because the latest outbound message wins. The address rule has no such ambiguity.
+    3. Otherwise NoConversationForPhoneError and nothing is stored.
+
+    Recording is idempotent by `provider_message_id` (inbound direction): a repeat returns the
+    stored message with duplicate=True and changes nothing (no `last_message_at`, no opt-out).
+    The conversation status is never changed here. A STOP body opts the contact out. The number
+    of statements is constant, whatever the number of groups, contacts or messages.
     """
     body = (body or "").strip()
     if not body:
         raise InvalidInputError("Message body must not be blank.")
-    if not PHONE_PATTERN.match(phone or ""):
+    provider_message_id = (provider_message_id or "").strip()
+    if not provider_message_id:
+        raise InvalidInputError("Message id must not be blank.")
+    if len(provider_message_id) > MAX_PROVIDER_MESSAGE_ID_LENGTH:
+        raise InvalidInputError(
+            f"Message id must not exceed {MAX_PROVIDER_MESSAGE_ID_LENGTH} characters."
+        )
+    if not PHONE_PATTERN.match(from_phone or ""):
         raise NoConversationForPhoneError()
+    to_address = (to_address or "").strip()
 
     with _write(db):
-        conversation_id = db.scalar(
-            select(Message.conversation_id)
-            .join(Conversation, Conversation.id == Message.conversation_id)
-            .join(Contact, Contact.id == Conversation.contact_id)
-            .where(Contact.phone == phone, Message.direction == MessageDirection.OUTBOUND)
-            .order_by(Message.created_at.desc(), Message.id.desc())
-            .limit(1)
-        )
+        conversation_id: uuid.UUID | None = None
+
+        # Address rule: group, contact, conversation and membership in one joined query.
+        resolved = db.execute(
+            select(
+                Group.id.label("group_id"),
+                Group.institution_id.label("institution_id"),
+                Contact.id.label("contact_id"),
+                Conversation.id.label("conversation_id"),
+                GroupMember.is_active.label("member_active"),
+            )
+            .select_from(Group)
+            .outerjoin(
+                Contact,
+                and_(Contact.institution_id == Group.institution_id, Contact.phone == from_phone),
+            )
+            .outerjoin(
+                Conversation,
+                and_(Conversation.contact_id == Contact.id, Conversation.group_id == Group.id),
+            )
+            .outerjoin(
+                GroupMember,
+                and_(GroupMember.group_id == Group.id, GroupMember.contact_id == Contact.id),
+            )
+            .where(Group.sender_address == to_address)
+        ).first()
+
+        if resolved is not None:
+            # `to_address` is mapped to a group: the fallback never applies.
+            if resolved.conversation_id is not None:
+                conversation_id = resolved.conversation_id
+            elif resolved.contact_id is not None and resolved.member_active:
+                conversation_id = _get_or_create_conversations(
+                    db, resolved.institution_id, resolved.group_id, [resolved.contact_id]
+                )[resolved.contact_id]
+        else:
+            conversation_id = db.scalar(
+                select(Message.conversation_id)
+                .join(Conversation, Conversation.id == Message.conversation_id)
+                .join(Contact, Contact.id == Conversation.contact_id)
+                .where(Contact.phone == from_phone, Message.direction == MessageDirection.OUTBOUND)
+                .order_by(Message.created_at.desc(), Message.id.desc())
+                .limit(1)
+            )
 
         if conversation_id is None:
-            membership = db.execute(
-                select(GroupMember.group_id, Contact.id, Contact.institution_id)
-                .join(Contact, Contact.id == GroupMember.contact_id)
-                .where(Contact.phone == phone, GroupMember.is_active.is_(True))
-                .order_by(GroupMember.joined_at.desc(), GroupMember.id.desc())
-                .limit(1)
-            ).first()
-            if membership is None:
-                raise NoConversationForPhoneError()
-            group_id, contact_id, institution_id = membership
-            conversation_id = _get_or_create_conversations(
-                db, institution_id, group_id, [contact_id]
-            )[contact_id]
+            raise NoConversationForPhoneError()
 
-        conversation = db.scalars(
-            select(Conversation).where(Conversation.id == conversation_id).with_for_update()
+        # Lock the conversation (and load its contact) so concurrent deliveries serialise.
+        conversation, contact = db.execute(
+            select(Conversation, Contact)
+            .join(Contact, Contact.id == Conversation.contact_id)
+            .where(Conversation.id == conversation_id)
+            .with_for_update(of=Conversation)
         ).one()
-        contact = db.get(Contact, conversation.contact_id)
+
+        # Dedupe by gateway id and direction only, so a retry still dedupes when a newer
+        # outbound message moved a fallback resolution to another conversation.
+        existing = db.scalars(
+            select(Message)
+            .where(
+                Message.provider_message_id == provider_message_id,
+                Message.direction == MessageDirection.INBOUND,
+            )
+            .order_by(Message.created_at, Message.id)
+            .limit(1)
+        ).first()
+        if existing is not None:
+            if existing.conversation_id != conversation.id:
+                conversation = db.get(Conversation, existing.conversation_id) or conversation
+            return conversation, existing, True
 
         now = _now()
         message = Message(
@@ -1159,7 +1414,7 @@ def record_inbound_message(
         db.add(message)
         conversation.last_message_at = now
 
-        if contact is not None and contact.opted_out_at is None and _is_stop_request(body):
+        if contact.opted_out_at is None and _is_stop_request(body):
             contact.opted_out_at = now
         db.flush()
-    return conversation, message
+    return conversation, message, False

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { ListItems, type ListItemColumn } from "@/components/common/ListItems";
 import { Chat } from "@/components/messages/Chat";
+import { usePolling } from "@/hooks/usePolling";
 import { contactTitle, conversationBadge, formatDateTime } from "@/helpers/messaging";
 import { listConversations } from "@/lib/api/messaging";
 import type { Conversation, ConversationStatus } from "@/types/messaging";
@@ -36,37 +37,54 @@ export function Chats() {
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  // Reloads when the filter, the page or the open chat changes (so statuses are fresh on return).
-  useEffect(() => {
-    if (selectedId) return;
-    let cancelled = false;
+  // Id of the latest user-driven request; stale responses are ignored so they never overwrite newer data.
+  const requestIdRef = useRef(0);
 
-    async function load() {
-      setPageLoading(true);
-      setError(null);
+  // A silent load (polling) shows no spinner or error and keeps the current filter, page and items.
+  const loadConversations = useCallback(
+    async (silent: boolean) => {
+      // Only user-driven loads start a new request id; a poll just checks that none started meanwhile.
+      const requestId = silent ? requestIdRef.current : ++requestIdRef.current;
+      if (!silent) {
+        setPageLoading(true);
+        setError(null);
+      }
       const status: ConversationStatus | undefined = filter === "unsolved" ? "unsolved" : undefined;
       try {
         const result = await listConversations(page, status);
-        if (cancelled) return;
+        if (requestId !== requestIdRef.current) return;
         if (result.success) {
           setConversations(result.data ?? []);
           setPagination(result.pagination);
-        } else {
+          setError(null);
+        } else if (!silent) {
           setError(result.message);
         }
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Unexpected error");
+        if (requestId === requestIdRef.current && !silent) {
+          setError(err instanceof Error ? err.message : "Unexpected error");
+        }
       } finally {
-        if (!cancelled) setPageLoading(false);
+        if (requestId === requestIdRef.current && !silent) setPageLoading(false);
       }
+    },
+    [filter, page],
+  );
+
+  // Reloads when the filter, the page or the open chat changes (so statuses are fresh on return).
+  useEffect(() => {
+    if (selectedId) {
+      // Invalidate any request still in flight while a chat is open.
+      requestIdRef.current++;
+      return;
     }
-    load();
+    // The loader sets the loading flag on purpose; it syncs with the server.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadConversations(false);
+  }, [loadConversations, selectedId]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [filter, page, selectedId]);
-
+  // Refresh the list every 3 s, only while no chat is open.
+  usePolling(() => loadConversations(true), 3000, !selectedId);
   function changeFilter(next: Filter) {
     setFilter(next);
     setPage(1);

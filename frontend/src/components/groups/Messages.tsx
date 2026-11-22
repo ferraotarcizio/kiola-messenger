@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { Dialogo } from "@/components/common/Dialogo";
@@ -8,6 +8,7 @@ import { ListItems, type ListItemColumn } from "@/components/common/ListItems";
 import { Snackbar } from "@/components/common/Snackbar";
 import { TextField } from "@/components/common/TextField";
 import { DeliveryTick } from "@/components/messages/DeliveryTick";
+import { usePolling } from "@/hooks/usePolling";
 import { contactTitle, formatDateTime, pendingCount } from "@/helpers/messaging";
 import { createBroadcast, getBroadcast, getGroup, listBroadcasts } from "@/lib/api/messaging";
 import type { Broadcast, Group, Message } from "@/types/messaging";
@@ -71,66 +72,86 @@ export function Messages({ groupId }: MessagesProps) {
     };
   }, [groupId]);
 
-  // Broadcasts of the group (newest first).
+  // Latest view state, read after an await to drop responses that are no longer relevant
+  // (the user changed page, closed the broadcast or the component unmounted).
+  const viewRef = useRef({ alive: true, groupId, page, selectedId: null as string | null, recipientPage });
   useEffect(() => {
-    let cancelled = false;
+    viewRef.current = { alive: true, groupId, page, selectedId: selected?.id ?? null, recipientPage };
+  });
+  useEffect(() => {
+    return () => {
+      viewRef.current.alive = false;
+    };
+  }, []);
 
-    async function load() {
-      setPageLoading(true);
+  // Broadcasts of the group (newest first). A silent load (polling) shows no loading state
+  // and never reports errors, so the list does not flicker.
+  const loadBroadcasts = useCallback(
+    async (silent: boolean) => {
+      if (!silent) setPageLoading(true);
       try {
         const result = await listBroadcasts(groupId, page);
-        if (cancelled) return;
+        const view = viewRef.current;
+        if (!view.alive || view.groupId !== groupId || view.page !== page) return;
         if (result.success) {
           setBroadcasts(result.data ?? []);
           setPagination(result.pagination);
-        } else {
+        } else if (!silent) {
           setError(result.message);
         }
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Unexpected error");
+        if (!silent && viewRef.current.alive) setError(err instanceof Error ? err.message : "Unexpected error");
       } finally {
-        if (!cancelled) setPageLoading(false);
+        if (!silent && viewRef.current.alive) setPageLoading(false);
       }
-    }
-    load();
+    },
+    [groupId, page],
+  );
 
-    return () => {
-      cancelled = true;
-    };
-  }, [groupId, page, reloadKey]);
-
-  // Recipients of the selected broadcast.
   useEffect(() => {
-    if (!selected) return;
-    let cancelled = false;
+    // The loader sets the loading flag on purpose; it syncs with the server, not with other state.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadBroadcasts(false);
+  }, [loadBroadcasts, reloadKey]);
 
-    async function load(broadcastId: string) {
-      setRecipientsLoading(true);
+  // Recipients of a broadcast, with the same silent behaviour.
+  const loadRecipients = useCallback(
+    async (broadcastId: string, silent: boolean) => {
+      if (!silent) setRecipientsLoading(true);
       try {
         const result = await getBroadcast(broadcastId, recipientPage);
-        if (cancelled) return;
+        const view = viewRef.current;
+        if (!view.alive || view.selectedId !== broadcastId || view.recipientPage !== recipientPage) return;
         if (result.success) {
           if (result.data) setSelected(result.data);
           setRecipients(result.messages ?? []);
           setRecipientPagination(result.pagination);
-        } else {
+        } else if (!silent) {
           setError(result.message);
         }
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Unexpected error");
+        if (!silent && viewRef.current.alive) setError(err instanceof Error ? err.message : "Unexpected error");
       } finally {
-        if (!cancelled) setRecipientsLoading(false);
+        if (!silent && viewRef.current.alive) setRecipientsLoading(false);
       }
-    }
-    load(selected.id);
+    },
+    [recipientPage],
+  );
 
-    return () => {
-      cancelled = true;
-    };
-    // `selected` is refreshed by the response itself, so only its id and the page trigger a load.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (selected) void loadRecipients(selected.id, false);
+    // `selected` is refreshed by the response itself, so only its id and the loader trigger a load.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected?.id, recipientPage]);
+  }, [selected?.id, loadRecipients]);
 
+  // Refresh the counters and the open recipient list every 3 s while mounted.
+  usePolling(async () => {
+    await Promise.all([
+      loadBroadcasts(true),
+      selected ? loadRecipients(selected.id, true) : Promise.resolve(),
+    ]);
+  });
   function openBroadcast(broadcast: Broadcast) {
     setRecipients([]);
     setRecipientPage(1);
@@ -149,7 +170,7 @@ export function Messages({ groupId }: MessagesProps) {
         return;
       }
       setText("");
-      setSnackbar("Mensagem registada. O envio por SMS será feito em breve.");
+      setSnackbar("Mensagem enviada ao grupo.");
       setSelected(null);
       if (page === 1) setReloadKey((key) => key + 1);
       else setPage(1);

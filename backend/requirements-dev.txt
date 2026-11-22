@@ -1,3 +1,6 @@
 # Development-only tools (not installed in the Docker image).
 # Install with: pip install -r requirements-dev.txt
 ruff
+pytest
+pytest-mock
+hypothesis

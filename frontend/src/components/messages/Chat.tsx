@@ -6,6 +6,7 @@ import { Button } from "@/components/common/Button";
 import { TextField } from "@/components/common/TextField";
 import { DeliveryTick } from "@/components/messages/DeliveryTick";
 import { contactTitle, conversationBadge, formatDateTime } from "@/helpers/messaging";
+import { usePolling } from "@/hooks/usePolling";
 import { getConversation, replyToConversation, setConversationStatus } from "@/lib/api/messaging";
 import type { ConversationDetail, Message } from "@/types/messaging";
 
@@ -59,6 +60,11 @@ export function Chat({ conversationId, onBack }: ChatProps) {
     };
   }, [conversationId, reloadKey]);
 
+  // Poll by re-running the load above: it only sets `loading` to false, so there is no spinner
+  // after the first load, and the typed text is not touched.
+  usePolling(() => setReloadKey((key) => key + 1));
+
+  // Depends on the message count only, so a poll without new messages keeps the scroll position.
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [conversation?.messages.length]);

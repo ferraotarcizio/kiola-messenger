@@ -103,6 +103,19 @@ class ReplyRequest(BaseModel):
     body: str
 
 
+class DeviceReplyRequest(BaseModel):
+    """Reply typed on a virtual phone.
+
+    No Pydantic constraints on purpose: a blank or over-long body, or an unknown
+    sender address, must come back as `success: false` in the Envelope (Requirement 7.6),
+    not as a bare 422. `prepare_device_reply` validates both through `_clean_body`
+    and the sender address lookup.
+    """
+
+    sender_address: str
+    body: str
+
+
 class ConversationStatusRequest(BaseModel):
     status: ConversationStatus
 
@@ -210,6 +223,45 @@ class BroadcastDetailResponse(BaseModel):
     pagination: PageInfo | None = None
 
 
+class DeviceInfo(BaseModel):
+    """A virtual phone and the Test Kit contact it is bound to."""
+
+    id: str
+    contact_name: str | None = None
+    phone: str
+
+
+class TestKitData(BaseModel):
+    """Result of ensuring the Test Kit for one institution."""
+
+    group_test_id: uuid.UUID
+    group_test_2_id: uuid.UUID
+    devices: list[DeviceInfo]
+
+
+class DeviceMessage(BaseModel):
+    """A message as shown on a virtual phone."""
+
+    id: uuid.UUID
+    direction: MessageDirection
+    body: str
+    created_at: datetime
+
+
+class DeviceThread(BaseModel):
+    """One conversation (contact and group) as seen on a virtual phone."""
+
+    conversation_id: uuid.UUID
+    group_name: str
+    sender_address: str
+    messages: list[DeviceMessage]
+
+
+class DeviceViewData(BaseModel):
+    device: DeviceInfo
+    threads: list[DeviceThread]
+
+
 GroupDetailResponse = DataResponse[GroupResponse]
 GroupListResponse = ListResponse[GroupResponse]
 GroupMemberListResponse = ListResponse[GroupMemberResponse]
@@ -223,3 +275,6 @@ ConversationDetailResponse = DataResponse[ConversationDetail]
 ConversationStatusResponse = DataResponse[ConversationResponse]
 MessageDetailResponse = DataResponse[MessageResponse]
 MessageListResponse = ListResponse[MessageResponse]
+TestKitResponse = DataResponse[TestKitData]  # local "test_kit_ensure"
+DeviceViewResponse = DataResponse[DeviceViewData]  # local "test_kit_device"
+DeviceReplyResponse = DataResponse[DeviceMessage]  # local "test_kit_reply"

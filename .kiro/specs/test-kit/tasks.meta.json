@@ -1,0 +1,581 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Update settings and dependencies": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348580776
+      },
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348656194
+      },
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348708814
+      }
+    ],
+    "1.2 Create `tests/conftest.py`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348580828
+      },
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348723069
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348928240
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349032802
+      }
+    ],
+    "2.1 Add `Group.sender_address` and the migration": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348580855
+      },
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348723367
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348928309
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349032912
+      }
+    ],
+    "3.1 Create the gateway package files": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348580903
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349039549
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349092757
+      }
+    ],
+    "3.2 Create `integrations/sms/signature.py`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348580930
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349039905
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349093056
+      }
+    ],
+    "4.1 Add errors and address helpers to `modules/messaging/service.py`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348580958
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349100809
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349155909
+      }
+    ],
+    "4.2 Replace `record_inbound_message`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348580982
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349161807
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349319097
+      }
+    ],
+    "4.3 Implement `send_pending_messages(db, gateway, *, broadcast_id=None, message_id=None)`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581005
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349331235
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349438270
+      }
+    ],
+    "4.4 Add `_dispatch_send` to `create_broadcast` and `reply_to_conversation`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581028
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349448018
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349620149
+      }
+    ],
+    "5.1 Create `workers/sms_tasks.py`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581052
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349448079
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349620268
+      }
+    ],
+    "6.1 Create `modules/messaging/webhooks.py` and mount it": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581075
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349448343
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349620493
+      }
+    ],
+    "7.1 Add kit schemas to `modules/messaging/schemas.py`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581099
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349448407
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349621135
+      }
+    ],
+    "7.2 Create `modules/messaging/kit_service.py` with `ensure_test_kit`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581123
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349448625
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349621739
+      },
+      {
+        "executionId": "ab20271d-7a3a-4a57-b164-8e478de24aed",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795352630929
+      },
+      {
+        "executionId": "ab20271d-7a3a-4a57-b164-8e478de24aed",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795352748540
+      }
+    ],
+    "7.3 Add device functions to `kit_service.py`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581147
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349636000
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349806768
+      }
+    ],
+    "7.4 Create `modules/messaging/kit_router.py` and include it": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581172
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349813726
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349916117
+      }
+    ],
+    "8.1 Create `scripts/create_test_kit.py`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581195
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349636336
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349807417
+      }
+    ],
+    "9. Checkpoint - Backend complete": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581222
+      },
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349925141
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795350238971
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351068134
+      }
+    ],
+    "10.1 Allow the `test-kit` proxy root": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581246
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351076328
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351146924
+      }
+    ],
+    "10.2 Add types and API helpers": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581269
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351076374
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351147602
+      }
+    ],
+    "10.3 Create `hooks/usePolling.ts`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581293
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351076637
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351148259
+      }
+    ],
+    "10.4 Turn `Mensagens` into a group in `helpers/menuItems.ts`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581321
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351077175
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351148624
+      }
+    ],
+    "10.5 Create `components/messages/Phones.tsx`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581347
+      }
+    ],
+    "10.6 Create the Test page": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581374
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351347978
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351424864
+      }
+    ],
+    "10.7 Poll in `components/groups/Messages.tsx`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581398
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351156739
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351340967
+      }
+    ],
+    "10.8 Poll in `components/messages/Chats.tsx`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581423
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351157252
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351339932
+      }
+    ],
+    "10.9 Poll in `components/messages/Chat.tsx`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581450
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351157587
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351340589
+      }
+    ],
+    "10.10 Update the snackbar text in `components/groups/Messages.tsx`": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581476
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351348334
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351424510
+      }
+    ],
+    "11. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c9b5167c-62c5-48b4-8ac9-666ea38161f4",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795348581504
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351431498
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351744530
+      }
+    ],
+    "1. Configuration, dependencies and test infrastructure": [
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349032849
+      }
+    ],
+    "2. Alembic migration": [
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349032967
+      }
+    ],
+    "3. Gateway shell": [
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349093085
+      }
+    ],
+    "4. Messaging service changes": [
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349620195
+      }
+    ],
+    "5. Celery task": [
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349620317
+      }
+    ],
+    "6. Inbound webhook": [
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349620532
+      }
+    ],
+    "8. Test Kit script": [
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349807445
+      }
+    ],
+    "7. Test Kit service and endpoints": [
+      {
+        "executionId": "e6beed4d-9a6f-45f8-a578-b631a448432e",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795349916163
+      }
+    ],
+    "10.5 Create `components/TestKit/Phones.tsx`": [
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351156678
+      },
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351339275
+      },
+      {
+        "executionId": "ab20271d-7a3a-4a57-b164-8e478de24aed",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795352630850
+      },
+      {
+        "executionId": "ab20271d-7a3a-4a57-b164-8e478de24aed",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795352747959
+      }
+    ],
+    "10. Frontend": [
+      {
+        "executionId": "ec3d1f1a-6266-4c74-9c7b-8f16d0ae7900",
+        "chatSessionId": "sess_f35650e4-0925-447c-8bad-00266ec86c50",
+        "timestamp": 1795351424904
+      }
+    ]
+  }
+}

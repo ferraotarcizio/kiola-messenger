@@ -50,6 +50,12 @@ class Group(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             unique=True,
         ),
         Index("ix_groups_institution_status_name", "institution_id", "status", "name"),
+        # A sender address names exactly one group. NULLs may repeat.
+        UniqueConstraint("sender_address", name="uq_groups_sender_address"),
+        CheckConstraint(
+            "sender_address ~ '^\\+[1-9][0-9]{7,14}$'",
+            name="ck_groups_sender_address_e164",
+        ),
     )
 
     institution_id: Mapped[uuid.UUID] = mapped_column(
@@ -62,6 +68,8 @@ class Group(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         default=GroupStatus.ACTIVE,
         nullable=False,
     )
+    # E.164 number used as the sender of outbound SMS and as the recipient of replies.
+    sender_address: Mapped[str | None] = mapped_column(String(16), nullable=True)
     created_by: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id"), nullable=False
     )
@@ -280,7 +288,7 @@ class Message(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     broadcast_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("broadcasts.id"), nullable=True
     )
-    # Africa's Talking message id and delivery tracking.
+    # Gateway message id and delivery tracking.
     provider_message_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     delivery_status: Mapped[DeliveryStatus | None] = mapped_column(
         Enum(DeliveryStatus, native_enum=False, length=20), nullable=True

@@ -120,3 +120,41 @@ export interface ContactBulkResult {
   contact_id: string | null;
   message: string | null;
 }
+
+// ---------------------------------------------------------------- test kit
+
+/** A virtual phone and the Test Kit contact it is bound to (`001`, `002` or `003`). */
+export interface DeviceInfo {
+  id: string;
+  contact_name: string | null;
+  phone: string;
+}
+
+/** Result of ensuring the Test Kit (backend `TestKitData`). */
+export interface TestKit {
+  group_test_id: string;
+  group_test_2_id: string;
+  devices: DeviceInfo[];
+}
+
+/** A message as shown on a virtual phone. */
+export interface DeviceMessage {
+  id: string;
+  direction: MessageDirection;
+  body: string;
+  created_at: string;
+}
+
+/** One conversation (contact and group) as seen on a virtual phone. */
+export interface DeviceThread {
+  conversation_id: string;
+  group_name: string;
+  sender_address: string;
+  messages: DeviceMessage[];
+}
+
+/** Payload of the device endpoint (backend `DeviceViewData`). */
+export interface DeviceViewData {
+  device: DeviceInfo;
+  threads: DeviceThread[];
+}

@@ -64,11 +64,15 @@ const CONTACTS: GroupedMenuItem = {
   ],
 };
 
-const MESSAGES: SimpleMenuItem = {
-  type: "simple",
+// "Abrir" is the operator view; "Testar" is the Test Kit page (virtual phones).
+const MESSAGES: GroupedMenuItem = {
+  type: "grouped",
   label: "Mensagens",
-  href: "/dashboard/messages",
   icon: MessageSquare,
+  subLinks: [
+    { label: "Abrir", href: "/dashboard/messages" },
+    { label: "Testar", href: "/dashboard/messages/test" },
+  ],
 };
 
 const DOCUMENTS: GroupedMenuItem = {

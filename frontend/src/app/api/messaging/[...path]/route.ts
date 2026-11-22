@@ -4,13 +4,19 @@ import { getSessionToken } from "@/lib/auth/getSession";
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
-/** First path segments the proxy forwards to the backend `/messaging` module. */
+/**
+ * First path segments the proxy forwards to the backend `/messaging` module.
+ * The inbound SMS webhook (`/webhooks/sms/inbound`) is deliberately absent: it
+ * lives outside `/api/v1`, is signed by the gateway, and must not be reachable
+ * through this authenticated proxy.
+ */
 const ALLOWED_ROOTS = new Set([
   "groups",
   "contacts",
   "broadcasts",
   "conversations",
   "messages",
+  "test-kit",
 ]);
 
 /** Query parameters forwarded to the backend; anything else is dropped. */

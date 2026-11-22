@@ -8,11 +8,14 @@ import type {
   Conversation,
   ConversationDetail,
   ConversationStatus,
+  DeviceMessage,
+  DeviceViewData,
   Group,
   GroupMember,
   GroupStatus,
   ListResponse,
   Message,
+  TestKit,
 } from "@/types/messaging";
 
 const LOCAL = "messaging";
@@ -138,7 +141,9 @@ export function listContacts(page: number, filters: { search?: string } = {}) {
 
 /** Creates many contacts at once (they are not added to any group). */
 export function createContactsBulk(rows: ContactBulkRow[]) {
-  return request<ListResponse<ContactBulkResult>>("POST", "contacts/bulk", { rows });
+  return request<ListResponse<ContactBulkResult>>("POST", "contacts/bulk", {
+    rows,
+  });
 }
 
 // ---------------------------------------------------------------- broadcasts
@@ -200,5 +205,33 @@ export function replyToConversation(conversationId: string, body: string) {
     {
       body,
     },
+  );
+}
+
+// ---------------------------------------------------------------- test kit
+
+/** Creates (or adopts) the Test Kit groups and contacts of the institution. */
+export function ensureTestKit() {
+  return request<ApiResponse<TestKit>>("POST", "test-kit/ensure");
+}
+
+/** Threads of one virtual phone (`001`, `002` or `003`). */
+export function getTestKitDevice(deviceId: string) {
+  return request<ApiResponse<DeviceViewData>>(
+    "GET",
+    `test-kit/devices/${encodeURIComponent(deviceId)}`,
+  );
+}
+
+/** Sends a reply typed on a virtual phone to the group that owns `senderAddress`. */
+export function replyFromDevice(
+  deviceId: string,
+  senderAddress: string,
+  body: string,
+) {
+  return request<ApiResponse<DeviceMessage>>(
+    "POST",
+    `test-kit/devices/${encodeURIComponent(deviceId)}/reply`,
+    { sender_address: senderAddress, body },
   );
 }

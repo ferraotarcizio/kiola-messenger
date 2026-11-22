@@ -152,6 +152,24 @@ def _broadcast_response(broadcast: Broadcast) -> BroadcastResponse:
     )
 
 
+def _bulk_message(results: list[dict]) -> str:
+    """Readable summary of a bulk contact request, e.g. "Contact already exists."."""
+    created = sum(1 for r in results if r["status"] == "created")
+    duplicate = sum(1 for r in results if r["status"] == "duplicate")
+    invalid = sum(1 for r in results if r["status"] == "invalid")
+
+    parts = []
+    if created:
+        parts.append(f"{created} contact{'s' if created != 1 else ''} created.")
+    if duplicate:
+        parts.append(
+            "Contact already exists." if duplicate == 1 else f"{duplicate} contacts already exist."
+        )
+    if invalid:
+        parts.append(f"{invalid} contact{' is' if invalid == 1 else 's are'} invalid.")
+    return " ".join(parts)
+
+
 def _member_response(member: GroupMember) -> GroupMemberResponse:
     return GroupMemberResponse(
         contact=_contact_response(member.contact),
@@ -397,16 +415,9 @@ def create_contacts_bulk(
             [row.model_dump() for row in payload.rows],
             payload.group_id,
         )
-        counts = {
-            status: sum(1 for result in results if result["status"] == status)
-            for status in ("created", "duplicate", "invalid")
-        }
         return ContactBulkResponse(
             success=True,
-            message=(
-                f"{counts['created']} created, {counts['duplicate']} duplicate, "
-                f"{counts['invalid']} invalid."
-            ),
+            message=_bulk_message(results),
             local=local,
             data=[ContactBulkResult(**result) for result in results],
         )
