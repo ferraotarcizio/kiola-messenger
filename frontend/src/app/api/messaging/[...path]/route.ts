@@ -6,8 +6,8 @@ const API_BASE_URL =
 
 /**
  * First path segments the proxy forwards to the backend `/messaging` module.
- * The inbound SMS webhook (`/webhooks/sms/inbound`) is deliberately absent: it
- * lives outside `/api/v1`, is signed by the gateway, and must not be reachable
+ * The SMS webhooks (`/webhooks/sms/...`) are deliberately absent: they live
+ * outside `/api/v1`, are verified per provider, and must not be reachable
  * through this authenticated proxy.
  */
 const ALLOWED_ROOTS = new Set([

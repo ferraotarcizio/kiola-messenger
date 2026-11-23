@@ -16,6 +16,10 @@
     "twilio-docs": {
       "url": "https://mcp.twilio.com/docs",
       "disabled": false
+    },
+        "vonage-docs": {
+      "url": "https://documentation-mcp.vonage.dev/mcp",
+      "disabled": false
     }
   }
 }

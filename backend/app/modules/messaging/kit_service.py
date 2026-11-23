@@ -19,8 +19,8 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.integrations.sms.signature import SIGNATURE_HEADER, sign_body
-from app.integrations.sms.virtual import new_message_id
+from app.integrations.multi_providers.signature import SIGNATURE_HEADER, sign_body
+from app.integrations.multi_providers.virtual import new_message_id
 from app.modules.messaging.enums import DeliveryStatus, GroupStatus, MessageDirection
 from app.modules.messaging.models import Contact, Conversation, Group, GroupMember, Message
 from app.modules.messaging.schemas import DeviceInfo, DeviceMessage, DeviceThread, DeviceViewData
@@ -54,9 +54,13 @@ _KIT_GROUPS_LOWER = tuple(name.lower() for name in KIT_GROUPS)
 # Messages shown per thread on a virtual phone.
 DEVICE_THREAD_LIMIT = 50
 
-# Path of the inbound webhook (mounted outside /api/v1) and the host of the in-process call.
-INBOUND_WEBHOOK_PATH = "/webhooks/sms/inbound"
+# Host of the in-process call to the Virtual inbound webhook.
 IN_PROCESS_BASE_URL = "http://kiola.internal"
+
+
+def virtual_inbound_path(institution_id: uuid.UUID) -> str:
+    """Path of the Virtual inbound webhook of one institution (mounted outside /api/v1)."""
+    return f"/webhooks/sms/virtual/{institution_id}/inbound"
 
 
 @dataclass(frozen=True)
@@ -288,7 +292,7 @@ def get_device_view(db: Session, institution_id: uuid.UUID, device_id: str) -> D
 
     One thread per conversation of the device contact, for groups that have a sender address.
     A thread holds its latest 50 messages (oldest first): every inbound message and the
-    outbound messages in DELIVERED, because the phone shows only what the gateway accepted.
+    outbound messages in DELIVERED, because the phone shows only what the Virtual provider accepted.
     The query is scoped to the caller's institution. An unknown device id raises
     InvalidDeviceError before any query. When the kit contact has no conversation yet, the
     view is empty and the device comes from the kit constants.
@@ -396,7 +400,7 @@ class PreparedReply(NamedTuple):
     phone: str  # device contact phone, the webhook `from`
     to: str  # sender address of the group, the webhook `to`
     body: str  # cleaned body
-    message_id: str  # new gateway message id ("VG" + 32 hex), the webhook `message_id`
+    message_id: str  # new Virtual provider message id ("VG" + 32 hex), the webhook `message_id`
     raw: bytes  # raw JSON body of the webhook request, exactly the bytes that are signed
     signature: str  # value of the `X-Kiola-Signature` header for `raw`
 
@@ -418,7 +422,7 @@ def prepare_device_reply(
     was not ensured) raises ContactNotFoundError.
 
     Signing is the last step: a blank `SMS_WEBHOOK_SIGNING_SECRET` makes `sign_body` raise
-    GatewayConfigurationError, which the caller turns into an expected error. Nothing is
+    ProviderConfigurationError, which the caller turns into an expected error. Nothing is
     written here. The caller should end the read transaction (`db.rollback()`) before posting.
     """
     _check_device(device_id)
@@ -451,12 +455,14 @@ def prepare_device_reply(
     return PreparedReply(phone, to, cleaned, message_id, raw, sign_body(raw))
 
 
-async def _post_inbound(app: Any, raw: bytes, signature: str) -> tuple[int, dict[str, Any]]:
+async def _post_inbound(
+    app: Any, institution_id: uuid.UUID, raw: bytes, signature: str
+) -> tuple[int, dict[str, Any]]:
     """Send the signed request to the app through an in-process ASGI transport."""
     transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
     async with httpx.AsyncClient(transport=transport, base_url=IN_PROCESS_BASE_URL) as client:
         response = await client.post(
-            INBOUND_WEBHOOK_PATH,
+            virtual_inbound_path(institution_id),
             content=raw,
             headers={SIGNATURE_HEADER: signature, "Content-Type": "application/json"},
         )
@@ -467,15 +473,19 @@ async def _post_inbound(app: Any, raw: bytes, signature: str) -> tuple[int, dict
     return response.status_code, outcome if isinstance(outcome, dict) else {}
 
 
-def post_inbound(app: Any, raw: bytes, signature: str) -> tuple[int, dict[str, Any]]:
-    """Call the real inbound webhook in-process and return (status code, envelope).
+def post_inbound(
+    app: Any, institution_id: uuid.UUID, raw: bytes, signature: str
+) -> tuple[int, dict[str, Any]]:
+    """Call the Virtual inbound webhook of the institution in-process and return (status, envelope).
 
     Only the TCP hop is skipped: middleware, routing, signature check, parsing and
-    `record_inbound_message` run as for any gateway. Must be called from a worker thread of
-    the server (a sync route), because `anyio.from_thread.run` hands the coroutine to the
-    server's event loop. A connection or transport failure is not caught here.
+    `record_inbound_message` run as for any provider. The Virtual route does not consult the
+    preferred provider, so the reply is recorded even when a real provider is preferred. Must be
+    called from a worker thread of the server (a sync route), because `anyio.from_thread.run`
+    hands the coroutine to the server's event loop. A connection or transport failure is not
+    caught here.
     """
-    return anyio.from_thread.run(_post_inbound, app, raw, signature)
+    return anyio.from_thread.run(_post_inbound, app, institution_id, raw, signature)
 
 
 def get_recorded_reply(

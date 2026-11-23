@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api_router import api_router
-from app.modules.messaging.webhooks import router as webhooks_router
+from app.modules.providers.webhooks import router as webhooks_router
 
 app = FastAPI(title="Kiola Messenger API", version="0.1.0")
 
@@ -20,7 +20,7 @@ app.add_middleware(
 )
 
 app.include_router(api_router, prefix="/api/v1")
-# Gateway webhooks live outside /api/v1 and use a signature instead of a JWT.
+# Provider webhooks live outside /api/v1 and use the provider's authenticity check, not a JWT.
 app.include_router(webhooks_router)
 
 

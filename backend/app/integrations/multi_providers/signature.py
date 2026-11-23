@@ -1,10 +1,10 @@
-"""HMAC-SHA256 signature of inbound SMS webhook bodies."""
+"""HMAC-SHA256 signature of inbound Virtual SMS webhook bodies."""
 
 import hashlib
 import hmac
 import os
 
-from app.integrations.sms.base import GatewayConfigurationError
+from app.integrations.multi_providers.base import ProviderConfigurationError
 
 SIGNATURE_HEADER = "X-Kiola-Signature"
 
@@ -20,11 +20,11 @@ def _signing_secret() -> bytes:
 def sign_body(body: bytes) -> str:
     """Return the lowercase hex HMAC-SHA256 of the raw body.
 
-    Raises GatewayConfigurationError when the signing secret is blank.
+    Raises ProviderConfigurationError when the signing secret is blank.
     """
     secret = _signing_secret()
     if not secret:
-        raise GatewayConfigurationError("SMS_WEBHOOK_SIGNING_SECRET is not configured.")
+        raise ProviderConfigurationError("SMS_WEBHOOK_SIGNING_SECRET is not configured.")
     return hmac.new(secret, body, hashlib.sha256).hexdigest()
 
 

@@ -288,7 +288,7 @@ class Message(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     broadcast_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("broadcasts.id"), nullable=True
     )
-    # Gateway message id and delivery tracking.
+    # Provider message id and delivery tracking.
     provider_message_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     delivery_status: Mapped[DeliveryStatus | None] = mapped_column(
         Enum(DeliveryStatus, native_enum=False, length=20), nullable=True

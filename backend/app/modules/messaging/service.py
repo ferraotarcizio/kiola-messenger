@@ -9,20 +9,27 @@ import logging
 import re
 import string
 import uuid
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from typing import Any
 
+import httpx
 from sqlalchemy import and_, exists, func, insert, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, contains_eager, joinedload
 
+from app.core.crypto import CryptoConfigurationError, CryptoDecryptionError
 from app.core.pagination import PageInfo, PaginationParams, build_page, get_window
-from app.integrations.sms.base import GatewayError, SmsGateway
+from app.integrations.multi_providers.base import (
+    OutboundMessage,
+    ProviderError,
+    sanitise_error,
+)
+from app.integrations.multi_providers.http import make_client
 from app.modules.institutions.enums import MembershipStatus
-from app.modules.institutions.models import InstitutionMembership
+from app.modules.institutions.models import Institution, InstitutionMembership
 from app.modules.messaging.enums import (
     ConversationStatus,
     DeliveryStatus,
@@ -38,6 +45,13 @@ from app.modules.messaging.models import (
     GroupMember,
     Message,
 )
+from app.modules.providers.models import Provider
+from app.modules.providers.runtime import (
+    ProviderCredentialsUnavailableError,
+    ProviderRuntime,
+    ResolvedProvider,
+)
+from app.modules.providers.urls import webhook_urls
 from app.workers.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
@@ -49,8 +63,9 @@ MAX_BODY_LENGTH = 1600  # about ten SMS segments
 MAX_PROVIDER_MESSAGE_ID_LENGTH = 100  # size of messages.provider_message_id
 PREVIEW_LENGTH = 120
 MAX_BULK_ROWS = 200
-SMS_SEND_CHUNK_SIZE = 10  # outbound messages handed to the gateway per transaction
+SMS_SEND_CHUNK_SIZE = 10  # outbound messages handed to the provider per transaction
 STOP_KEYWORDS = frozenset({"stop", "stopall", "unsubscribe"})
+_GENERIC_PROVIDER_ERROR = "Provider error."  # stored when a provider error has no text
 
 # Allowed delivery transitions. Any other report is ignored (idempotent).
 _DELIVERY_TRANSITIONS: dict[DeliveryStatus, frozenset[DeliveryStatus]] = {
@@ -990,7 +1005,8 @@ def create_broadcast(
 
     Eligible: active membership, active contact, not opted out. A fixed number of statements
     is used whatever the group size. After the commit, a Celery task is queued to send the
-    messages through the gateway; until it runs (or if the broker is down) they stay PENDING.
+    messages through the institution's preferred provider; until it runs (or if the broker is
+    down) they stay PENDING.
     """
     body = _clean_body(body)
     with _write(db):
@@ -1110,9 +1126,17 @@ def get_broadcast(
 
 
 def apply_delivery_report(
-    db: Session, provider_message_id: str, status: DeliveryStatus, error: str | None = None
+    db: Session,
+    institution_id: uuid.UUID,
+    provider_message_id: str,
+    status: DeliveryStatus,
+    error: str | None = None,
 ) -> Message:
-    """Apply a gateway delivery report. Idempotent and safe against reordering.
+    """Apply a provider delivery report. Idempotent and safe against reordering.
+
+    The lookup is confined to `institution_id`: provider message ids are only unique per
+    provider, so a report of one institution must never touch another institution's message.
+    It is not checked against the institution's preferred provider.
 
     Only PENDING -> SENT/DELIVERED/FAILED and SENT -> DELIVERED/FAILED are applied; any other
     report is a no-op. Broadcast counters change by the difference of contributions, so they
@@ -1121,10 +1145,15 @@ def apply_delivery_report(
     with _write(db):
         message = db.scalars(
             select(Message)
-            .where(Message.provider_message_id == provider_message_id)
+            .join(Conversation, Conversation.id == Message.conversation_id)
+            .where(
+                Message.provider_message_id == provider_message_id,
+                Message.direction == MessageDirection.OUTBOUND,
+                Conversation.institution_id == institution_id,
+            )
             .order_by(Message.created_at.desc(), Message.id.desc())
             .limit(1)
-            .with_for_update()
+            .with_for_update(of=Message)
         ).first()
         if message is None:
             raise MessageNotFoundError()
@@ -1195,24 +1224,82 @@ def _apply_send_outcomes(db: Session, outcomes: list[dict[str, Any]]) -> None:
         )
 
 
+def _send_one(
+    row: Any,
+    runtime: ProviderRuntime,
+    resolved_by_provider: dict[uuid.UUID | None, ResolvedProvider | None],
+    status_urls: dict[uuid.UUID, str | None],
+    client: httpx.Client,
+) -> tuple[DeliveryStatus, str | None, str | None]:
+    """Send one message of a chunk. Returns (status, provider_message_id, error).
+
+    The preferred provider comes from the columns of the chunk row, so no query is made. The
+    resolved provider is memoised per provider id for the chunk (None marks credentials that are
+    unavailable), so credentials are decrypted at most once per provider per task run.
+    """
+    if not row.is_active or row.opted_out_at is not None:
+        return DeliveryStatus.FAILED, None, ContactNotMessageableError.message
+
+    credentials: Mapping[str, str] = {}
+    try:
+        if row.provider_id not in resolved_by_provider:
+            resolved_by_provider[row.provider_id] = None  # a failed resolution stays None
+            resolved_by_provider[row.provider_id] = runtime.resolve(
+                row.provider_id, row.provider_type, row.credentials
+            )
+        resolved = resolved_by_provider[row.provider_id]
+        if resolved is None:
+            raise ProviderCredentialsUnavailableError
+        credentials = resolved.credentials
+
+        # Only the Virtual provider uses the group sender address; real providers use the
+        # sender stored in their own credentials. Only real providers get a status callback.
+        if resolved.is_virtual:
+            from_, status_url = row.sender_address, None
+        else:
+            if row.provider_id not in status_urls:
+                urls = webhook_urls(row.provider_type, row.provider_id)
+                status_urls[row.provider_id] = urls.status if urls is not None else None
+            from_, status_url = None, status_urls[row.provider_id]
+
+        result = resolved.adapter.send(
+            OutboundMessage(to=row.phone, body=row.body, from_=from_, status_url=status_url),
+            credentials,
+            client,
+        )
+    except (ProviderError, CryptoConfigurationError, CryptoDecryptionError) as exc:
+        # `str(exc)` of a provider error is already sanitised; masking again is cheap insurance.
+        error = sanitise_error(str(exc), credentials) or _GENERIC_PROVIDER_ERROR
+        return DeliveryStatus.FAILED, None, error
+
+    status = DeliveryStatus.DELIVERED if result.delivered else DeliveryStatus.SENT
+    return status, result.message_id, None
+
+
 def send_pending_messages(
     db: Session,
-    gateway: SmsGateway,
     *,
     broadcast_id: uuid.UUID | None = None,
     message_id: uuid.UUID | None = None,
+    client: httpx.Client | None = None,
 ) -> int:
-    """Send the PENDING outbound messages through the gateway. Returns how many were processed.
+    """Send the PENDING outbound messages through each institution's preferred provider.
 
-    Messages are handled in chunks of SMS_SEND_CHUNK_SIZE, each in its own transaction. A chunk
-    is one joined SELECT (message, conversation, contact, group) locked with
-    FOR UPDATE SKIP LOCKED, so two tasks never send the same message. Filter by `broadcast_id`
-    or `message_id` (both given means both must match).
+    Returns how many messages were processed. Messages are handled in chunks of
+    SMS_SEND_CHUNK_SIZE, each in its own transaction. A chunk is one joined SELECT (message,
+    conversation, contact, group, institution and the institution's preferred provider)
+    locked with FOR UPDATE OF messages SKIP LOCKED, so two tasks never send the same message.
+    The preference is therefore read at send time, once per chunk and without extra queries
+    (a change of preference between commit and send takes effect). Filter by `broadcast_id` or
+    `message_id` (both given means both must match). `client` is the HTTP client for real
+    providers; when omitted, one is created for the run and closed at the end.
 
     - Inactive or opted-out contacts are not sent: the message becomes FAILED.
-    - A gateway-accepted message stores the gateway message id and becomes DELIVERED when the
-      gateway reports final delivery, otherwise SENT.
-    - A GatewayError fails only that message (error text cut to 255 characters).
+    - A provider-accepted message stores the provider message id and becomes DELIVERED when the
+      provider reports final delivery (Virtual), otherwise SENT.
+    - A ProviderError fails only that message, with a sanitised error cut to 255 characters.
+    - Missing or undecryptable credentials (including a missing encryption key) fail only the
+      messages of that real provider with a fixed text. Virtual messages are unaffected.
 
     Every selected message leaves PENDING in the same transaction, so the loop ends. The number
     of statements per chunk is constant (see `_apply_send_outcomes`), whatever the chunk content.
@@ -1223,15 +1310,27 @@ def send_pending_messages(
             Message.id,
             Message.body,
             Message.broadcast_id,
-            Conversation.group_id,
             Group.sender_address,
             Contact.phone,
             Contact.is_active,
             Contact.opted_out_at,
+            Provider.id.label("provider_id"),
+            Provider.type.label("provider_type"),
+            Provider.credentials.label("credentials"),
         )
         .join(Conversation, Conversation.id == Message.conversation_id)
         .join(Contact, Contact.id == Conversation.contact_id)
         .join(Group, Group.id == Conversation.group_id)
+        .join(Institution, Institution.id == Conversation.institution_id)
+        # Also matching the institution keeps a preference that points to another
+        # institution's provider from ever resolving to it (it falls back to Virtual).
+        .outerjoin(
+            Provider,
+            and_(
+                Provider.id == Institution.preferred_provider_id,
+                Provider.institution_id == Institution.id,
+            ),
+        )
         .where(
             Message.delivery_status == DeliveryStatus.PENDING,
             Message.direction == MessageDirection.OUTBOUND,
@@ -1247,39 +1346,38 @@ def send_pending_messages(
         .with_for_update(skip_locked=True, of=Message)
     )
 
+    runtime = ProviderRuntime()  # caches decrypted credentials for this run
+    status_urls: dict[uuid.UUID, str | None] = {}
+    http_client = client if client is not None else make_client()
     total = 0
-    while True:
-        with _write(db):
-            rows = db.execute(stmt).all()
-            if not rows:
-                return total  # leaving the block ends the (read-only) transaction
+    try:
+        while True:
+            with _write(db):
+                rows = db.execute(stmt).all()
+                if not rows:
+                    return total  # leaving the block ends the (read-only) transaction
 
-            outcomes: list[dict[str, Any]] = []
-            for row in rows:
-                outcome: dict[str, Any] = {
-                    "id": row.id,
-                    "broadcast_id": row.broadcast_id,
-                    "provider_message_id": None,
-                    "error": None,
-                }
-                if not row.is_active or row.opted_out_at is not None:
-                    outcome["status"] = DeliveryStatus.FAILED
-                    outcome["error"] = ContactNotMessageableError.message
-                else:
-                    try:
-                        result = gateway.send(row.phone, row.sender_address, row.body, row.group_id)
-                    except GatewayError as exc:
-                        outcome["status"] = DeliveryStatus.FAILED
-                        outcome["error"] = str(exc)[:255] or "Gateway error."
-                    else:
-                        outcome["status"] = (
-                            DeliveryStatus.DELIVERED if result.delivered else DeliveryStatus.SENT
-                        )
-                        outcome["provider_message_id"] = result.message_id
-                outcomes.append(outcome)
+                resolved_by_provider: dict[uuid.UUID | None, ResolvedProvider | None] = {}
+                outcomes: list[dict[str, Any]] = []
+                for row in rows:
+                    status, provider_message_id, error = _send_one(
+                        row, runtime, resolved_by_provider, status_urls, http_client
+                    )
+                    outcomes.append(
+                        {
+                            "id": row.id,
+                            "broadcast_id": row.broadcast_id,
+                            "provider_message_id": provider_message_id,
+                            "status": status,
+                            "error": error,
+                        }
+                    )
 
-            _apply_send_outcomes(db, outcomes)
-            total += len(outcomes)
+                _apply_send_outcomes(db, outcomes)
+                total += len(outcomes)
+    finally:
+        if client is None:
+            http_client.close()
 
 
 # --------------------------------------------------------------------------- inbound
@@ -1292,6 +1390,8 @@ def _is_stop_request(body: str) -> bool:
 
 def record_inbound_message(
     db: Session,
+    institution_id: uuid.UUID,
+    provider_id: uuid.UUID | None,
     from_phone: str,
     to_address: str,
     body: str,
@@ -1299,21 +1399,27 @@ def record_inbound_message(
 ) -> tuple[Conversation, Message, bool]:
     """Store an inbound SMS in the right conversation. Returns (conversation, message, duplicate).
 
-    Resolution, in order:
-    1. Address rule: `to_address` is the sender address of exactly one group. The contact is the
-       one of that group's institution whose phone equals `from_phone`, and the conversation is
-       the one of that contact and group. A missing conversation is created only when the
-       contact is an active member of the group.
-    2. Fallback, only when `to_address` matches no group: the conversation of the most recent
-       outbound message (by created_at, id) sent to any contact with that phone. This is
-       ambiguous when the same phone belongs to contacts of several institutions or groups,
-       because the latest outbound message wins. The address rule has no such ambiguity.
-    3. Otherwise NoConversationForPhoneError and nothing is stored.
+    Everything is confined to `institution_id`. The caller (the webhook) has already checked
+    that the provider exists and belongs to the institution, so the message is accepted from
+    any registered provider and the institution's preferred provider is never consulted.
+    The resolution mode depends on the type of provider that received the message:
 
-    Recording is idempotent by `provider_message_id` (inbound direction): a repeat returns the
-    stored message with duplicate=True and changes nothing (no `last_message_at`, no opt-out).
-    The conversation status is never changed here. A STOP body opts the contact out. The number
-    of statements is constant, whatever the number of groups, contacts or messages.
+    - Virtual (`provider_id is None`): address rule. `to_address` must be the sender address
+      of a group of the institution (`Group.sender_address`). The contact is the one of the
+      institution whose phone equals `from_phone`, and the conversation is the one of that
+      contact and group. A missing conversation is created only when the contact is an active
+      member of the group. No match raises NoConversationForPhoneError (there is no fallback).
+    - Real provider (`provider_id` set): the conversation of the most recent outbound message
+      (by created_at, id, whatever its status and provider) sent to a contact of the
+      institution with that phone. `to_address` is not used. Two groups of the same
+      institution cannot be told apart by one real number: the latest outbound message wins.
+      No such message raises NoConversationForPhoneError.
+
+    Recording is idempotent by `provider_message_id` (inbound direction, same institution): a
+    repeat returns the stored message with duplicate=True and changes nothing (no
+    `last_message_at`, no opt-out). The conversation status is never changed here. A STOP body
+    opts the contact out. The number of statements is constant, whatever the number of groups,
+    contacts or messages.
     """
     body = (body or "").strip()
     if not body:
@@ -1332,45 +1438,55 @@ def record_inbound_message(
     with _write(db):
         conversation_id: uuid.UUID | None = None
 
-        # Address rule: group, contact, conversation and membership in one joined query.
-        resolved = db.execute(
-            select(
-                Group.id.label("group_id"),
-                Group.institution_id.label("institution_id"),
-                Contact.id.label("contact_id"),
-                Conversation.id.label("conversation_id"),
-                GroupMember.is_active.label("member_active"),
-            )
-            .select_from(Group)
-            .outerjoin(
-                Contact,
-                and_(Contact.institution_id == Group.institution_id, Contact.phone == from_phone),
-            )
-            .outerjoin(
-                Conversation,
-                and_(Conversation.contact_id == Contact.id, Conversation.group_id == Group.id),
-            )
-            .outerjoin(
-                GroupMember,
-                and_(GroupMember.group_id == Group.id, GroupMember.contact_id == Contact.id),
-            )
-            .where(Group.sender_address == to_address)
-        ).first()
+        if provider_id is None:
+            # Virtual: group, contact, conversation and membership in one joined query.
+            resolved = db.execute(
+                select(
+                    Group.id.label("group_id"),
+                    Contact.id.label("contact_id"),
+                    Conversation.id.label("conversation_id"),
+                    GroupMember.is_active.label("member_active"),
+                )
+                .select_from(Group)
+                .outerjoin(
+                    Contact,
+                    and_(
+                        Contact.institution_id == Group.institution_id,
+                        Contact.phone == from_phone,
+                    ),
+                )
+                .outerjoin(
+                    Conversation,
+                    and_(Conversation.contact_id == Contact.id, Conversation.group_id == Group.id),
+                )
+                .outerjoin(
+                    GroupMember,
+                    and_(GroupMember.group_id == Group.id, GroupMember.contact_id == Contact.id),
+                )
+                .where(
+                    Group.sender_address == to_address,
+                    Group.institution_id == institution_id,
+                )
+            ).first()
 
-        if resolved is not None:
-            # `to_address` is mapped to a group: the fallback never applies.
-            if resolved.conversation_id is not None:
-                conversation_id = resolved.conversation_id
-            elif resolved.contact_id is not None and resolved.member_active:
-                conversation_id = _get_or_create_conversations(
-                    db, resolved.institution_id, resolved.group_id, [resolved.contact_id]
-                )[resolved.contact_id]
+            if resolved is not None:
+                if resolved.conversation_id is not None:
+                    conversation_id = resolved.conversation_id
+                elif resolved.contact_id is not None and resolved.member_active:
+                    conversation_id = _get_or_create_conversations(
+                        db, institution_id, resolved.group_id, [resolved.contact_id]
+                    )[resolved.contact_id]
         else:
+            # Real provider: latest outbound message to this phone within the institution.
             conversation_id = db.scalar(
                 select(Message.conversation_id)
                 .join(Conversation, Conversation.id == Message.conversation_id)
                 .join(Contact, Contact.id == Conversation.contact_id)
-                .where(Contact.phone == from_phone, Message.direction == MessageDirection.OUTBOUND)
+                .where(
+                    Conversation.institution_id == institution_id,
+                    Contact.phone == from_phone,
+                    Message.direction == MessageDirection.OUTBOUND,
+                )
                 .order_by(Message.created_at.desc(), Message.id.desc())
                 .limit(1)
             )
@@ -1386,13 +1502,16 @@ def record_inbound_message(
             .with_for_update(of=Conversation)
         ).one()
 
-        # Dedupe by gateway id and direction only, so a retry still dedupes when a newer
-        # outbound message moved a fallback resolution to another conversation.
+        # Dedupe by provider message id and direction within the institution (ids are only
+        # unique per provider), so a retry still dedupes when a newer outbound message moved
+        # a real-provider resolution to another conversation of the same institution.
         existing = db.scalars(
             select(Message)
+            .join(Conversation, Conversation.id == Message.conversation_id)
             .where(
                 Message.provider_message_id == provider_message_id,
                 Message.direction == MessageDirection.INBOUND,
+                Conversation.institution_id == institution_id,
             )
             .order_by(Message.created_at, Message.id)
             .limit(1)

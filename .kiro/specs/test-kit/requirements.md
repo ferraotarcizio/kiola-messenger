@@ -106,29 +106,31 @@ Kiola sends and receives SMS through a provider-neutral gateway shell. This feat
 
 ### Requirement 7: Virtual phone endpoints
 
-**User Story:** As an institution member, I want API endpoints for the virtual phones, so that the frontend can show and use them.
+**User Story:** As an institution administrator, I want API endpoints for the virtual phones, so that the frontend can show and use them.
 
 #### Acceptance Criteria
 
-1. WHEN `POST /api/v1/messaging/test-kit/ensure` is called by a member THEN the system SHALL ensure the Test Kit and SHALL return the "Group Test 1" id, the "Group Test 2" id and the Devices in the Envelope with `local: test_kit_ensure`.
-2. WHEN `GET /api/v1/messaging/test-kit/devices/{device_id}` is called by a member THEN the system SHALL return the Threads of that Device with the group name, sender address and the latest 50 messages, using a single joined query and `local: test_kit_device`. A Thread SHALL contain inbound messages and outbound messages in `DELIVERED` only, and groups without a sender address SHALL be skipped.
+1. WHEN `POST /api/v1/messaging/test-kit/ensure` is called by an administrator THEN the system SHALL ensure the Test Kit and SHALL return the "Group Test 1" id, the "Group Test 2" id and the Devices in the Envelope with `local: test_kit_ensure`.
+2. WHEN `GET /api/v1/messaging/test-kit/devices/{device_id}` is called by an administrator THEN the system SHALL return the Threads of that Device with the group name, sender address and the latest 50 messages, using a single joined query and `local: test_kit_device`. A Thread SHALL contain inbound messages and outbound messages in `DELIVERED` only, and groups without a sender address SHALL be skipped.
 3. WHEN `POST /api/v1/messaging/test-kit/devices/{device_id}/reply` is called with `{sender_address, body}` THEN the system SHALL build an inbound webhook request from the Device phone to the sender address with a message id of `VG` and 32 hexadecimal characters, sign it, call the Inbound webhook in-process with `httpx.AsyncClient` and `ASGITransport(app)`, verify that the message landed in the conversation of the Device contact and that group, and return the recorded message with `local: test_kit_reply`.
 4. IF `device_id` is not `001`, `002` or `003` THEN the system SHALL return `success: false` in the Envelope before running any query.
-5. THE endpoints SHALL authenticate the caller with `get_member_identity` and SHALL return only data of the caller's institution.
+5. THE endpoints SHALL be restricted to the institution role `admin` with `Security.permission("admin")` on the Test Kit router, SHALL authenticate the caller with `get_member_identity` and SHALL return only data of the caller's institution.
 6. IF the reply body is blank, the sender address is unknown or belongs to another institution (with the same "Unknown sender address." message), `SMS_WEBHOOK_SIGNING_SECRET` is blank, or the webhook does not record the message, THEN the system SHALL return `success: false` in the Envelope and create nothing.
+7. IF a user without the role `admin` (such as an operator), or a request without a token, calls a Test Kit endpoint THEN the system SHALL answer HTTP 401 with `local: "permission"` and run no Test Kit query. The seed script (`create_test_kit.py`) is not affected.
 
 ### Requirement 8: Messages menu and Test page
 
-**User Story:** As an institution member, I want a Test page with the operator view and virtual phones side by side, so that I can see a message travel in both directions.
+**User Story:** As an institution administrator, I want a Test page with the operator view and virtual phones side by side, so that I can see a message travel in both directions.
 
 #### Acceptance Criteria
 
-1. THE `Mensagens` menu item in `frontend/src/helpers/menuItems.ts` SHALL be a group with the sub-links "Abrir" (`/dashboard/messages`) and "Testar" (`/dashboard/messages/test`).
+1. THE `Mensagens` menu item in `frontend/src/helpers/menuItems.ts` SHALL be a group with the sub-links, in this order, "Ver mensagens" (`/dashboard/messages`), "Listar grupos" (`/dashboard/groups/list`), "Criar grupo" (`/dashboard/groups/create`) and "Testar" (`/dashboard/messages/test`), and the menu SHALL have no separate top-level `Grupos` item.
 2. WHEN the Test page opens THEN the page SHALL call the ensure endpoint, SHALL show the Messages view for "Group Test 1" on the left once it succeeds, and IF it fails THEN the page SHALL show the error message with a "Tentar novamente" button.
 3. WHERE the viewport is at least the `xl` breakpoint, THE page SHALL show the operator view and the phones side by side, and below `xl` SHALL place the phones grid under the operator view.
 4. THE page SHALL offer a selector to switch the operator view between "Group Test 1" and "Group Test 2".
 5. THE Next.js proxy `ALLOWED_ROOTS` SHALL include `test-kit`, and the Inbound webhook SHALL NOT be exposed through the proxy.
 6. THE Messages view snackbar text SHALL be "Mensagem enviada ao grupo.", replacing "Mensagem registada. O envio por SMS será feito em breve.".
+7. THE menu SHALL show the "Testar" sub-link only to the role `admin`, and the other sub-links of `Mensagens` SHALL stay available to the role `operator`.
 
 ### Requirement 9: Virtual phones component
 
@@ -140,7 +142,7 @@ Kiola sends and receives SMS through a provider-neutral gateway shell. This feat
 2. WHILE a phone is open, THE component SHALL poll the device endpoint every 3 seconds for new messages, SHALL skip a poll while the previous call is pending or the browser tab is hidden, and SHALL keep the selected Thread across polls.
 3. WHEN a phone has no messages THEN the component SHALL show an empty message screen ("Sem mensagens").
 4. THE first phone SHALL have an "Abrir outro" button that opens phone 2 while it is closed, phone 2 SHALL have one that opens phone 3 while it is closed, and phone 3 SHALL have no such button.
-5. WHEN a reply is sent THEN the reply SHALL appear in `Mensagens > Ver` under the contact names "Test 1", "Test 2" or "Test 3".
+5. WHEN a reply is sent THEN the reply SHALL appear in `Mensagens > Ver mensagens` under the contact names "Test 1", "Test 2" or "Test 3".
 6. THE Messages view, the chat list and the conversation view SHALL poll for new data every 3 seconds without a loading indicator, without losing the text being typed and without moving the scroll position.
 7. THE components SHALL use `frontend/src/components/common` and the font tokens of `frontend/src/app/globals.css`.
 8. THE Phones component SHALL arrange the phones in a grid of one column below the `md` breakpoint, with the phones stacked vertically, and of two columns from `md`, with phones 1 and 2 on the first row and phone 3 on the second row.

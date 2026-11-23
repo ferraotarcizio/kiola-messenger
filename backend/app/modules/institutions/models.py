@@ -41,11 +41,23 @@ class Institution(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         default=InstitutionStatus.PENDING,
         nullable=False,
     )
+    # Provider used for outbound SMS. NULL means the implicit Virtual provider. The two tables
+    # reference each other, so the constraint is created separately (use_alter). The invariant
+    # that the provider belongs to this institution is kept by the providers service.
+    preferred_provider_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey(
+            "providers.id",
+            name="fk_institutions_preferred_provider",
+            use_alter=True,
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+        index=True,
+    )
 
     country: Mapped["Country"] = relationship(back_populates="institutions")
-    memberships: Mapped[list["InstitutionMembership"]] = relationship(
-        back_populates="institution"
-    )
+    memberships: Mapped[list["InstitutionMembership"]] = relationship(back_populates="institution")
     invitations: Mapped[list["Invitation"]] = relationship(back_populates="institution")
 
 

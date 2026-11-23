@@ -4,3 +4,5 @@ ruff
 pytest
 pytest-mock
 hypothesis
+# Test oracle for the Twilio webhook signature only
+twilio

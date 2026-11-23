@@ -136,10 +136,10 @@ The plan follows the design order: configuration and test infrastructure, migrat
     - Reject device ids outside `001` to `003` before any query
     - _Requirements: 7.2, 7.3, 7.4, 7.5, 7.6, 10.2_
   - [x] 7.4 Create `modules/messaging/kit_router.py` and include it
-    - `prefix="/test-kit"`: `POST /ensure`, `GET /devices/{device_id}`, `POST /devices/{device_id}/reply`, with `get_member_identity`, `_error_message` and the `local` values `test_kit_ensure`, `test_kit_device`, `test_kit_reply`
+    - `prefix="/test-kit"`: `POST /ensure`, `GET /devices/{device_id}`, `POST /devices/{device_id}/reply`, with `Security.permission("admin")` on the router (operators get 401 with `local: "permission"`), `get_member_identity`, `_error_message` and the `local` values `test_kit_ensure`, `test_kit_device`, `test_kit_reply`
     - Reply route: `db.rollback()`, `new_message_id()`, sign, `post_inbound`, `get_recorded_reply`, `ReplyNotRecordedError` on failure
     - Include the router at the end of `messaging/router.py`
-    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 10.1_
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 10.1_
   - [ ]* 7.5 Write property test for sender address allocation
     - **Property 12: Sender address allocation**
     - **Validates: Requirements 3.1, 3.3, 3.4, 6.3**
@@ -159,8 +159,8 @@ The plan follows the design order: configuration and test infrastructure, migrat
     - **Property 11: Constant query count**
     - **Validates: Requirements 5.5, 7.2, 10.2**
   - [ ]* 7.11 Write unit tests for the kit endpoints
-    - Ensure response shape and `local` values; blank body; blank signing secret; Envelope keys on every route
-    - _Requirements: 7.1, 7.2, 7.3, 7.6, 10.1_
+    - Ensure response shape and `local` values; blank body; blank signing secret; Envelope keys on every route; an operator and a missing token answer 401 with `local: "permission"` on the three routes
+    - _Requirements: 7.1, 7.2, 7.3, 7.6, 7.7, 10.1_
 
 - [x] 8. Test Kit script
   - [x] 8.1 Create `scripts/create_test_kit.py`
@@ -187,8 +187,9 @@ The plan follows the design order: configuration and test infrastructure, migrat
     - `usePolling(callback, intervalMs = 3000, active = true)`: latest callback in a ref, skip while a call is pending or `document.hidden`, clear on unmount, no immediate call
     - _Requirements: 9.2, 9.6_
   - [x] 10.4 Turn `Mensagens` into a group in `helpers/menuItems.ts`
-    - `GroupedMenuItem` with `Abrir` (`/dashboard/messages`) and `Testar` (`/dashboard/messages/test`)
-    - _Requirements: 8.1_
+    - `GroupedMenuItem` with `Ver mensagens` (`/dashboard/messages`), `Listar grupos` (`/dashboard/groups/list`), `Criar grupo` (`/dashboard/groups/create`) and `Testar` (`/dashboard/messages/test`), in this order; the top-level `Grupos` item is merged into it and removed
+    - Show `Testar` only to the `admin` role
+    - _Requirements: 8.1, 8.7_
   - [x] 10.5 Create `components/TestKit/Phones.tsx`
     - `Phones`, `Phone`, `ThreadList` with polling every 3 s, thread kept by `sender_address`, composer, empty screen "Sem mensagens", "Abrir outro" on phones 1 and 2 only
     - Phones grid `grid grid-cols-1 gap-6 md:grid-cols-2`: one column below `md`, two columns from `md` (phones 1 and 2 on the first row, phone 3 on the second)
@@ -219,12 +220,13 @@ The plan follows the design order: configuration and test infrastructure, migrat
 - Tasks marked with `*` are optional and can be skipped for a faster MVP.
 - Backend tests run from `backend/` with `pytest` against the Compose PostgreSQL (`docker compose up -d db`); `kiola_test` is created automatically.
 - The frontend has no test runner. Verify it manually:
-  - Open Mensagens > Testar, send to "Group Test 1" and see the message on phones 1 to 3 within 3 s.
+  - Sign in as `admin`, open Mensagens > Testar, send to "Group Test 1" and see the message on phones 1 to 3 within 3 s.
   - Reply from phone 2 and see it under "Test 2" in the operator view.
   - Open phone 3 through the "Abrir outro" chain and confirm it has no such button.
   - Switch to "Group Test 2" and confirm only phone 1 has a thread for it.
   - Check the layout below `md` (phones in one column), from `md` to below `xl` (two-column phones grid under the operator view) and from `xl` (operator view and phones side by side).
   - Confirm `/api/messaging/webhooks/sms/inbound` answers 404.
+  - Sign in as `operator` and confirm `Mensagens` has no `Testar` link and the Test Kit endpoints answer 401 with `local: "permission"`.
 
 ## Task Dependency Graph
 

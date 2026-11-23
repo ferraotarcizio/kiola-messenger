@@ -15,9 +15,8 @@ export function LoginSideBar() {
   const [isTyping, setIsTyping] = useState(true);
   const [cycleKey, setCycleKey] = useState(0);
 
+  // The initial state already matches a fresh cycle; restarts reset it in the hold timeout below.
   useEffect(() => {
-    setTypedText("");
-    setIsTyping(true);
     let charIndex = 0;
 
     const typingInterval = setInterval(() => {
@@ -37,6 +36,9 @@ export function LoginSideBar() {
     if (isTyping) return;
 
     const holdTimeout = setTimeout(() => {
+      // Clear the headline and restart typing in the same batch as the cycle change.
+      setTypedText("");
+      setIsTyping(true);
       setCycleKey((current) => current + 1);
     }, HOLD_DURATION_MS);
 

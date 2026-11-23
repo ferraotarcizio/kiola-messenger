@@ -2,11 +2,11 @@
 
 import {
   User,
-  Users,
   MessageSquare,
   BookUser,
   FileText,
   UserCog,
+  Radio,
   Globe,
   Building2,
   CircleDollarSign,
@@ -43,16 +43,6 @@ const LOGOUT: SimpleMenuItem = {
   icon: LogOut,
 };
 
-const GROUPS: GroupedMenuItem = {
-  type: "grouped",
-  label: "Grupos",
-  icon: Users,
-  subLinks: [
-    { label: "Criar", href: "/dashboard/groups/create" },
-    { label: "Listar", href: "/dashboard/groups/list" },
-  ],
-};
-
 const CONTACTS: GroupedMenuItem = {
   type: "grouped",
   label: "Contactos",
@@ -64,13 +54,23 @@ const CONTACTS: GroupedMenuItem = {
   ],
 };
 
-// "Abrir" is the operator view; "Testar" is the Test Kit page (virtual phones).
-const MESSAGES: GroupedMenuItem = {
+// Messaging and group management share one menu. "Testar" (Test Kit, virtual phones)
+// is admin-only, so there are two variants: MESSAGES_OPERATOR omits it.
+const MESSAGES_OPERATOR: GroupedMenuItem = {
   type: "grouped",
   label: "Mensagens",
   icon: MessageSquare,
   subLinks: [
-    { label: "Abrir", href: "/dashboard/messages" },
+    { label: "Ver mensagens", href: "/dashboard/messages" },
+    { label: "Listar grupos", href: "/dashboard/groups/list" },
+    { label: "Criar grupo", href: "/dashboard/groups/create" },
+  ],
+};
+
+const MESSAGES_ADMIN: GroupedMenuItem = {
+  ...MESSAGES_OPERATOR,
+  subLinks: [
+    ...MESSAGES_OPERATOR.subLinks,
     { label: "Testar", href: "/dashboard/messages/test" },
   ],
 };
@@ -93,6 +93,17 @@ const OPERATORS: GroupedMenuItem = {
     { label: "Adicionar", href: "/dashboard/operators/list?action=add" },
     { label: "Pesquisar", href: "/dashboard/operators/list?action=search" },
     { label: "Listar", href: "/dashboard/operators/list" },
+  ],
+};
+
+// SMS providers of the institution; "Adicionar" opens the add dialog on the list page.
+const PROVIDERS: GroupedMenuItem = {
+  type: "grouped",
+  label: "Providers",
+  icon: Radio,
+  subLinks: [
+    { label: "Adicionar", href: "/dashboard/providers/list?action=add" },
+    { label: "Listar", href: "/dashboard/providers/list" },
   ],
 };
 
@@ -127,8 +138,16 @@ const BILLING: GroupedMenuItem = {
 };
 
 const MENU_BY_ROLE: Record<string, MenuItem[]> = {
-  operator: [PROFILE, GROUPS, CONTACTS, MESSAGES, DOCUMENTS, LOGOUT],
-  admin: [PROFILE, GROUPS, CONTACTS, MESSAGES, DOCUMENTS, OPERATORS, LOGOUT],
+  operator: [PROFILE, CONTACTS, MESSAGES_OPERATOR, DOCUMENTS, LOGOUT],
+  admin: [
+    PROFILE,
+    CONTACTS,
+    MESSAGES_ADMIN,
+    DOCUMENTS,
+    OPERATORS,
+    PROVIDERS,
+    LOGOUT,
+  ],
   // Messaging needs an institution membership, so "Mensagens" is not offered here.
   admin_major: [PROFILE, COUNTRIES, INSTITUTIONS, BILLING, LOGOUT],
 };

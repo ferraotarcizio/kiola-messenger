@@ -1,7 +1,9 @@
 """API routes of the Test Kit and its virtual phones (`/messaging/test-kit/**`).
 
-All routes are for institution Members. The institution id and the user id come from the JWT
-only, never from the request. The routes are plain `def` (sync), like the rest of the module:
+Every route is admin only (`Security.permission("admin")` at router level, like the providers
+routes). Callers with any other role, or without a valid token, get the standard 401
+`permission` envelope. The institution id and the user id come from the JWT only, never from
+the request. The routes are plain `def` (sync), like the rest of the module:
 the reply route calls `kit_service.post_inbound`, which hands a coroutine to the server's event
 loop with `anyio.from_thread.run` and therefore must run in a worker thread.
 
@@ -12,8 +14,9 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.core.jwt import CallerIdentity, get_member_identity
+from app.core.security import Security
 from app.db.session import get_db
-from app.integrations.sms.base import GatewayConfigurationError
+from app.integrations.multi_providers.base import ProviderConfigurationError
 from app.modules.messaging import kit_service, service
 from app.modules.messaging.router import _error_message
 from app.modules.messaging.schemas import (
@@ -27,16 +30,20 @@ from app.modules.messaging.schemas import (
 
 # Full prefix, because this router is included by `api_router` (not by the messaging router).
 # The paths do not overlap with the routes of `messaging/router.py`.
-router = APIRouter(prefix="/messaging/test-kit", tags=["messaging-test-kit"])
+router = APIRouter(
+    prefix="/messaging/test-kit",
+    tags=["messaging-test-kit"],
+    dependencies=[Security.permission("admin")],
+)
 
 
 def _failure_message(exc: Exception) -> str:
     """Message of a failed call.
 
-    Expected business errors and an invalid gateway configuration keep their own message.
+    Expected business errors and an invalid provider configuration keep their own message.
     Anything else uses the generic envelope text of the module.
     """
-    if isinstance(exc, GatewayConfigurationError):
+    if isinstance(exc, ProviderConfigurationError):
         return str(exc)
     return _error_message(exc)
 
@@ -95,7 +102,11 @@ def reply_from_device(
     identity: CallerIdentity = Depends(get_member_identity),
     db: Session = Depends(get_db),
 ) -> DeviceReplyResponse:
-    """Send a reply typed on a virtual phone through the real, signed inbound webhook."""
+    """Send a reply typed on a virtual phone through the signed Virtual inbound webhook.
+
+    The webhook of the caller's institution (`/webhooks/sms/virtual/{institution_id}/inbound`)
+    is called in-process. The institution id comes from the JWT.
+    """
     local = "test_kit_reply"
     try:
         prepared = kit_service.prepare_device_reply(
@@ -106,7 +117,7 @@ def reply_from_device(
         db.rollback()
 
         status_code, outcome = kit_service.post_inbound(
-            request.app, prepared.raw, prepared.signature
+            request.app, identity.institution_id, prepared.raw, prepared.signature
         )
         if status_code != 200 or not outcome.get("success"):
             # The webhook text is not relayed: a 403 or 500 body is not meant for the operator.

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Kiola sends SMS through a provider-neutral `SmsGateway` and receives replies through a signed, gateway-neutral webhook. This feature adds the first gateway, a `VirtualGateway` that accepts and delivers every message at once, and a Test Kit: two groups and three fictitious contacts per institution, shown as up to three virtual phones next to the operator view. A broadcast travels through Celery to the Virtual Gateway, appears on the phone, and a reply typed on the phone is signed and posted to the real inbound webhook in-process, so it lands in `Mensagens > Ver`.
+Kiola sends SMS through a provider-neutral `SmsGateway` and receives replies through a signed, gateway-neutral webhook. This feature adds the first gateway, a `VirtualGateway` that accepts and delivers every message at once, and a Test Kit: two groups and three fictitious contacts per institution, shown as up to three virtual phones next to the operator view. A broadcast travels through Celery to the Virtual Gateway, appears on the phone, and a reply typed on the phone is signed and posted to the real inbound webhook in-process, so it lands in `Mensagens > Ver mensagens`. The Test Kit page and its endpoints are for the institution `admin` role only.
 
 Replies are matched by the pair (`from`, `to`). Each group owns a sender address (`groups.sender_address`), used as `from_` on outbound SMS and as `to` on inbound SMS. A contact in two groups therefore replies to the right group, without any group id in the inbound request.
 
@@ -37,7 +37,7 @@ The sections below describe each interface. This table lists where each componen
 | `workers/sms_tasks.py`                             | new    | `send_pending_sms_task`; `celery_app.py` adds it to `include`                                      |
 | `modules/messaging/service.py`                     | change | `send_pending_messages`, `_dispatch_send`, new `record_inbound_message`, `validate_sender_address` |
 | `modules/messaging/kit_service.py`                 | new    | `ensure_test_kit`, `get_device_view`, `prepare_device_reply`, `get_recorded_reply`                 |
-| `modules/messaging/kit_router.py`                  | new    | `/test-kit/**` routes, included at the end of `messaging/router.py`                                |
+| `modules/messaging/kit_router.py`                  | new    | `/test-kit/**` routes, admin only, included at the end of `messaging/router.py`                    |
 | `modules/messaging/webhooks.py`                    | new    | `POST /webhooks/sms/inbound`, mounted in `main.py` outside `/api/v1`                               |
 | `modules/messaging/models.py`, `schemas.py`        | change | `Group.sender_address`; kit schemas; the `provider_message_id` comment says "gateway message id"   |
 | `alembic/versions/a7d2e9c4b318_add_groups_sender_address.py` | new | Migration after `f6c3d8b2a115`                                                          |
@@ -207,7 +207,7 @@ The advisory lock does not stop the Groups and Contacts routes, which take no su
 
 ## Virtual Phone Endpoints
 
-All routes are in `kit_router.py` (`prefix="/test-kit"`, under `/api/v1/messaging`), use `get_member_identity`, take the institution id from the JWT, and return the Envelope. The reply route is a sync `def`, like the rest of the module. Errors use `_error_message`. New `MessagingError` subclasses: `InvalidDeviceError` ("Unknown device."), `UnknownSenderAddressError` ("Unknown sender address."), `ReplyNotRecordedError` ("The reply was not recorded."), `TestKitError`.
+All routes are in `kit_router.py` (`prefix="/test-kit"`, under `/api/v1/messaging`), are admin only through `dependencies=[Security.permission("admin")]` on the router (an operator or a missing token gets the standard 401 with `local: "permission"`, as on the providers routes), use `get_member_identity`, take the institution id from the JWT, and return the Envelope. The reply route is a sync `def`, like the rest of the module. Errors use `_error_message`. New `MessagingError` subclasses: `InvalidDeviceError` ("Unknown device."), `UnknownSenderAddressError` ("Unknown sender address."), `ReplyNotRecordedError` ("The reply was not recorded."), `TestKitError`.
 
 | Route                                  | `local`           | `data`                                                                   |
 | -------------------------------------- | ----------------- | ------------------------------------------------------------------------ |
@@ -258,7 +258,7 @@ return DataResponse(success=True, message="Reply sent.", local="test_kit_reply",
 
 Note: the `TestKit` folder name (PascalCase) is a user-mandated deviation from the kebab-case/lowercase folder convention in `structure.md`.
 
-- `helpers/menuItems.ts`: `MESSAGES` becomes a `GroupedMenuItem` (same `MessageSquare` icon) with sub-links `Abrir` → `/dashboard/messages` and `Testar` → `/dashboard/messages/test`. `MENU_BY_ROLE` is unchanged, because the type is already `MenuItem[]`. `DashboardMenu` renders grouped items already.
+- `helpers/menuItems.ts`: the top-level `Grupos` item is merged into `Mensagens`, a `GroupedMenuItem` (same `MessageSquare` icon) with the sub-links, in order, `Ver mensagens` → `/dashboard/messages`, `Listar grupos` → `/dashboard/groups/list`, `Criar grupo` → `/dashboard/groups/create` and `Testar` → `/dashboard/messages/test`. The `GROUPS` item is removed from `MENU_BY_ROLE`. `Testar` is shown only to the role `admin`; the `operator` sees the other three sub-links. `DashboardMenu` renders grouped items already.
 - `app/dashboard/messages/test/page.tsx` (`"use client"`) renders `components/TestKit/TestKit.tsx`.
 - `components/TestKit/TestKit.tsx`: on mount calls `ensureTestKit()`. While loading it shows "A preparar o kit de teste..."; on `success: false` it shows the message in the standard error banner with a text `Button` "Tentar novamente". Then it shows two toggle `Button`s ("Group Test 1" and "Group Test 2", `variant` primary or action, `aria-pressed`, the same pattern as the `Chats` filter) and `<Messages key={groupId} groupId={groupId} />` on the left. The key resets the component when the selector changes.
 - Layout: `flex flex-col gap-6 xl:flex-row xl:items-start`. The operator view is `min-w-0 flex-1`. The phones are `<Phones devices={...} />`, a grid of `grid grid-cols-1 gap-6 md:grid-cols-2` with `xl:shrink-0` beside the operator view. Below `xl` the phones grid sits under the operator view. Inside the grid, the phones are one column stacked vertically below `md`, and two columns from `md`: phones 1 and 2 on the first row and phone 3 on the second row.
@@ -336,7 +336,7 @@ The inbound webhook body is parsed by hand from the raw bytes (the signature nee
 | Ensure: lost a race twice                                  | `success: false`, "The Test Kit could not be prepared. Try again."                                |
 | Ensure: stored sender address is not E.164                 | `success: false`, "Sender address must be in E.164 format."                                       |
 | Unexpected error in a member route                         | `success: false`, "Something went wrong: <detail>".                                               |
-| Missing or non-member JWT                                  | Standard 401 with `local: "permission"`.                                                          |
+| Missing JWT, non-member JWT, or a role other than `admin` on a Test Kit route | Standard 401 with `local: "permission"`.                                       |
 
 ## Correctness Properties
 
@@ -459,6 +459,6 @@ The repository has no test runner yet (only `backend/tests/__init__.py`). The fe
 
 **No mocks for the gateway.** `VirtualGateway` is deterministic and needs no network, so tests use it directly. Only the error path of Property 17 uses a small scripted gateway that raises `GatewayError` for chosen destinations and records its calls. `pytest-mock` patches `celery_app.send_task` to check dispatch (Requirement 2.1) and the service in the 500 case (Requirement 4.5).
 
-**Example tests** cover: factory returns `VirtualGateway` for `virtual`; `.env.example` keys; the webhook is not under `/api/v1` and needs no JWT; the 500 envelope; the ensure response shape and `local` values; the script with and without an id (oldest active member as `created_by`); the Envelope keys on every route; the migration upgrade and downgrade.
+**Example tests** cover: factory returns `VirtualGateway` for `virtual`; `.env.example` keys; the webhook is not under `/api/v1` and needs no JWT; the 500 envelope; the ensure response shape and `local` values; the script with and without an id (oldest active member as `created_by`); the Envelope keys on every route; an operator and a missing token get the 401 `permission` envelope on the three Test Kit routes; the migration upgrade and downgrade.
 
-**Frontend** has no test runner and is verified manually with the demo flow: open Mensagens > Testar; send to "Group Test 1" and see the message on phones 1 to 3 within 3 s; reply from phone 2 and see it under "Test 2" in the operator view; open phone 3 through the chain and confirm phone 3 has no "Abrir outro"; switch to "Group Test 2" and confirm only phone 1 has a thread for it; check the layout below `md` (one column), from `md` to below `xl` (two-column phones grid under the operator view) and from `xl` (operator view and phones side by side); check `/api/messaging/webhooks/sms/inbound` answers 404.
+**Frontend** has no test runner and is verified manually with the demo flow: sign in as `admin` and open Mensagens > Testar; send to "Group Test 1" and see the message on phones 1 to 3 within 3 s; reply from phone 2 and see it under "Test 2" in the operator view; open phone 3 through the chain and confirm phone 3 has no "Abrir outro"; switch to "Group Test 2" and confirm only phone 1 has a thread for it; check the layout below `md` (one column), from `md` to below `xl` (two-column phones grid under the operator view) and from `xl` (operator view and phones side by side); check `/api/messaging/webhooks/sms/inbound` answers 404; sign in as `operator` and confirm `Mensagens` has no `Testar` link and the Test Kit endpoints answer 401 with `local: "permission"`.
