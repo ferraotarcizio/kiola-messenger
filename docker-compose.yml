@@ -6,8 +6,11 @@ services:
       - ./backend/.env
     ports:
       - "8000:8000"
+    environment:
+      HF_HOME: /hf_cache
     volumes:
       - ./backend:/app
+      - hf_cache:/hf_cache
     depends_on:
       - db
       - redis
@@ -25,6 +28,24 @@ services:
       - db
       - redis
 
+  worker-rag:
+    build: ./backend
+    container_name: kiola-worker-rag
+    # Dedicated worker for document ingestion: one task at a time, and each task runs in a child
+    # process that exits afterwards, so the embedding model's memory returns to the system.
+    # A separate queue keeps SMS and email tasks from waiting behind a long ingestion.
+    command: celery -A app.workers.celery_app worker -Q rag -n rag@%h --concurrency=1 --max-tasks-per-child=1 --loglevel=info
+    env_file:
+      - ./backend/.env
+    environment:
+      HF_HOME: /hf_cache
+    volumes:
+      - ./backend:/app
+      - hf_cache:/hf_cache
+    depends_on:
+      - db
+      - redis
+      - minio
   beat:
     build: ./backend
     container_name: kiola-beat
@@ -94,5 +115,6 @@ services:
 
 volumes:
   db_data:
+  hf_cache:
   minio_data:
   pgadmin_data:

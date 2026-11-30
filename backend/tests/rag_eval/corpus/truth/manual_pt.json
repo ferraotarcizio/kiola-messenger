@@ -1,0 +1,215 @@
+{
+ "id": "manual_pt",
+ "language": "pt",
+ "domain": "technical",
+ "pages": 4,
+ "columns": 1,
+ "header": "Manual AquaSol SP-4000",
+ "footer": "Documento sintético de teste",
+ "has_toc": true,
+ "toc_entries": [
+  "1. Introdução",
+  "1.1 Objetivo deste manual",
+  "1.2 Avisos de segurança",
+  "2. Descrição do produto",
+  "2.1 Componentes",
+  "2.2 Especificações técnicas",
+  "2.3 Como funciona a bomba",
+  "3. Instalação",
+  "3.1 Escolha do local",
+  "3.2 Instalação da bomba",
+  "3.3 Primeiro arranque",
+  "4. Manutenção",
+  "4.1 Plano de manutenção",
+  "4.2 Substituição do filtro de entrada",
+  "4.3 Limpeza dos painéis solares",
+  "5. Resolução de problemas",
+  "5.1 Códigos de erro",
+  "5.2 A bomba trabalha mas dá pouca água",
+  "5.3 Garantia"
+ ],
+ "headings": [
+  {
+   "level": 1,
+   "text": "1. Introdução"
+  },
+  {
+   "level": 2,
+   "text": "1.1 Objetivo deste manual"
+  },
+  {
+   "level": 2,
+   "text": "1.2 Avisos de segurança"
+  },
+  {
+   "level": 1,
+   "text": "2. Descrição do produto"
+  },
+  {
+   "level": 2,
+   "text": "2.1 Componentes"
+  },
+  {
+   "level": 2,
+   "text": "2.2 Especificações técnicas"
+  },
+  {
+   "level": 2,
+   "text": "2.3 Como funciona a bomba"
+  },
+  {
+   "level": 1,
+   "text": "3. Instalação"
+  },
+  {
+   "level": 2,
+   "text": "3.1 Escolha do local"
+  },
+  {
+   "level": 2,
+   "text": "3.2 Instalação da bomba"
+  },
+  {
+   "level": 2,
+   "text": "3.3 Primeiro arranque"
+  },
+  {
+   "level": 1,
+   "text": "4. Manutenção"
+  },
+  {
+   "level": 2,
+   "text": "4.1 Plano de manutenção"
+  },
+  {
+   "level": 2,
+   "text": "4.2 Substituição do filtro de entrada"
+  },
+  {
+   "level": 2,
+   "text": "4.3 Limpeza dos painéis solares"
+  },
+  {
+   "level": 1,
+   "text": "5. Resolução de problemas"
+  },
+  {
+   "level": 2,
+   "text": "5.1 Códigos de erro"
+  },
+  {
+   "level": 2,
+   "text": "5.2 A bomba trabalha mas dá pouca água"
+  },
+  {
+   "level": 2,
+   "text": "5.3 Garantia"
+  }
+ ],
+ "list_items": 16,
+ "tables": [
+  {
+   "style": "ruled",
+   "header": [
+    "Parâmetro",
+    "Valor"
+   ],
+   "rows": [
+    [
+     "Potência nominal",
+     "1.200 W"
+    ],
+    [
+     "Altura manométrica máxima",
+     "80 m"
+    ],
+    [
+     "Caudal máximo",
+     "4,5 m3/h"
+    ],
+    [
+     "Tensão de entrada do painel solar",
+     "60 a 150 V DC"
+    ],
+    [
+     "Classe de proteção da bomba",
+     "IP68"
+    ],
+    [
+     "Ligação de saída",
+     "DN32"
+    ],
+    [
+     "Peso da unidade de bombagem",
+     "14 kg"
+    ],
+    [
+     "Norma de ensaio da bomba",
+     "ISO 9906"
+    ]
+   ]
+  },
+  {
+   "style": "ruled",
+   "header": [
+    "Tarefa",
+    "Intervalo",
+    "Quem"
+   ],
+   "rows": [
+    [
+     "Limpar os painéis solares",
+     "Todos os meses",
+     "Operador"
+    ],
+    [
+     "Inspecionar os cabos e os conectores",
+     "De 6 em 6 meses",
+     "Técnico"
+    ],
+    [
+     "Substituir o filtro de entrada FLT-220",
+     "De 12 em 12 meses",
+     "Técnico"
+    ],
+    [
+     "Verificar o desgaste do impulsor",
+     "De 24 em 24 meses",
+     "Técnico"
+    ]
+   ]
+  },
+  {
+   "style": "plain",
+   "header": [
+    "Código",
+    "Significado",
+    "Ação"
+   ],
+   "rows": [
+    [
+     "E-03",
+     "Funcionamento a seco detetado",
+     "Verifique o nível da água no poço. A bomba volta a arrancar sozinha ao fim de 30 minutos."
+    ],
+    [
+     "E-17",
+     "Tensão do painel demasiado baixa",
+     "Limpe os painéis e verifique as ligações."
+    ],
+    [
+     "E-21",
+     "Sobrecorrente do motor",
+     "Desligue. Chame um técnico. Não volte a ligar a bomba."
+    ],
+    [
+     "E-40",
+     "Interruptor de bóia aberto",
+     "Verifique o interruptor de bóia FS-30 e o seu cabo."
+    ]
+   ]
+  }
+ ],
+ "has_reference_list": false,
+ "reference_entries": 0
+}

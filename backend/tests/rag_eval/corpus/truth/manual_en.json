@@ -1,0 +1,215 @@
+{
+ "id": "manual_en",
+ "language": "en",
+ "domain": "technical",
+ "pages": 4,
+ "columns": 1,
+ "header": "AquaSol SP-4000 manual",
+ "footer": "Synthetic test document",
+ "has_toc": true,
+ "toc_entries": [
+  "1. Introduction",
+  "1.1 Purpose of this manual",
+  "1.2 Safety warnings",
+  "2. Product description",
+  "2.1 Components",
+  "2.2 Technical specifications",
+  "2.3 How the pump works",
+  "3. Installation",
+  "3.1 Site selection",
+  "3.2 Installing the pump",
+  "3.3 First start",
+  "4. Maintenance",
+  "4.1 Maintenance schedule",
+  "4.2 Replacing the inlet filter",
+  "4.3 Cleaning the solar panels",
+  "5. Troubleshooting",
+  "5.1 Error codes",
+  "5.2 The pump runs but gives little water",
+  "5.3 Warranty"
+ ],
+ "headings": [
+  {
+   "level": 1,
+   "text": "1. Introduction"
+  },
+  {
+   "level": 2,
+   "text": "1.1 Purpose of this manual"
+  },
+  {
+   "level": 2,
+   "text": "1.2 Safety warnings"
+  },
+  {
+   "level": 1,
+   "text": "2. Product description"
+  },
+  {
+   "level": 2,
+   "text": "2.1 Components"
+  },
+  {
+   "level": 2,
+   "text": "2.2 Technical specifications"
+  },
+  {
+   "level": 2,
+   "text": "2.3 How the pump works"
+  },
+  {
+   "level": 1,
+   "text": "3. Installation"
+  },
+  {
+   "level": 2,
+   "text": "3.1 Site selection"
+  },
+  {
+   "level": 2,
+   "text": "3.2 Installing the pump"
+  },
+  {
+   "level": 2,
+   "text": "3.3 First start"
+  },
+  {
+   "level": 1,
+   "text": "4. Maintenance"
+  },
+  {
+   "level": 2,
+   "text": "4.1 Maintenance schedule"
+  },
+  {
+   "level": 2,
+   "text": "4.2 Replacing the inlet filter"
+  },
+  {
+   "level": 2,
+   "text": "4.3 Cleaning the solar panels"
+  },
+  {
+   "level": 1,
+   "text": "5. Troubleshooting"
+  },
+  {
+   "level": 2,
+   "text": "5.1 Error codes"
+  },
+  {
+   "level": 2,
+   "text": "5.2 The pump runs but gives little water"
+  },
+  {
+   "level": 2,
+   "text": "5.3 Warranty"
+  }
+ ],
+ "list_items": 16,
+ "tables": [
+  {
+   "style": "ruled",
+   "header": [
+    "Parameter",
+    "Value"
+   ],
+   "rows": [
+    [
+     "Rated power",
+     "1,200 W"
+    ],
+    [
+     "Maximum head",
+     "80 m"
+    ],
+    [
+     "Maximum flow",
+     "4.5 m3/h"
+    ],
+    [
+     "Input voltage from the solar array",
+     "60 to 150 V DC"
+    ],
+    [
+     "Protection class of the pump",
+     "IP68"
+    ],
+    [
+     "Outlet connection",
+     "DN32"
+    ],
+    [
+     "Weight of the pump unit",
+     "14 kg"
+    ],
+    [
+     "Pump test standard",
+     "ISO 9906"
+    ]
+   ]
+  },
+  {
+   "style": "ruled",
+   "header": [
+    "Task",
+    "Interval",
+    "Who"
+   ],
+   "rows": [
+    [
+     "Clean the solar panels",
+     "Every month",
+     "Operator"
+    ],
+    [
+     "Inspect the cables and the connectors",
+     "Every 6 months",
+     "Technician"
+    ],
+    [
+     "Replace the inlet filter FLT-220",
+     "Every 12 months",
+     "Technician"
+    ],
+    [
+     "Check the impeller for wear",
+     "Every 24 months",
+     "Technician"
+    ]
+   ]
+  },
+  {
+   "style": "plain",
+   "header": [
+    "Code",
+    "Meaning",
+    "Action"
+   ],
+   "rows": [
+    [
+     "E-03",
+     "Dry run detected",
+     "Check the water level in the well. The pump restarts by itself after 30 minutes."
+    ],
+    [
+     "E-17",
+     "Array voltage too low",
+     "Clean the panels and check the connections."
+    ],
+    [
+     "E-21",
+     "Motor overcurrent",
+     "Switch off. Call a technician. Do not restart the pump."
+    ],
+    [
+     "E-40",
+     "Float switch open",
+     "Check the float switch FS-30 and its cable."
+    ]
+   ]
+  }
+ ],
+ "has_reference_list": false,
+ "reference_entries": 0
+}

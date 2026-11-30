@@ -1,0 +1,145 @@
+{
+ "id": "hypertension_en",
+ "language": "en",
+ "domain": "medical",
+ "pages": 11,
+ "columns": 1,
+ "header": "Hypertension",
+ "footer": "Source: Wikipedia, CC BY-SA 4.0",
+ "has_toc": false,
+ "toc_entries": [],
+ "headings": [
+  {
+   "level": 1,
+   "text": "Signs and symptoms"
+  },
+  {
+   "level": 2,
+   "text": "Secondary hypertension"
+  },
+  {
+   "level": 2,
+   "text": "Hypertensive crisis"
+  },
+  {
+   "level": 2,
+   "text": "Pregnancy"
+  },
+  {
+   "level": 2,
+   "text": "Children"
+  },
+  {
+   "level": 1,
+   "text": "Causes"
+  },
+  {
+   "level": 2,
+   "text": "Primary hypertension"
+  },
+  {
+   "level": 2,
+   "text": "Secondary hypertension"
+  },
+  {
+   "level": 1,
+   "text": "Pathophysiology"
+  },
+  {
+   "level": 1,
+   "text": "Diagnosis"
+  },
+  {
+   "level": 2,
+   "text": "Measurement technique"
+  },
+  {
+   "level": 2,
+   "text": "Other investigations"
+  },
+  {
+   "level": 2,
+   "text": "Classification in adults"
+  },
+  {
+   "level": 2,
+   "text": "Children"
+  },
+  {
+   "level": 1,
+   "text": "Prevention"
+  },
+  {
+   "level": 1,
+   "text": "Management"
+  },
+  {
+   "level": 2,
+   "text": "Target blood pressure"
+  },
+  {
+   "level": 2,
+   "text": "Lifestyle modifications"
+  },
+  {
+   "level": 2,
+   "text": "Medications"
+  },
+  {
+   "level": 2,
+   "text": "Resistant hypertension"
+  },
+  {
+   "level": 1,
+   "text": "Epidemiology"
+  },
+  {
+   "level": 2,
+   "text": "Adults"
+  },
+  {
+   "level": 2,
+   "text": "Children"
+  },
+  {
+   "level": 1,
+   "text": "Prognosis"
+  },
+  {
+   "level": 1,
+   "text": "History"
+  },
+  {
+   "level": 2,
+   "text": "Measurement"
+  },
+  {
+   "level": 2,
+   "text": "Identification"
+  },
+  {
+   "level": 2,
+   "text": "Treatment"
+  },
+  {
+   "level": 1,
+   "text": "Society and culture"
+  },
+  {
+   "level": 2,
+   "text": "Awareness"
+  },
+  {
+   "level": 2,
+   "text": "Economics"
+  },
+  {
+   "level": 1,
+   "text": "Other animals"
+  }
+ ],
+ "list_items": 0,
+ "tables": [],
+ "has_reference_list": false,
+ "reference_entries": 0
+}

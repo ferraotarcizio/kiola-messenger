@@ -1,0 +1,86 @@
+#! Bomba de Água Solar AquaSol SP-4000: Manual de Instalação e Manutenção
+% Documento sintético de teste. O produto e todos os valores são inventados.
+@toc
+
+# 1. Introdução
+## 1.1 Objetivo deste manual
+Este manual explica como instalar, operar e manter a bomba de água solar AquaSol SP-4000. Leia-o por completo antes da instalação e guarde-o perto da bomba para consulta futura.
+
+## 1.2 Avisos de segurança
+Antes de qualquer trabalho na bomba, respeite as seguintes regras:
+- Desligue o painel solar e espere cinco minutos antes de abrir o controlador.
+- Nunca faça a bomba trabalhar a seco. O funcionamento a seco durante mais de 10 minutos danifica o impulsor.
+- Não instale o controlador num local onde possa ficar submerso. O controlador tem classe de proteção IP54.
+- Só um eletricista qualificado pode ligar o painel solar ao controlador.
+
+# 2. Descrição do produto
+## 2.1 Componentes
+A entrega contém a unidade de bombagem SP-4000-A, o controlador CT-120, o interruptor de bóia FS-30 e o conjunto de cabos CB-15. A unidade de bombagem é feita de aço inoxidável e tem uma válvula de retenção integrada.
+
+## 2.2 Especificações técnicas
+@table ruled
+| Parâmetro | Valor |
+| Potência nominal | 1.200 W |
+| Altura manométrica máxima | 80 m |
+| Caudal máximo | 4,5 m3/h |
+| Tensão de entrada do painel solar | 60 a 150 V DC |
+| Classe de proteção da bomba | IP68 |
+| Ligação de saída | DN32 |
+| Peso da unidade de bombagem | 14 kg |
+| Norma de ensaio da bomba | ISO 9906 |
+
+## 2.3 Como funciona a bomba
+O controlador converte a corrente contínua do painel solar na corrente de que o motor precisa. Quando o sol está forte a bomba trabalha mais depressa e fornece mais água. Quando o sol está fraco a bomba trabalha mais devagar. A bomba para sozinha quando o depósito está cheio, porque o interruptor de bóia diz ao controlador para parar.
+
+# 3. Instalação
+## 3.1 Escolha do local
+Escolha para o painel solar um local sem sombra entre as 9:00 e as 15:00. Oriente o painel para o equador: para sul no hemisfério norte e para norte no hemisfério sul. O conjunto de cabos CB-15 tem 15 m de comprimento. Se o poço tiver mais de 12 m de profundidade, encomende o cabo de extensão CB-30.
+
+## 3.2 Instalação da bomba
+Siga os passos pela ordem indicada:
+- Passo 1. Prenda a corda de segurança ao olhal de elevação da unidade de bombagem.
+- Passo 2. Ligue o tubo de saída à ligação de saída DN32 e aperte a abraçadeira a 8 Nm.
+- Passo 3. Ligue o cabo CB-15 à bomba com o conector estanque e verifique se o conector faz clique.
+- Passo 4. Baixe a bomba devagar. A bomba deve ficar pelo menos 1 m acima do fundo do poço.
+- Passo 5. Fixe a corda e o cabo à boca do poço com o grampo de cabo.
+- Passo 6. Instale o interruptor de bóia FS-30 no depósito, 20 cm abaixo do nível de transbordo.
+- Passo 7. Ligue o cabo ao controlador CT-120 e o controlador ao painel solar.
+
+## 3.3 Primeiro arranque
+Ligue o controlador. A luz verde acende quando a tensão do painel é superior a 60 V. A bomba arranca ao fim de 30 segundos. Verifique se sai água na saída. Se não sair água ao fim de 2 minutos, desligue o controlador e leia a secção 5.
+
+# 4. Manutenção
+## 4.1 Plano de manutenção
+@table ruled
+| Tarefa | Intervalo | Quem |
+| Limpar os painéis solares | Todos os meses | Operador |
+| Inspecionar os cabos e os conectores | De 6 em 6 meses | Técnico |
+| Substituir o filtro de entrada FLT-220 | De 12 em 12 meses | Técnico |
+| Verificar o desgaste do impulsor | De 24 em 24 meses | Técnico |
+
+## 4.2 Substituição do filtro de entrada
+Substitua o filtro de entrada FLT-220 quando o caudal baixar mais de 20 por cento, ou de 12 em 12 meses. O procedimento é:
+- Desligue o controlador e desligue o painel solar.
+- Retire a bomba do poço com a corda de segurança.
+- Desaperte os quatro parafusos da tampa do filtro e retire o filtro FLT-220 usado.
+- Coloque o filtro novo e aperte os parafusos em cruz.
+- Baixe a bomba e volte a pô-la a funcionar como descrito na secção 3.3.
+
+## 4.3 Limpeza dos painéis solares
+Limpe os painéis de manhã cedo com água limpa e um pano macio. Não use detergentes nem escova dura. O pó nos painéis reduz o rendimento da bomba.
+
+# 5. Resolução de problemas
+## 5.1 Códigos de erro
+O controlador mostra um código de erro no visor. Use a tabela para encontrar a ação a tomar.
+@table plain
+| Código | Significado | Ação |
+| E-03 | Funcionamento a seco detetado | Verifique o nível da água no poço. A bomba volta a arrancar sozinha ao fim de 30 minutos. |
+| E-17 | Tensão do painel demasiado baixa | Limpe os painéis e verifique as ligações. |
+| E-21 | Sobrecorrente do motor | Desligue. Chame um técnico. Não volte a ligar a bomba. |
+| E-40 | Interruptor de bóia aberto | Verifique o interruptor de bóia FS-30 e o seu cabo. |
+
+## 5.2 A bomba trabalha mas dá pouca água
+As causas mais comuns são um filtro de entrada entupido, uma fuga no tubo de saída ou um nível de água baixo no poço. Verifique primeiro o filtro de entrada.
+
+## 5.3 Garantia
+A garantia é de 24 meses a partir da data de compra. Não cobre os danos causados por funcionamento a seco nem por raios.

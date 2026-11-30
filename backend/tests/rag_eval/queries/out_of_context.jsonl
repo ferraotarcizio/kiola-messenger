@@ -1,0 +1,12 @@
+{"id": "out_of_context-01", "group": "pt", "language": "pt", "category": "out_of_context", "text": "Quem ganhou o Campeonato do Mundo de futebol de 2018?", "answerable": false, "anchors": [], "split": "dev"}
+{"id": "out_of_context-02", "group": "pt", "language": "pt", "category": "out_of_context", "text": "Qual é a capital da Austrália?", "answerable": false, "anchors": [], "split": "test"}
+{"id": "out_of_context-03", "group": "pt", "language": "pt", "category": "out_of_context", "text": "Como se faz um bolo de chocolate?", "answerable": false, "anchors": [], "split": "dev"}
+{"id": "out_of_context-04", "group": "pt", "language": "pt", "category": "out_of_context", "text": "Qual é a cotação do bitcoin hoje?", "answerable": false, "anchors": [], "split": "test"}
+{"id": "out_of_context-05", "group": "pt", "language": "pt", "category": "out_of_context", "text": "Como se muda o pneu de um carro?", "answerable": false, "anchors": [], "split": "dev"}
+{"id": "out_of_context-06", "group": "en", "language": "en", "category": "out_of_context", "text": "Who painted the Mona Lisa?", "answerable": false, "anchors": [], "split": "test"}
+{"id": "out_of_context-07", "group": "en", "language": "en", "category": "out_of_context", "text": "What is the best programming language for beginners?", "answerable": false, "anchors": [], "split": "dev"}
+{"id": "out_of_context-08", "group": "en", "language": "en", "category": "out_of_context", "text": "How tall is Mount Everest?", "answerable": false, "anchors": [], "split": "test"}
+{"id": "out_of_context-09", "group": "en", "language": "en", "category": "out_of_context", "text": "What is the recipe for tomato soup?", "answerable": false, "anchors": [], "split": "dev"}
+{"id": "out_of_context-10", "group": "legal", "language": "en", "category": "out_of_context", "text": "What is the prison sentence for theft?", "answerable": false, "anchors": [], "split": "test"}
+{"id": "out_of_context-11", "group": "legal", "language": "pt", "category": "out_of_context", "text": "Quantos dias de férias tem um trabalhador por ano?", "answerable": false, "anchors": [], "split": "dev"}
+{"id": "out_of_context-12", "group": "es", "language": "es", "category": "out_of_context", "text": "¿Cuál es la capital de Francia?", "answerable": false, "anchors": [], "split": "test"}

@@ -1,0 +1,63 @@
+#! Northwind Rural Credit Cooperative: Annual Report 2023
+% Synthetic test document. The cooperative and every figure are invented.
+@toc
+
+# 1. Message from the Chair
+## 1.1 A year of steady growth
+In 2023 the cooperative grew its membership from 41,200 to 46,850 members. Lending to smallholder farmers remained the core of our work. The Board is pleased to report a net income of USD 4.82 million, an increase of 12 percent over 2022.
+
+## 1.2 Priorities for 2024
+The Board has set three priorities for 2024: to open six new branches in the northern districts, to launch a mobile savings product, and to reduce the cost of lending by improving the collection process.
+
+# 2. Financial highlights
+## 2.1 Key figures
+@table ruled
+| Indicator | 2023 | 2022 |
+| Total income (USD million) | 18.40 | 16.15 |
+| Net income (USD million) | 4.82 | 4.30 |
+| Total assets (USD million) | 142.7 | 129.3 |
+| Loan portfolio (USD million) | 96.5 | 88.1 |
+| Member deposits (USD million) | 104.2 | 95.0 |
+| Return on equity | 11.8% | 11.2% |
+| Capital adequacy ratio | 18.6% | 17.9% |
+| Non-performing loans | 3.4% | 4.1% |
+
+## 2.2 Comments on the results
+Total income rose by 14 percent, mainly because of the growth of the loan portfolio. Operating expenses grew by 9 percent. The cost-to-income ratio improved from 61 percent to 58 percent. The share of non-performing loans fell from 4.1 percent to 3.4 percent, as a result of the new collection process introduced in the third quarter.
+
+# 3. Loan portfolio
+## 3.1 Portfolio by sector
+@table plain
+| Sector | Loans (USD million) | Share of portfolio |
+| Crop farming | 41.5 | 43% |
+| Livestock | 18.3 | 19% |
+| Small trade | 21.2 | 22% |
+| Agro-processing | 9.7 | 10% |
+| Housing | 5.8 | 6% |
+
+## 3.2 Lending conditions
+The cooperative offers the following loan products to its members:
+- Seasonal crop loan: up to USD 5,000, repaid at harvest, interest of 14 percent per year.
+- Equipment loan: up to USD 20,000, repaid in 36 months, interest of 16 percent per year.
+- Group loan: up to USD 2,000 per member, guaranteed by the group, interest of 12 percent per year.
+
+## 3.3 Credit risk
+Credit risk is managed through the credit committee, which reviews every loan above USD 10,000. Provisions for loan losses were USD 2.9 million at the end of 2023, which covers 88 percent of the non-performing loans.
+
+# 4. Capital and liquidity
+## 4.1 Capital
+The capital adequacy ratio was 18.6 percent at the end of 2023. The regulator requires a minimum of 12 percent. The cooperative retained 70 percent of its net income to build capital and decided to pay a dividend of 3.5 percent on member shares.
+
+## 4.2 Liquidity
+Liquid assets were 24 percent of member deposits at the end of 2023, above the internal minimum of 20 percent. The cooperative has an undrawn credit line of USD 8 million with a development bank.
+
+# 5. Governance and audit
+## 5.1 Board of directors
+The Board has seven members elected by the general assembly for a term of three years. The Board met nine times in 2023.
+
+## 5.2 Independent audit
+The financial statements for 2023 were audited by an independent firm. The auditors gave an unqualified opinion, which means that the statements present fairly the financial position of the cooperative. The auditors did not report any material weakness in internal control.
+
+# 6. Outlook
+## 6.1 Risks
+The main risks for 2024 are a poor rainy season, which would reduce repayments, and a rise in the cost of funds. The Board expects total income to grow by about 10 percent in 2024.

@@ -1,0 +1,153 @@
+{
+ "id": "hypertension_pt",
+ "language": "pt",
+ "domain": "medical",
+ "pages": 16,
+ "columns": 1,
+ "header": "Hipertensão arterial",
+ "footer": "Fonte: Wikipédia, CC BY-SA 4.0",
+ "has_toc": false,
+ "toc_entries": [],
+ "headings": [
+  {
+   "level": 1,
+   "text": "Definição"
+  },
+  {
+   "level": 1,
+   "text": "Classificação"
+  },
+  {
+   "level": 2,
+   "text": "Sob o ponto de vista de gravidade"
+  },
+  {
+   "level": 2,
+   "text": "Sob o ponto de vista fisiopatológico"
+  },
+  {
+   "level": 1,
+   "text": "Sinais e sintomas"
+  },
+  {
+   "level": 2,
+   "text": "Crise hipertensiva"
+  },
+  {
+   "level": 2,
+   "text": "Durante a gravidez"
+  },
+  {
+   "level": 2,
+   "text": "Durante a infância"
+  },
+  {
+   "level": 1,
+   "text": "Causas"
+  },
+  {
+   "level": 2,
+   "text": "Hipertensão arterial primária"
+  },
+  {
+   "level": 2,
+   "text": "Hipertensão arterial secundária"
+  },
+  {
+   "level": 1,
+   "text": "Fisiopatologia"
+  },
+  {
+   "level": 2,
+   "text": "Aumento das resistências periféricas"
+  },
+  {
+   "level": 3,
+   "text": "Noções de hemodinâmica"
+  },
+  {
+   "level": 2,
+   "text": "Mecanismos"
+  },
+  {
+   "level": 3,
+   "text": "Falência da atuação dos baroreceptores"
+  },
+  {
+   "level": 3,
+   "text": "Anomalias de funcionamento do sistema nervoso simpático (SNS)"
+  },
+  {
+   "level": 3,
+   "text": "Sistema renina-angiotensina-aldosterona"
+  },
+  {
+   "level": 3,
+   "text": "Causas de origem genética"
+  },
+  {
+   "level": 1,
+   "text": "Diagnóstico"
+  },
+  {
+   "level": 1,
+   "text": "Prevenção"
+  },
+  {
+   "level": 1,
+   "text": "Tratamento"
+  },
+  {
+   "level": 2,
+   "text": "Alterações no estilo de vida"
+  },
+  {
+   "level": 2,
+   "text": "Medicação"
+  },
+  {
+   "level": 3,
+   "text": "Combinação de fármacos"
+  },
+  {
+   "level": 2,
+   "text": "Em idosos"
+  },
+  {
+   "level": 2,
+   "text": "Hipertensão resistente"
+  },
+  {
+   "level": 1,
+   "text": "Complicações"
+  },
+  {
+   "level": 1,
+   "text": "Epidemiologia"
+  },
+  {
+   "level": 2,
+   "text": "Em crianças"
+  },
+  {
+   "level": 1,
+   "text": "História"
+  },
+  {
+   "level": 1,
+   "text": "Sociedade e cultura"
+  },
+  {
+   "level": 2,
+   "text": "Consciencialização"
+  },
+  {
+   "level": 2,
+   "text": "Economia"
+  }
+ ],
+ "list_items": 0,
+ "tables": [],
+ "has_reference_list": false,
+ "reference_entries": 0
+}

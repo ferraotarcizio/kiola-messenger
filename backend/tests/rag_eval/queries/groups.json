@@ -1,0 +1,20 @@
+{
+ "pt": [
+  "manual_pt",
+  "regulation_pt",
+  "hypertension_pt"
+ ],
+ "en": [
+  "manual_en",
+  "report_en",
+  "study_en"
+ ],
+ "legal": [
+  "gdpr_en",
+  "gdpr_pt"
+ ],
+ "es": [
+  "hypertension_es",
+  "hypertension_en"
+ ]
+}

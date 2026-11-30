@@ -1,0 +1,63 @@
+{
+ "id": "gdpr_pt",
+ "language": "pt",
+ "domain": "legal",
+ "pages": 11,
+ "columns": 1,
+ "header": "Regulamento (UE) 2016/679, artigos selecionados",
+ "footer": "Excerto do RGPD",
+ "has_toc": true,
+ "toc_entries": [
+  "Artigo 4.o. Definições",
+  "Artigo 5.o. Princípios relativos ao tratamento de dados pessoais",
+  "Artigo 6.o. Licitude do tratamento",
+  "Artigo 7.o. Condições aplicáveis ao consentimento",
+  "Artigo 12.o. Transparência das informações, das comunicações e das regras para exercício dos direitos dos titulares dos dados",
+  "Artigo 15.o. Direito de acesso do titular dos dados",
+  "Artigo 17.o. Direito ao apagamento dos dados («direito a ser esquecido»)",
+  "Artigo 33.o. Notificação de uma violação de dados pessoais à autoridade de controlo",
+  "Artigo 83.o. Condições gerais para a aplicação de coimas"
+ ],
+ "headings": [
+  {
+   "level": 1,
+   "text": "Artigo 4.o. Definições"
+  },
+  {
+   "level": 1,
+   "text": "Artigo 5.o. Princípios relativos ao tratamento de dados pessoais"
+  },
+  {
+   "level": 1,
+   "text": "Artigo 6.o. Licitude do tratamento"
+  },
+  {
+   "level": 1,
+   "text": "Artigo 7.o. Condições aplicáveis ao consentimento"
+  },
+  {
+   "level": 1,
+   "text": "Artigo 12.o. Transparência das informações, das comunicações e das regras para exercício dos direitos dos titulares dos dados"
+  },
+  {
+   "level": 1,
+   "text": "Artigo 15.o. Direito de acesso do titular dos dados"
+  },
+  {
+   "level": 1,
+   "text": "Artigo 17.o. Direito ao apagamento dos dados («direito a ser esquecido»)"
+  },
+  {
+   "level": 1,
+   "text": "Artigo 33.o. Notificação de uma violação de dados pessoais à autoridade de controlo"
+  },
+  {
+   "level": 1,
+   "text": "Artigo 83.o. Condições gerais para a aplicação de coimas"
+  }
+ ],
+ "list_items": 93,
+ "tables": [],
+ "has_reference_list": false,
+ "reference_entries": 0
+}

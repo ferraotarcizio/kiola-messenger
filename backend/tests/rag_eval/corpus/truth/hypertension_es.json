@@ -1,0 +1,129 @@
+{
+ "id": "hypertension_es",
+ "language": "es",
+ "domain": "medical",
+ "pages": 14,
+ "columns": 1,
+ "header": "Hipertensión arterial",
+ "footer": "Fuente: Wikipedia, CC BY-SA 4.0",
+ "has_toc": false,
+ "toc_entries": [],
+ "headings": [
+  {
+   "level": 1,
+   "text": "Historia"
+  },
+  {
+   "level": 1,
+   "text": "Epidemiología"
+  },
+  {
+   "level": 1,
+   "text": "Clasificación"
+  },
+  {
+   "level": 2,
+   "text": "Clasificación de la hipertensión arterial sistémica (HAS) según su causa"
+  },
+  {
+   "level": 1,
+   "text": "Etiología"
+  },
+  {
+   "level": 2,
+   "text": "Sodio"
+  },
+  {
+   "level": 2,
+   "text": "Renina"
+  },
+  {
+   "level": 2,
+   "text": "Resistencia a la insulina"
+  },
+  {
+   "level": 2,
+   "text": "Diabetes"
+  },
+  {
+   "level": 2,
+   "text": "Peso"
+  },
+  {
+   "level": 2,
+   "text": "Apnea durante el sueño"
+  },
+  {
+   "level": 2,
+   "text": "Genética"
+  },
+  {
+   "level": 2,
+   "text": "Edad"
+  },
+  {
+   "level": 1,
+   "text": "Patogenia"
+  },
+  {
+   "level": 1,
+   "text": "Lesiones a órganos"
+  },
+  {
+   "level": 2,
+   "text": "Ojo"
+  },
+  {
+   "level": 2,
+   "text": "Sistema nervioso central"
+  },
+  {
+   "level": 2,
+   "text": "Arterias periféricas"
+  },
+  {
+   "level": 2,
+   "text": "Corazón"
+  },
+  {
+   "level": 2,
+   "text": "Riñones"
+  },
+  {
+   "level": 1,
+   "text": "Diagnóstico"
+  },
+  {
+   "level": 2,
+   "text": "Anamnesis"
+  },
+  {
+   "level": 2,
+   "text": "Procedimientos para la medición correcta de la presión arterial"
+  },
+  {
+   "level": 2,
+   "text": "Exploración física"
+  },
+  {
+   "level": 2,
+   "text": "Exámenes de laboratorio"
+  },
+  {
+   "level": 2,
+   "text": "Estudios adicionales"
+  },
+  {
+   "level": 1,
+   "text": "Tratamiento"
+  },
+  {
+   "level": 1,
+   "text": "Prevención"
+  }
+ ],
+ "list_items": 0,
+ "tables": [],
+ "has_reference_list": false,
+ "reference_entries": 0
+}

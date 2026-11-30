@@ -1,0 +1,12 @@
+{"id": "out_of_context_hard-01", "group": "pt", "language": "pt", "category": "out_of_context_hard", "text": "Como se renova a carta de condução?", "answerable": false, "anchors": [], "split": "dev"}
+{"id": "out_of_context_hard-02", "group": "pt", "language": "pt", "category": "out_of_context_hard", "text": "Quanto custa um passaporte?", "answerable": false, "anchors": [], "split": "test"}
+{"id": "out_of_context_hard-03", "group": "pt", "language": "pt", "category": "out_of_context_hard", "text": "Qual é o tratamento da tuberculose?", "answerable": false, "anchors": [], "split": "dev"}
+{"id": "out_of_context_hard-04", "group": "pt", "language": "pt", "category": "out_of_context_hard", "text": "Como se instala uma turbina eólica?", "answerable": false, "anchors": [], "split": "test"}
+{"id": "out_of_context_hard-05", "group": "en", "language": "en", "category": "out_of_context_hard", "text": "What fertiliser rate gave the highest maize yield?", "answerable": false, "anchors": [], "split": "dev"}
+{"id": "out_of_context_hard-06", "group": "en", "language": "en", "category": "out_of_context_hard", "text": "What is the exchange rate risk of the cooperative?", "answerable": false, "anchors": [], "split": "test"}
+{"id": "out_of_context_hard-07", "group": "en", "language": "en", "category": "out_of_context_hard", "text": "How do I install a wind turbine?", "answerable": false, "anchors": [], "split": "dev"}
+{"id": "out_of_context_hard-08", "group": "en", "language": "en", "category": "out_of_context_hard", "text": "How do I open a bank account at the cooperative?", "answerable": false, "anchors": [], "split": "test"}
+{"id": "out_of_context_hard-09", "group": "legal", "language": "en", "category": "out_of_context_hard", "text": "What is the right to data portability?", "answerable": false, "anchors": [], "split": "dev"}
+{"id": "out_of_context_hard-10", "group": "legal", "language": "en", "category": "out_of_context_hard", "text": "What is the minimum age for a child to give consent?", "answerable": false, "anchors": [], "split": "test"}
+{"id": "out_of_context_hard-11", "group": "es", "language": "es", "category": "out_of_context_hard", "text": "¿Cómo se trata la tuberculosis?", "answerable": false, "anchors": [], "split": "dev"}
+{"id": "out_of_context_hard-12", "group": "es", "language": "en", "category": "out_of_context_hard", "text": "What is the treatment for influenza?", "answerable": false, "anchors": [], "split": "test"}

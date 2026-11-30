@@ -1,0 +1,194 @@
+{
+ "id": "report_en",
+ "language": "en",
+ "domain": "financial",
+ "pages": 3,
+ "columns": 1,
+ "header": "Northwind Rural Credit Cooperative, Annual Report 2023",
+ "footer": "Synthetic test document",
+ "has_toc": true,
+ "toc_entries": [
+  "1. Message from the Chair",
+  "1.1 A year of steady growth",
+  "1.2 Priorities for 2024",
+  "2. Financial highlights",
+  "2.1 Key figures",
+  "2.2 Comments on the results",
+  "3. Loan portfolio",
+  "3.1 Portfolio by sector",
+  "3.2 Lending conditions",
+  "3.3 Credit risk",
+  "4. Capital and liquidity",
+  "4.1 Capital",
+  "4.2 Liquidity",
+  "5. Governance and audit",
+  "5.1 Board of directors",
+  "5.2 Independent audit",
+  "6. Outlook",
+  "6.1 Risks"
+ ],
+ "headings": [
+  {
+   "level": 1,
+   "text": "1. Message from the Chair"
+  },
+  {
+   "level": 2,
+   "text": "1.1 A year of steady growth"
+  },
+  {
+   "level": 2,
+   "text": "1.2 Priorities for 2024"
+  },
+  {
+   "level": 1,
+   "text": "2. Financial highlights"
+  },
+  {
+   "level": 2,
+   "text": "2.1 Key figures"
+  },
+  {
+   "level": 2,
+   "text": "2.2 Comments on the results"
+  },
+  {
+   "level": 1,
+   "text": "3. Loan portfolio"
+  },
+  {
+   "level": 2,
+   "text": "3.1 Portfolio by sector"
+  },
+  {
+   "level": 2,
+   "text": "3.2 Lending conditions"
+  },
+  {
+   "level": 2,
+   "text": "3.3 Credit risk"
+  },
+  {
+   "level": 1,
+   "text": "4. Capital and liquidity"
+  },
+  {
+   "level": 2,
+   "text": "4.1 Capital"
+  },
+  {
+   "level": 2,
+   "text": "4.2 Liquidity"
+  },
+  {
+   "level": 1,
+   "text": "5. Governance and audit"
+  },
+  {
+   "level": 2,
+   "text": "5.1 Board of directors"
+  },
+  {
+   "level": 2,
+   "text": "5.2 Independent audit"
+  },
+  {
+   "level": 1,
+   "text": "6. Outlook"
+  },
+  {
+   "level": 2,
+   "text": "6.1 Risks"
+  }
+ ],
+ "list_items": 3,
+ "tables": [
+  {
+   "style": "ruled",
+   "header": [
+    "Indicator",
+    "2023",
+    "2022"
+   ],
+   "rows": [
+    [
+     "Total income (USD million)",
+     "18.40",
+     "16.15"
+    ],
+    [
+     "Net income (USD million)",
+     "4.82",
+     "4.30"
+    ],
+    [
+     "Total assets (USD million)",
+     "142.7",
+     "129.3"
+    ],
+    [
+     "Loan portfolio (USD million)",
+     "96.5",
+     "88.1"
+    ],
+    [
+     "Member deposits (USD million)",
+     "104.2",
+     "95.0"
+    ],
+    [
+     "Return on equity",
+     "11.8%",
+     "11.2%"
+    ],
+    [
+     "Capital adequacy ratio",
+     "18.6%",
+     "17.9%"
+    ],
+    [
+     "Non-performing loans",
+     "3.4%",
+     "4.1%"
+    ]
+   ]
+  },
+  {
+   "style": "plain",
+   "header": [
+    "Sector",
+    "Loans (USD million)",
+    "Share of portfolio"
+   ],
+   "rows": [
+    [
+     "Crop farming",
+     "41.5",
+     "43%"
+    ],
+    [
+     "Livestock",
+     "18.3",
+     "19%"
+    ],
+    [
+     "Small trade",
+     "21.2",
+     "22%"
+    ],
+    [
+     "Agro-processing",
+     "9.7",
+     "10%"
+    ],
+    [
+     "Housing",
+     "5.8",
+     "6%"
+    ]
+   ]
+  }
+ ],
+ "has_reference_list": false,
+ "reference_entries": 0
+}

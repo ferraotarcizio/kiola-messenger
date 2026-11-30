@@ -26,6 +26,7 @@ from app.modules.messaging.models import (  # noqa: F401
     Message,
 )
 from app.modules.providers.models import Provider  # noqa: F401
+from app.modules.rag_infra.models import Document, DocumentChunk, DocumentChunkTerm  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

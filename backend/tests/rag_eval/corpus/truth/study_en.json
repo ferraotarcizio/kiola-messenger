@@ -1,0 +1,99 @@
+{
+ "id": "study_en",
+ "language": "en",
+ "domain": "scientific",
+ "pages": 2,
+ "columns": 2,
+ "header": "Intermittent irrigation and maize yield",
+ "footer": "Synthetic test document",
+ "has_toc": false,
+ "toc_entries": [],
+ "headings": [
+  {
+   "level": 1,
+   "text": "Abstract"
+  },
+  {
+   "level": 1,
+   "text": "1. Introduction"
+  },
+  {
+   "level": 1,
+   "text": "2. Materials and methods"
+  },
+  {
+   "level": 2,
+   "text": "2.1 Site and design"
+  },
+  {
+   "level": 2,
+   "text": "2.2 Treatments"
+  },
+  {
+   "level": 2,
+   "text": "2.3 Measurements"
+  },
+  {
+   "level": 1,
+   "text": "3. Results"
+  },
+  {
+   "level": 2,
+   "text": "3.1 Grain yield"
+  },
+  {
+   "level": 2,
+   "text": "3.2 Water use"
+  },
+  {
+   "level": 2,
+   "text": "3.3 Season effects"
+  },
+  {
+   "level": 1,
+   "text": "4. Discussion"
+  },
+  {
+   "level": 1,
+   "text": "5. Conclusion"
+  },
+  {
+   "level": 1,
+   "text": "References"
+  }
+ ],
+ "list_items": 3,
+ "tables": [
+  {
+   "style": "ruled",
+   "header": [
+    "Treatment",
+    "Grain yield (t/ha)",
+    "Water use (mm)",
+    "Water productivity (kg/m3)"
+   ],
+   "rows": [
+    [
+     "T1 continuous",
+     "6.3",
+     "640",
+     "0.98"
+    ],
+    [
+     "T2 alternate wetting and drying",
+     "6.1",
+     "460",
+     "1.33"
+    ],
+    [
+     "T3 deficit 70%",
+     "5.2",
+     "450",
+     "1.16"
+    ]
+   ]
+  }
+ ],
+ "has_reference_list": true,
+ "reference_entries": 6
+}

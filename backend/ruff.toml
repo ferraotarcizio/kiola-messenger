@@ -14,3 +14,5 @@ ignore = [
 [lint.per-file-ignores]
 "alembic/versions/*" = ["E501", "I001", "W291"]  # auto-generated migrations
 "alembic/env.py" = ["I001"]  # model imports must stay in the order Alembic needs
+"tests/rag_eval/corpus/*" = ["E501"]  # fixture builders keep one document spec per line
+"tests/rag_eval/queries/*" = ["E501"]  # one query per line

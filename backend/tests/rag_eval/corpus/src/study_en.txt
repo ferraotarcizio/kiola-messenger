@@ -1,0 +1,53 @@
+#! Intermittent irrigation and maize yield in smallholder plots: a two-season field trial
+% Synthetic test document. The study, the authors and every number are invented.
+
+# Abstract
+Smallholder maize farmers often have too little water for continuous irrigation. We compared three irrigation regimes in a two-season field trial with four replications: continuous irrigation (T1), alternate wetting and drying (T2) and deficit irrigation at 70 percent of crop demand (T3). Alternate wetting and drying gave a mean grain yield of 6.1 t/ha, which was not different from continuous irrigation (6.3 t/ha, p = 0.21), and it used 28 percent less water. Deficit irrigation reduced the yield to 5.2 t/ha. We conclude that alternate wetting and drying is a practical option where water is scarce.
+
+# 1. Introduction
+Maize is the main staple crop for millions of smallholder families, and its yield depends strongly on the supply of water during flowering [1]. In many districts irrigation water is limited by the capacity of the pumps and by the length of the dry season [2]. Farmers therefore need irrigation schedules that save water without a large loss of yield.
+
+Alternate wetting and drying has been studied mainly in rice [3]. Few trials have tested it in maize, and the results depend on the soil [4]. The aim of this study was to measure the effect of three irrigation regimes on grain yield and water use of maize on a sandy loam soil.
+
+# 2. Materials and methods
+## 2.1 Site and design
+The trial was done in two seasons (2021 and 2022) on a sandy loam soil. The design was a randomised complete block with three treatments and four replications. Each plot measured 5 m by 6 m. The maize hybrid was sown at 53,000 plants per hectare.
+
+## 2.2 Treatments
+The three irrigation regimes were:
+- T1, continuous irrigation: the soil was kept near field capacity during the whole season.
+- T2, alternate wetting and drying: irrigation was applied when the soil water content fell to 50 percent of the available water.
+- T3, deficit irrigation: 70 percent of the crop water demand was applied at every irrigation.
+
+## 2.3 Measurements
+Soil water content was measured every week with a capacitance probe. Grain yield was measured at harvest on the four central rows of each plot and corrected to 14 percent moisture. Water use was the sum of irrigation and rainfall. The data were analysed with an analysis of variance, and means were compared with Tukey's test at the 5 percent level.
+
+# 3. Results
+## 3.1 Grain yield
+Table 1 shows the yield and the water use of each treatment. Continuous irrigation gave the highest yield, but it was not significantly different from alternate wetting and drying. Deficit irrigation gave a significantly lower yield than both.
+
+@table ruled
+| Treatment | Grain yield (t/ha) | Water use (mm) | Water productivity (kg/m3) |
+| T1 continuous | 6.3 | 640 | 0.98 |
+| T2 alternate wetting and drying | 6.1 | 460 | 1.33 |
+| T3 deficit 70% | 5.2 | 450 | 1.16 |
+
+## 3.2 Water use
+Alternate wetting and drying used 28 percent less water than continuous irrigation (460 mm against 640 mm). Water productivity was highest in T2, at 1.33 kg per cubic metre.
+
+## 3.3 Season effects
+Yields were 8 percent lower in 2022 than in 2021 in all treatments, because of a hot spell during flowering. The interaction between treatment and season was not significant (p = 0.47).
+
+# 4. Discussion
+The small difference between T1 and T2 agrees with earlier work that found that maize tolerates short dry periods in the vegetative stage [5]. The drop in yield under deficit irrigation shows that a constant shortage of water is more harmful than a cycle of wet and dry periods. A limitation of this study is that it used one soil type and one hybrid. The results may differ on heavy clay soils [6].
+
+# 5. Conclusion
+Alternate wetting and drying kept the maize yield close to that of continuous irrigation and saved 28 percent of the water. It is a practical option for farmers with limited water. Trials on other soils should confirm the result.
+
+# References
+[1] Okafor, N. and Santos, M. (2018). Water stress at flowering and grain set in maize. Field Crops Journal, 45(2), 112-125. doi:10.5555/fcj.2018.045
+[2] Mabunda, T., Lima, R. and Chen, Y. (2019). Pumping capacity and irrigated area in smallholder schemes. Agricultural Water Review, 12(4), 301-318. doi:10.5555/awr.2019.124
+[3] Rahman, A. et al. (2016). Alternate wetting and drying in irrigated rice: a review. Rice Science Letters, 8(1), 15-34. doi:10.5555/rsl.2016.081
+[4] Ndlovu, P. and Fischer, K. (2020). Soil texture and the response of maize to irrigation scheduling. Soil and Crop Science, 33(3), 201-219. doi:10.5555/scs.2020.033
+[5] Bianchi, L., Costa, J. and Wang, H. (2017). Tolerance of maize to dry periods in the vegetative stage. Journal of Crop Physiology, 29(5), 410-428. doi:10.5555/jcp.2017.029
+[6] Hassan, S. and Moyo, D. (2021). Irrigation of maize on heavy clay soils. Agricultural Water Review, 14(2), 77-94. doi:10.5555/awr.2021.142

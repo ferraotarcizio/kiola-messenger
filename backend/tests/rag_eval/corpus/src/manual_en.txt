@@ -1,0 +1,86 @@
+#! AquaSol SP-4000 Solar Water Pump: Installation and Maintenance Manual
+% Synthetic test document. The product and every figure are invented.
+@toc
+
+# 1. Introduction
+## 1.1 Purpose of this manual
+This manual explains how to install, operate and maintain the AquaSol SP-4000 solar water pump. Read it completely before the installation and keep it near the pump for future reference.
+
+## 1.2 Safety warnings
+Before any work on the pump, observe the following rules:
+- Disconnect the solar array and wait five minutes before opening the controller.
+- Never run the pump dry. Dry running for more than 10 minutes damages the impeller.
+- Do not install the controller where it can be submerged. The controller has protection class IP54.
+- Only a qualified electrician may connect the solar array to the controller.
+
+# 2. Product description
+## 2.1 Components
+The delivery contains the pump unit SP-4000-A, the controller CT-120, the float switch FS-30 and the cable set CB-15. The pump unit is made of stainless steel and has a built-in non-return valve.
+
+## 2.2 Technical specifications
+@table ruled
+| Parameter | Value |
+| Rated power | 1,200 W |
+| Maximum head | 80 m |
+| Maximum flow | 4.5 m3/h |
+| Input voltage from the solar array | 60 to 150 V DC |
+| Protection class of the pump | IP68 |
+| Outlet connection | DN32 |
+| Weight of the pump unit | 14 kg |
+| Pump test standard | ISO 9906 |
+
+## 2.3 How the pump works
+The controller converts the direct current of the solar array into the current that the motor needs. When the sun is strong the pump runs faster and delivers more water. When the sun is weak the pump runs slower. The pump stops by itself when the tank is full, because the float switch tells the controller to stop.
+
+# 3. Installation
+## 3.1 Site selection
+Choose a place for the solar array that has no shade between 9:00 and 15:00. Face the array towards the equator: south in the northern hemisphere and north in the southern hemisphere. The cable set CB-15 is 15 m long. If the well is deeper than 12 m, order the extension cable CB-30.
+
+## 3.2 Installing the pump
+Follow these steps in the order given:
+- Step 1. Fix the safety rope to the lifting eye of the pump unit.
+- Step 2. Connect the outlet pipe to the DN32 outlet connection and tighten the clamp to 8 Nm.
+- Step 3. Attach the cable CB-15 to the pump with the waterproof connector and check that the connector clicks.
+- Step 4. Lower the pump slowly. The pump must stay at least 1 m above the bottom of the well.
+- Step 5. Secure the rope and the cable at the well head with the cable clip.
+- Step 6. Install the float switch FS-30 in the tank, 20 cm below the overflow level.
+- Step 7. Connect the cable to the controller CT-120 and the controller to the solar array.
+
+## 3.3 First start
+Switch the controller on. The green lamp lights when the voltage of the array is above 60 V. The pump starts after 30 seconds. Check the outlet for flow. If no water flows after 2 minutes, switch the controller off and read section 5.
+
+# 4. Maintenance
+## 4.1 Maintenance schedule
+@table ruled
+| Task | Interval | Who |
+| Clean the solar panels | Every month | Operator |
+| Inspect the cables and the connectors | Every 6 months | Technician |
+| Replace the inlet filter FLT-220 | Every 12 months | Technician |
+| Check the impeller for wear | Every 24 months | Technician |
+
+## 4.2 Replacing the inlet filter
+Replace the inlet filter FLT-220 when the flow falls by more than 20 percent, or every 12 months. The procedure is:
+- Switch off the controller and disconnect the solar array.
+- Lift the pump out of the well with the safety rope.
+- Unscrew the four screws of the filter cover and remove the old filter FLT-220.
+- Fit the new filter and tighten the screws crosswise.
+- Lower the pump and start it again as described in section 3.3.
+
+## 4.3 Cleaning the solar panels
+Clean the panels in the early morning with clean water and a soft cloth. Do not use detergents or a hard brush. Dust on the panels lowers the output of the pump.
+
+# 5. Troubleshooting
+## 5.1 Error codes
+The controller shows an error code on its display. Use the table to find the action.
+@table plain
+| Code | Meaning | Action |
+| E-03 | Dry run detected | Check the water level in the well. The pump restarts by itself after 30 minutes. |
+| E-17 | Array voltage too low | Clean the panels and check the connections. |
+| E-21 | Motor overcurrent | Switch off. Call a technician. Do not restart the pump. |
+| E-40 | Float switch open | Check the float switch FS-30 and its cable. |
+
+## 5.2 The pump runs but gives little water
+The most common causes are a blocked inlet filter, a leak in the outlet pipe or a low water level in the well. Check the inlet filter first.
+
+## 5.3 Warranty
+The warranty is 24 months from the date of purchase. It does not cover damage caused by dry running or by lightning.

@@ -6,3 +6,6 @@ pytest-mock
 hypothesis
 # Test oracle for the Twilio webhook signature only
 twilio
+
+# Benchmark corpus generator (tests/rag_eval/corpus/build_corpus.py)
+reportlab

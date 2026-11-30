@@ -1,0 +1,145 @@
+{
+ "id": "regulation_pt",
+ "language": "pt",
+ "domain": "administrative",
+ "pages": 3,
+ "columns": 1,
+ "header": "Regulamento de Atendimento ao Cidadão",
+ "footer": "Documento sintético de teste",
+ "has_toc": true,
+ "toc_entries": [
+  "Capítulo I. Disposições gerais",
+  "Artigo 1. Objeto",
+  "Artigo 2. Princípios",
+  "Capítulo II. Horário e atendimento",
+  "Artigo 3. Horário de funcionamento",
+  "Artigo 4. Distribuição de senhas",
+  "Capítulo III. Serviços e documentos",
+  "Artigo 5. Segunda via do bilhete de identidade",
+  "Artigo 6. Taxas",
+  "Artigo 7. Isenção de taxas",
+  "Capítulo IV. Reclamações",
+  "Artigo 8. Como reclamar",
+  "Artigo 9. Resposta às reclamações",
+  "Artigo 10. Conduta dos funcionários"
+ ],
+ "headings": [
+  {
+   "level": 1,
+   "text": "Capítulo I. Disposições gerais"
+  },
+  {
+   "level": 2,
+   "text": "Artigo 1. Objeto"
+  },
+  {
+   "level": 2,
+   "text": "Artigo 2. Princípios"
+  },
+  {
+   "level": 1,
+   "text": "Capítulo II. Horário e atendimento"
+  },
+  {
+   "level": 2,
+   "text": "Artigo 3. Horário de funcionamento"
+  },
+  {
+   "level": 2,
+   "text": "Artigo 4. Distribuição de senhas"
+  },
+  {
+   "level": 1,
+   "text": "Capítulo III. Serviços e documentos"
+  },
+  {
+   "level": 2,
+   "text": "Artigo 5. Segunda via do bilhete de identidade"
+  },
+  {
+   "level": 2,
+   "text": "Artigo 6. Taxas"
+  },
+  {
+   "level": 2,
+   "text": "Artigo 7. Isenção de taxas"
+  },
+  {
+   "level": 1,
+   "text": "Capítulo IV. Reclamações"
+  },
+  {
+   "level": 2,
+   "text": "Artigo 8. Como reclamar"
+  },
+  {
+   "level": 2,
+   "text": "Artigo 9. Resposta às reclamações"
+  },
+  {
+   "level": 2,
+   "text": "Artigo 10. Conduta dos funcionários"
+  }
+ ],
+ "list_items": 12,
+ "tables": [
+  {
+   "style": "ruled",
+   "header": [
+    "Dia",
+    "Horário de atendimento"
+   ],
+   "rows": [
+    [
+     "Segunda a sexta-feira",
+     "07:30 às 15:30"
+    ],
+    [
+     "Sábado",
+     "08:00 às 12:00"
+    ],
+    [
+     "Domingo e feriados",
+     "Encerrado"
+    ]
+   ]
+  },
+  {
+   "style": "ruled",
+   "header": [
+    "Serviço",
+    "Taxa (meticais)",
+    "Prazo de entrega"
+   ],
+   "rows": [
+    [
+     "Segunda via do bilhete de identidade",
+     "250",
+     "15 dias úteis"
+    ],
+    [
+     "Certidão de nascimento (primeira via)",
+     "Gratuita",
+     "5 dias úteis"
+    ],
+    [
+     "Certidão de nascimento (segunda via)",
+     "100",
+     "5 dias úteis"
+    ],
+    [
+     "Certidão de casamento",
+     "150",
+     "10 dias úteis"
+    ],
+    [
+     "Registo de óbito",
+     "Gratuito",
+     "Imediato"
+    ]
+   ]
+  }
+ ],
+ "has_reference_list": false,
+ "reference_entries": 0
+}

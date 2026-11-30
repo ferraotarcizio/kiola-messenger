@@ -70,10 +70,14 @@ function query(
 
 // ---------------------------------------------------------------- groups
 
-export function listGroups(page: number, status?: GroupStatus) {
+export function listGroups(
+  page: number,
+  status?: GroupStatus,
+  pageSize?: number,
+) {
   return request<ListResponse<Group>>(
     "GET",
-    `groups${query({ page, status })}`,
+    `groups${query({ page, status, page_size: pageSize })}`,
   );
 }
 
