@@ -11,14 +11,15 @@ import string
 import uuid
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
-from sqlalchemy import and_, exists, func, insert, or_, select, update
+from sqlalchemy import and_, exists, func, insert, literal, or_, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, contains_eager, joinedload
+from sqlalchemy.orm import Session, aliased, contains_eager, joinedload
 
 from app.core.crypto import CryptoConfigurationError, CryptoDecryptionError
 from app.core.pagination import PageInfo, PaginationParams, build_page, get_window
@@ -199,17 +200,22 @@ def _write(db: Session) -> Iterator[None]:
 
 
 def _dispatch_send(
-    *, broadcast_id: uuid.UUID | None = None, message_id: uuid.UUID | None = None
+    *,
+    broadcast_id: uuid.UUID | None = None,
+    message_id: uuid.UUID | None = None,
+    message_ids: list[uuid.UUID] | None = None,
 ) -> None:
     """Queue the Celery task that sends pending messages. Call it only after the commit.
 
     The task is sent by name, so this module never imports `app.workers.sms_tasks` (no import
     cycle). `retry=False` makes an unreachable broker fail fast. Any failure is logged and
     swallowed: the messages stay PENDING and the request still succeeds.
+    `message_ids` sends several messages in one task, in the order of their creation.
     """
     kwargs = {
         "broadcast_id": str(broadcast_id) if broadcast_id is not None else None,
         "message_id": str(message_id) if message_id is not None else None,
+        "message_ids": [str(item) for item in message_ids] if message_ids else None,
     }
     try:
         celery_app.send_task(SEND_PENDING_SMS_TASK, kwargs=kwargs, retry=False)
@@ -900,6 +906,9 @@ def set_conversation_status(
     with _write(db):
         conversation = _get_conversation_row(db, institution_id, conversation_id, lock=True)
         conversation.status = status
+        if status == ConversationStatus.SOLVED:
+            # The note explains an escalation, so it ends with it.
+            conversation.escalation_note = None
         conversation_pk = conversation.id
     return _conversation_with_relations(db, institution_id, conversation_pk)
 
@@ -1281,6 +1290,7 @@ def send_pending_messages(
     *,
     broadcast_id: uuid.UUID | None = None,
     message_id: uuid.UUID | None = None,
+    message_ids: list[uuid.UUID] | None = None,
     client: httpx.Client | None = None,
 ) -> int:
     """Send the PENDING outbound messages through each institution's preferred provider.
@@ -1290,8 +1300,9 @@ def send_pending_messages(
     conversation, contact, group, institution and the institution's preferred provider)
     locked with FOR UPDATE OF messages SKIP LOCKED, so two tasks never send the same message.
     The preference is therefore read at send time, once per chunk and without extra queries
-    (a change of preference between commit and send takes effect). Filter by `broadcast_id` or
-    `message_id` (both given means both must match). `client` is the HTTP client for real
+    (a change of preference between commit and send takes effect). Filter by `broadcast_id`,
+    `message_id` or `message_ids` (all given means all must match). Messages are sent in the
+    order `(created_at, id)`, so the parts of one AI answer leave in order. `client` is the HTTP client for real
     providers; when omitted, one is created for the run and closed at the end.
 
     - Inactive or opted-out contacts are not sent: the message becomes FAILED.
@@ -1340,6 +1351,8 @@ def send_pending_messages(
         stmt = stmt.where(Message.broadcast_id == broadcast_id)
     if message_id is not None:
         stmt = stmt.where(Message.id == message_id)
+    if message_ids:
+        stmt = stmt.where(Message.id.in_(message_ids))
     stmt = (
         stmt.order_by(Message.created_at, Message.id)
         .limit(SMS_SEND_CHUNK_SIZE)
@@ -1537,3 +1550,270 @@ def record_inbound_message(
             contact.opted_out_at = now
         db.flush()
     return conversation, message, False
+
+# --------------------------------------------------------------------------- AI answering
+
+AI_ANSWER_TASK = "answer_inbound_message_task"  # registered in app/workers/ai_tasks.py
+AI_QUEUE = "ai"
+HISTORY_DEFAULT_LIMIT = 10
+MAX_ESCALATION_NOTE_LENGTH = 500
+
+
+@dataclass(frozen=True)
+class HistoryTurn:
+    """One message of the conversation. `role` is `user` (the contact) or `assistant`."""
+
+    role: str
+    content: str
+
+
+@dataclass(frozen=True)
+class ConversationHistory:
+    """What the AI needs to know about a conversation (see `get_history`)."""
+
+    group_title: str
+    initial_message: str | None
+    turns: list[HistoryTurn]
+
+
+@dataclass(frozen=True)
+class AIInbound:
+    """An inbound message and the facts that decide whether the AI answers it."""
+
+    message_id: uuid.UUID
+    institution_id: uuid.UUID
+    group_id: uuid.UUID
+    phone: str
+    body: str
+    created_at: datetime
+    # None when the AI must answer. Otherwise the reason it must not (for the log).
+    skip_reason: str | None
+
+
+def _before_clause(before_message_id: uuid.UUID) -> Any:
+    """Messages that come strictly before `before_message_id`, in the order `(created_at, id)`."""
+    created = select(Message.created_at).where(Message.id == before_message_id).scalar_subquery()
+    return tuple_(Message.created_at, Message.id) < tuple_(created, literal(before_message_id))
+
+
+def get_history(
+    db: Session,
+    institution_id: uuid.UUID,
+    group_id: Any,
+    phone: str,
+    before_message_id: uuid.UUID | None = None,
+    limit: int = HISTORY_DEFAULT_LIMIT,
+) -> ConversationHistory:
+    """The group title, the initial message and the last `limit` turns of one conversation.
+
+    The initial message is the latest broadcast message of the conversation (None if there is
+    none) and is not repeated as a turn. Inbound messages are `user` turns and outbound ones
+    (AI or person) are `assistant` turns, oldest first. `before_message_id` leaves that message
+    and every later one out. The phone is only unique per institution, so the institution id is
+    part of every predicate. Three statements, whatever the number of messages.
+    Raises `GroupNotFoundError` when the group does not belong to the institution.
+    """
+    gid = _parse_uuid(group_id, GroupNotFoundError)
+    row = db.execute(
+        select(Group.name, Conversation.id.label("conversation_id"))
+        .select_from(Group)
+        .outerjoin(
+            Contact,
+            and_(Contact.institution_id == Group.institution_id, Contact.phone == phone),
+        )
+        .outerjoin(
+            Conversation,
+            and_(Conversation.contact_id == Contact.id, Conversation.group_id == Group.id),
+        )
+        .where(Group.id == gid, Group.institution_id == institution_id)
+    ).first()
+    if row is None:
+        raise GroupNotFoundError()
+    if row.conversation_id is None:
+        return ConversationHistory(group_title=row.name, initial_message=None, turns=[])
+    scope = [Message.conversation_id == row.conversation_id]
+    if before_message_id is not None:
+        scope.append(_before_clause(before_message_id))
+    initial = db.execute(
+        select(Message.id, Message.body)
+        .where(*scope, Message.broadcast_id.is_not(None))
+        .order_by(Message.created_at.desc(), Message.id.desc())
+        .limit(1)
+    ).first()
+    turns_stmt = select(Message.direction, Message.body).where(*scope)
+    if initial is not None:
+        turns_stmt = turns_stmt.where(Message.id != initial.id)
+    recent = db.execute(
+        turns_stmt.order_by(Message.created_at.desc(), Message.id.desc()).limit(max(limit, 0))
+    ).all()
+    turns = [
+        HistoryTurn(
+            role="user" if direction == MessageDirection.INBOUND else "assistant", content=body
+        )
+        for direction, body in reversed(recent)
+    ]
+    return ConversationHistory(
+        group_title=row.name,
+        initial_message=initial.body if initial is not None else None,
+        turns=turns,
+    )
+
+
+def load_ai_inbound(db: Session, message_id: uuid.UUID) -> AIInbound | None:
+    """Load an inbound message with the facts that decide whether the AI answers it (one query).
+
+    The AI stays out when the contact is inactive or opted out, the group is not active, the
+    conversation is UNSOLVED (a person has it), a later inbound message exists (its own task
+    answers) or an outbound message already follows it (answered, or a person replied).
+    Returns None when the id is not an inbound message.
+    """
+    later = aliased(Message)
+    followed = aliased(Message)
+    row = db.execute(
+        select(
+            Message.id,
+            Message.body,
+            Message.created_at,
+            Conversation.institution_id,
+            Conversation.group_id,
+            Conversation.status,
+            Contact.phone,
+            Contact.is_active,
+            Contact.opted_out_at,
+            Group.status.label("group_status"),
+            exists()
+            .where(
+                later.conversation_id == Message.conversation_id,
+                later.direction == MessageDirection.INBOUND,
+                tuple_(later.created_at, later.id) > tuple_(Message.created_at, Message.id),
+            )
+            .label("has_later_inbound"),
+            exists()
+            .where(
+                followed.conversation_id == Message.conversation_id,
+                followed.direction == MessageDirection.OUTBOUND,
+                followed.created_at > Message.created_at,
+            )
+            .label("has_outbound_after"),
+        )
+        .join(Conversation, Conversation.id == Message.conversation_id)
+        .join(Contact, Contact.id == Conversation.contact_id)
+        .join(Group, Group.id == Conversation.group_id)
+        .where(Message.id == message_id, Message.direction == MessageDirection.INBOUND)
+    ).first()
+    if row is None:
+        return None
+    reason: str | None = None
+    if not row.is_active or row.opted_out_at is not None:
+        reason = "the contact is inactive or opted out"
+    elif row.group_status != GroupStatus.ACTIVE:
+        reason = "the group is not active"
+    elif row.status == ConversationStatus.UNSOLVED:
+        reason = "a person has the conversation"
+    elif row.has_later_inbound:
+        reason = "a later message exists"
+    elif row.has_outbound_after:
+        reason = "the message was already answered"
+    return AIInbound(
+        message_id=row.id,
+        institution_id=row.institution_id,
+        group_id=row.group_id,
+        phone=row.phone,
+        body=row.body,
+        created_at=row.created_at,
+        skip_reason=reason,
+    )
+
+
+def apply_ai_outcome(
+    db: Session,
+    inbound_message_id: uuid.UUID,
+    *,
+    replies: list[str],
+    escalate: bool,
+    escalation_note: str | None = None,
+) -> list[uuid.UUID] | None:
+    """Store the decision of the AI for an inbound message. Returns the new message ids.
+
+    Locks the conversation first and checks again what `load_ai_inbound` checked, because a
+    person or a newer message may have arrived during the (slow) LLM call. When the situation
+    changed, nothing is written and None is returned. Otherwise each reply becomes an OUTBOUND
+    message from the AI (`created_at` one microsecond apart, so `(created_at, id)` keeps their
+    order), `escalate` sets the conversation UNSOLVED with the note, and one send task is queued
+    for all the replies after the commit.
+    """
+    created: list[Message] = []
+    with _write(db):
+        inbound = db.execute(
+            select(Message.id, Message.conversation_id, Message.created_at).where(
+                Message.id == inbound_message_id, Message.direction == MessageDirection.INBOUND
+            )
+        ).first()
+        if inbound is None:
+            return None
+        conversation, contact, group_status = db.execute(
+            select(Conversation, Contact, Group.status)
+            .join(Contact, Contact.id == Conversation.contact_id)
+            .join(Group, Group.id == Conversation.group_id)
+            .where(Conversation.id == inbound.conversation_id)
+            .with_for_update(of=Conversation)
+        ).one()
+        later_inbound, outbound_after = db.execute(
+            select(
+                exists().where(
+                    Message.conversation_id == conversation.id,
+                    Message.direction == MessageDirection.INBOUND,
+                    tuple_(Message.created_at, Message.id)
+                    > tuple_(inbound.created_at, inbound.id),
+                ),
+                exists().where(
+                    Message.conversation_id == conversation.id,
+                    Message.direction == MessageDirection.OUTBOUND,
+                    Message.created_at > inbound.created_at,
+                ),
+            )
+        ).one()
+        if (
+            later_inbound
+            or outbound_after
+            or conversation.status == ConversationStatus.UNSOLVED
+            or not contact.is_active
+            or contact.opted_out_at is not None
+            or group_status != GroupStatus.ACTIVE
+        ):
+            return None
+        now = _now()
+        for index, body in enumerate(replies):
+            message = Message(
+                conversation_id=conversation.id,
+                direction=MessageDirection.OUTBOUND,
+                sender_type=SenderType.AI,
+                body=body.strip(),
+                delivery_status=DeliveryStatus.PENDING,
+                created_at=now + timedelta(microseconds=index),
+            )
+            db.add(message)
+            created.append(message)
+        if escalate:
+            conversation.status = ConversationStatus.UNSOLVED
+            note = (escalation_note or "").strip()[:MAX_ESCALATION_NOTE_LENGTH]
+            conversation.escalation_note = note or None
+        if created:
+            conversation.last_message_at = now + timedelta(microseconds=len(created) - 1)
+        db.flush()
+        ids = [message.id for message in created]
+    if ids:
+        _dispatch_send(message_ids=ids)
+    return ids
+
+
+def dispatch_ai_answer(message_id: uuid.UUID) -> None:
+    """Queue the AI answer of a recorded inbound message. Call it only after the commit.
+
+    Sent by name, on the `ai` queue, like `_dispatch_send`. A failure is logged and swallowed, so
+    the webhook still answers the provider: the message is recorded and a person can reply.
+    """
+    try:
+        celery_app.send_task(AI_ANSWER_TASK, args=[str(message_id)], queue=AI_QUEUE, retry=False)
+    except Exception:
+        logger.exception("Could not dispatch %s for message %s.", AI_ANSWER_TASK, message_id)

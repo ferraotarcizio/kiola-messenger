@@ -76,6 +76,8 @@ export interface Conversation {
   assigned_user_id: string | null;
   last_message_at: string;
   last_message_preview: string | null;
+  /** Why the AI handed the conversation to a person (absent or null when it did not). */
+  escalation_note?: string | null;
 }
 
 export interface ConversationDetail extends Conversation {

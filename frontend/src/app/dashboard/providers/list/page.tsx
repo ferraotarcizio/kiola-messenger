@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { Providers } from "@/components/providers/Providers";
+import { Providers } from "@/components/providers/messages/Providers";
 
 /** Route for "Providers → Listar" and, with `?action=add`, "Providers → Adicionar". */
 export default function ListProvidersPage() {

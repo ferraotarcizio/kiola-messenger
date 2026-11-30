@@ -128,7 +128,7 @@ def _process_inbound(
     recorded = 0
     for item in messages:
         try:
-            _conversation, _message, duplicate = service.record_inbound_message(
+            _conversation, message, duplicate = service.record_inbound_message(
                 db,
                 institution_id=institution_id,
                 provider_id=provider_id,
@@ -140,7 +140,11 @@ def _process_inbound(
         except _EXPECTED_ERRORS as exc:
             first_error = first_error or exc.message
             continue
-        recorded += 0 if duplicate else 1
+        if not duplicate:
+            recorded += 1
+            # The message is committed. The AI answer runs later, so the provider is not kept
+            # waiting (and does not retry) while the LLM works.
+            service.dispatch_ai_answer(message.id)
 
     if first_error is not None:
         return _Outcome(False, first_error)

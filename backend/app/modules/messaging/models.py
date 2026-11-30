@@ -232,6 +232,8 @@ class Conversation(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
+    # Why the AI escalated this conversation to a person. Cleared when it becomes SOLVED.
+    escalation_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Read-only: both composite FKs contain institution_id, so rows are written by id.
     contact: Mapped["Contact"] = relationship(
         primaryjoin="Conversation.contact_id == Contact.id",

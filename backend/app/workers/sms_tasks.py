@@ -24,6 +24,7 @@ def _to_uuid(value: str | uuid.UUID | None) -> uuid.UUID | None:
 def send_pending_sms_task(
     broadcast_id: str | None = None,
     message_id: str | None = None,
+    message_ids: list[str] | None = None,
 ) -> int:
     """Send the PENDING outbound messages of a broadcast or a single reply.
 
@@ -40,6 +41,7 @@ def send_pending_sms_task(
             db,
             broadcast_id=_to_uuid(broadcast_id),
             message_id=_to_uuid(message_id),
+            message_ids=[_to_uuid(item) for item in message_ids] if message_ids else None,
         )
     except CryptoConfigurationError:
         db.rollback()

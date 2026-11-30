@@ -140,6 +140,12 @@ export function Chat({ conversationId, onBack }: ChatProps) {
             Grupo: {conversation.group_name}
             {conversation.assigned_user_name ? ` · Atribuída a ${conversation.assigned_user_name}` : ""}
           </p>
+          {conversation.status === "unsolved" && conversation.escalation_note && (
+            <p className="mt-1 text-body text-secondary">
+              <span className="font-bold">Nota da IA: </span>
+              {conversation.escalation_note}
+            </p>
+          )}
         </header>
       )}
 

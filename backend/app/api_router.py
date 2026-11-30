@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.modules.admin.router import router as admin_router
+from app.modules.ai_infra.router import router as ai_infra_router
 from app.modules.billing.router import router as billing_router
 from app.modules.institutions.router import router as institutions_router
 from app.modules.messaging.kit_router import router as kit_router
@@ -20,3 +21,4 @@ api_router.include_router(messaging_router)
 api_router.include_router(kit_router)
 api_router.include_router(providers_router)
 api_router.include_router(rag_infra_router)
+api_router.include_router(ai_infra_router)

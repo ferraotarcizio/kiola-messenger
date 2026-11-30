@@ -191,6 +191,8 @@ class ConversationResponse(BaseModel):
     assigned_user_id: uuid.UUID | None = None
     last_message_at: datetime
     last_message_preview: str | None = None
+    # Why the AI escalated the conversation to a person (null when it did not).
+    escalation_note: str | None = None
 
 
 class ConversationDetail(ConversationResponse):

@@ -7,6 +7,7 @@ import {
   FileText,
   UserCog,
   Radio,
+  Bot,
   Globe,
   Building2,
   CircleDollarSign,
@@ -107,6 +108,18 @@ const PROVIDERS: GroupedMenuItem = {
   ],
 };
 
+// AI models (LLMs) used to answer citizens. An admin manages the models of the institution and an
+// admin_major manages the platform models; the backend decides the scope from the JWT.
+const AI_MODELS: GroupedMenuItem = {
+  type: "grouped",
+  label: "Modelos IA",
+  icon: Bot,
+  subLinks: [
+    { label: "Adicionar", href: "/dashboard/ai-models/list?action=add" },
+    { label: "Listar", href: "/dashboard/ai-models/list" },
+  ],
+};
+
 const COUNTRIES: GroupedMenuItem = {
   type: "grouped",
   label: "Países",
@@ -146,10 +159,11 @@ const MENU_BY_ROLE: Record<string, MenuItem[]> = {
     DOCUMENTS,
     OPERATORS,
     PROVIDERS,
+    AI_MODELS,
     LOGOUT,
   ],
   // Messaging needs an institution membership, so "Mensagens" is not offered here.
-  admin_major: [PROFILE, COUNTRIES, INSTITUTIONS, BILLING, LOGOUT],
+  admin_major: [PROFILE, COUNTRIES, INSTITUTIONS, BILLING, AI_MODELS, LOGOUT],
 };
 
 /** Returns the dashboard menu items for a given role. Unknown/absent role -> only "Sair". */

@@ -46,6 +46,36 @@ services:
       - db
       - redis
       - minio
+  worker-ai:
+    build: ./backend
+    container_name: kiola-worker-ai
+    # Answers inbound SMS with the AI (embedding model + LLM call). One task at a time, and the
+    # container is capped so a runaway task can never take memory or CPU from the database or the
+    # API. --max-memory-per-child is in KiB (about 4.1 GB) and sits below mem_limit, so Celery
+    # recycles the child before Docker would kill the container. RAG_MODEL_RESIDENCY=shared keeps
+    # both models loaded between answers, because loading them costs 5 to 20 s, and the idle times
+    # free them after 5 quiet minutes. Measured: the process holds 3.3 GB with both models, so the
+    # limit has to stay clearly above that, or Celery replaces the process after every task and
+    # the models are loaded again each time. On 4 CPUs a search takes 0.3 s with the models loaded
+    # and 8 to 20 s without.
+    command: celery -A app.workers.celery_app worker -Q ai -n ai@%h --concurrency=1 --prefetch-multiplier=1 --max-tasks-per-child=200 --max-memory-per-child=4300000 --loglevel=info
+    env_file:
+      - ./backend/.env
+    environment:
+      HF_HOME: /hf_cache
+      OMP_NUM_THREADS: "2"
+      TOKENIZERS_PARALLELISM: "false"
+      EMBEDDING_IDLE_SECONDS: "300"
+      RERANKER_IDLE_SECONDS: "300"
+      RAG_MODEL_RESIDENCY: shared
+    mem_limit: 5g
+    cpus: 2
+    volumes:
+      - ./backend:/app
+      - hf_cache:/hf_cache
+    depends_on:
+      - db
+      - redis
   beat:
     build: ./backend
     container_name: kiola-beat

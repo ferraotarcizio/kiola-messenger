@@ -10,7 +10,7 @@ import {
   type ListItemColumn,
 } from "@/components/common/ListItems";
 import { Snackbar, type SnackbarType } from "@/components/common/Snackbar";
-import { ProviderDetails } from "@/components/providers/ProviderDetails";
+import { ProviderDetails } from "@/components/providers/messages/ProviderDetails";
 import { deleteProvider, listProviders, selectProvider } from "@/lib/api/providers";
 import type { Pagination } from "@/types/pagination";
 import type { Provider } from "@/types/providers";

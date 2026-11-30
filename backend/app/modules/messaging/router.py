@@ -133,6 +133,7 @@ def _conversation_response(
         assigned_user_id=conversation.assigned_user_id,
         last_message_at=conversation.last_message_at,
         last_message_preview=preview,
+        escalation_note=conversation.escalation_note,
     )
 
 

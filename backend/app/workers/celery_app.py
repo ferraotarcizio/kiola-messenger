@@ -8,7 +8,12 @@ celery_app = Celery(
     "kiola",
     broker=os.getenv("REDIS_URL", "redis://redis:6379/0"),
     backend=os.getenv("REDIS_URL", "redis://redis:6379/0"),
-    include=["app.workers.email_tasks", "app.workers.sms_tasks", "app.workers.rag_tasks"],
+    include=[
+        "app.workers.email_tasks",
+        "app.workers.sms_tasks",
+        "app.workers.rag_tasks",
+        "app.workers.ai_tasks",
+    ],
 )
 
 celery_app.conf.update(
@@ -20,7 +25,11 @@ celery_app.conf.update(
 )
 # Document ingestion loads an embedding model and runs for minutes, so it has its own queue and
 # its own worker (worker-rag). SMS and email tasks stay on the default queue.
-celery_app.conf.task_routes = {"ingest_document_task": {"queue": "rag"}}
+celery_app.conf.task_routes = {
+    "ingest_document_task": {"queue": "rag"},
+    # AI answers load the embedding model and call an LLM, so they have their own worker (worker-ai).
+    "answer_inbound_message_task": {"queue": "ai"},
+}
 
 celery_app.conf.beat_schedule = {
     "fail-stalled-documents": {
