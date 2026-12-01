@@ -1,5 +1,5 @@
 import { ReactNode, Suspense } from "react";
-import { DashboardMenu } from "@/components/dashboard/DashboardMenu";
+import { NavigationBar } from "@/components/dashboard/NavigationBar";
 import { Footer } from "@/components/dashboard/Footer";
 import { getSession } from "@/lib/auth/getSession";
 
@@ -11,9 +11,9 @@ import { getSession } from "@/lib/auth/getSession";
  * footer depend on the session, so each gets its own small async Server
  * Component wrapped in Suspense below.
  */
-async function DashboardMenuWithSession() {
+async function NavigationBarWithSession() {
   const session = await getSession();
-  return <DashboardMenu role={session?.role} />;
+  return <NavigationBar role={session?.role} />;
 }
 
 const MENU_FALLBACK = <div className="h-16 w-full border-b border-blue-100 bg-blue-50/95" />;
@@ -29,7 +29,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen w-full flex-col">
       <Suspense fallback={MENU_FALLBACK}>
-        <DashboardMenuWithSession />
+        <NavigationBarWithSession />
       </Suspense>
 
       <main className="flex flex-1 flex-col items-center bg-neutral-50 px-6 py-10">

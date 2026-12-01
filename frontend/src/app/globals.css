@@ -19,18 +19,24 @@
   --color-neutral-900: #0f172a;
 
   /* Kiola Messenger font sizes */
-  --text-title: 0.9rem;
-  --text-title--line-height: 1.25rem;
-  --text-body: 0.9rem;
-  --text-body--line-height: 1.25rem;
-  --text-button: 0.9rem;
-  --text-button--line-height: 1.25rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5rem;
+  --text-button: 1.0625rem;
+  --text-button--line-height: 1.5rem;
+  /* Dashboard cards: the big number of a card, and the small text of charts (axes, legends). */
+  --text-metric: 2.75rem;
+  --text-metric--line-height: 3rem;
+  --text-caption: 0.9375rem;
+  --text-caption--line-height: 1.25rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-noto-serif-display);
   --font-mono: var(--font-geist-mono);
 
   --color-primary: var(--color-primary);
@@ -52,10 +58,35 @@
   --text-body--line-height: var(--text-body--line-height);
   --text-button: var(--text-button);
   --text-button--line-height: var(--text-button--line-height);
+  --text-metric: var(--text-metric);
+  --text-metric--line-height: var(--text-metric--line-height);
+  --text-caption: var(--text-caption);
+  --text-caption--line-height: var(--text-caption--line-height);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+}
+
+/* Every heading (the titles of pages, dialogs and cards) uses the display serif. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-noto-serif-display), Georgia, "Times New Roman", serif;
+  }
+}
+
+/* The dots that run around the border of a dashboard card (see GlowBorder). The pattern of the dots has a period of 25, so one lap of the offset is a loop without a jump. */
+@theme {
+  --animate-card-dots: card-dots 12s linear infinite;
+
+  @keyframes card-dots {
+    to {
+      stroke-dashoffset: -25;
+    }
+  }
 }

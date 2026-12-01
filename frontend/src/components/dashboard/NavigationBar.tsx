@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu as MenuIcon, X } from "lucide-react";
 import { getMenuItemsForRole, type MenuItem } from "@/helpers/menuItems";
 
-interface DashboardMenuProps {
+interface NavigationBarProps {
   role: string | null | undefined;
 }
 
@@ -106,7 +106,7 @@ function MobileGroupedMenuItem({
 }
 
 /** Role-aware dashboard top navigation bar. Mirrors `Menu`'s visual style. */
-export function DashboardMenu({ role }: DashboardMenuProps) {
+export function NavigationBar({ role }: NavigationBarProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const items = getMenuItemsForRole(role);
