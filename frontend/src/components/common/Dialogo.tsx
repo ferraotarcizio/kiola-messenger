@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/common/Button";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 
 interface DialogoProps {
   open: boolean;
@@ -10,10 +11,12 @@ interface DialogoProps {
 }
 
 /**
- * Reusable information modal: shows a text and an "Ok" button. Closes with "Ok" or
+ * Reusable information modal: shows a text and an "OK" button. Closes with "OK" or
  * by clicking outside the box. Controlled by the caller through `open`.
  */
 export function Dialogo({ open, title, text, onClose }: DialogoProps) {
+  const dictionary = useDictionary();
+
   if (!open) {
     return null;
   }
@@ -29,12 +32,12 @@ export function Dialogo({ open, title, text, onClose }: DialogoProps) {
         className="w-full max-w-sm rounded-lg bg-white p-6 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        {title && <h2 className="mb-2 text-title font-bold text-secondary">{title}</h2>}
+        {title && <h2 className="mb-2 text-title text-secondary">{title}</h2>}
         <p className="whitespace-pre-line break-words text-body text-secondary">{text}</p>
 
         <div className="mt-6 flex justify-end">
           <Button type="button" variant="action" onClick={onClose}>
-            Ok
+            {dictionary.common.ok}
           </Button>
         </div>
       </div>

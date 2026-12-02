@@ -54,6 +54,16 @@ export interface PlatformSummary {
 
 export type DashboardSummary = InstitutionSummary | PlatformSummary;
 
+/**
+ * The texts that the frontend writes when the backend gives no envelope of its own (the service is
+ * unreachable, or the answer is not the Kiola envelope). The caller takes them from the dictionary
+ * of the page, so the wrapper does not depend on the locale.
+ */
+export interface DashboardFailureTexts {
+  unavailable: string;
+  unexpectedResponse: string;
+}
+
 /** The Kiola envelope of `GET /dashboard/summary`. */
 export interface DashboardResponse {
   success: boolean;

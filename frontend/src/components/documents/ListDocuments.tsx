@@ -11,48 +11,25 @@ import {
 import { LoadingBar } from "@/components/common/LoadingBar";
 import { Snackbar, type SnackbarType } from "@/components/common/Snackbar";
 import {
-  STATUS_LABELS,
   formatBytes,
   isInProgress,
   processingLabel,
   processingPercent,
+  statusLabel,
 } from "@/helpers/documents";
 import { usePolling } from "@/hooks/usePolling";
 import { deleteDocument, listDocuments } from "@/lib/api/documents";
+import { formatDateTime } from "@/lib/i18n/format";
+import { useDictionary, useLocaleTag } from "@/lib/i18n/I18nProvider";
 import type { DocumentItem } from "@/types/documents";
 import type { Pagination } from "@/types/pagination";
 
 const POLL_INTERVAL_MS = 3000;
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" });
-}
-
-/** The state of a document: a bar while the worker is on it, the plain label otherwise. */
-function renderStatus(document: DocumentItem) {
-  if (isInProgress(document)) {
-    return (
-      <LoadingBar status="active" percent={processingPercent(document)} label={processingLabel(document)} />
-    );
-  }
-  if (document.status === "failed") {
-    return (
-      <LoadingBar status="error" percent={100} label={document.error ?? STATUS_LABELS.failed} />
-    );
-  }
-  return STATUS_LABELS[document.status];
-}
-
-const COLUMNS: ListItemColumn<DocumentItem>[] = [
-  { label: "Documento", render: (d) => d.filename },
-  { label: "Grupo", render: (d) => d.group_name },
-  { label: "Tamanho", render: (d) => formatBytes(d.size_bytes) },
-  { label: "Adicionado", render: (d) => formatDate(d.created_at) },
-  { label: "Estado", render: renderStatus },
-];
-
 /** Paginated list of the institution's documents, with live progress and delete. */
 export function ListDocuments() {
+  const { documents: texts, common } = useDictionary();
+  const tag = useLocaleTag();
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
@@ -63,6 +40,7 @@ export function ListDocuments() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [snackbar, setSnackbar] = useState<{ type: SnackbarType; message: string } | null>(null);
   const closeSnackbar = useCallback(() => setSnackbar(null), []);
+  const unexpectedError = common.errors.unexpected;
 
   useEffect(() => {
     let cancelled = false;
@@ -80,7 +58,7 @@ export function ListDocuments() {
         }
       } catch (err) {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Unexpected error");
+        setError(err instanceof Error ? err.message : unexpectedError);
       } finally {
         if (!cancelled) setPageLoading(false);
       }
@@ -89,7 +67,7 @@ export function ListDocuments() {
     return () => {
       cancelled = true;
     };
-  }, [page, reloadKey]);
+  }, [page, reloadKey, unexpectedError]);
 
   // While any document is queued or processing, refresh this page quietly (no loading state).
   const anyInProgress = documents.some(isInProgress);
@@ -117,7 +95,7 @@ export function ListDocuments() {
         setSnackbar({ type: "error", message: result.message });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : unexpectedError);
     } finally {
       setDeletingId(null);
       setPendingDocument(null);
@@ -129,16 +107,47 @@ export function ListDocuments() {
     if (document.status === "processing") return [];
     return [
       {
-        label: "Eliminar",
+        label: common.delete,
         onClick: () => setPendingDocument(document),
         loading: deletingId === document.id,
       },
     ];
   }
 
+  /** The state of a document: a bar while the worker is on it, the plain label otherwise. */
+  function renderStatus(document: DocumentItem) {
+    if (isInProgress(document)) {
+      return (
+        <LoadingBar
+          status="active"
+          percent={processingPercent(document)}
+          label={processingLabel(document, texts, tag)}
+        />
+      );
+    }
+    if (document.status === "failed") {
+      return (
+        <LoadingBar
+          status="error"
+          percent={100}
+          label={document.error ?? statusLabel("failed", texts)}
+        />
+      );
+    }
+    return statusLabel(document.status, texts);
+  }
+
+  const columns: ListItemColumn<DocumentItem>[] = [
+    { label: texts.columns.document, render: (d) => d.filename },
+    { label: common.group, render: (d) => d.group_name },
+    { label: texts.columns.size, render: (d) => formatBytes(d.size_bytes, tag) },
+    { label: texts.columns.added, render: (d) => formatDateTime(tag, d.created_at) },
+    { label: common.status, render: renderStatus },
+  ];
+
   return (
     <div className="flex w-full max-w-4xl flex-col gap-5">
-      <h1 className="text-title font-bold text-secondary">Documentos</h1>
+      <h1 className="text-title text-secondary">{texts.title}</h1>
       {error && (
         <div
           role="alert"
@@ -151,9 +160,9 @@ export function ListDocuments() {
       <ListItems
         items={documents}
         getKey={(document) => document.id}
-        columns={COLUMNS}
+        columns={columns}
         getActions={getActions}
-        emptyMessage={pageLoading ? "A carregar..." : "Nenhum documento encontrado."}
+        emptyMessage={pageLoading ? common.loading : texts.empty}
         pagination={pagination}
         paginationLoading={pageLoading}
         onPrevious={() => setPage((p) => p - 1)}
@@ -161,7 +170,7 @@ export function ListDocuments() {
       />
       <Confirmation
         open={pendingDocument !== null}
-        text="Este documento será eliminado e deixará de ser usado nas respostas do grupo."
+        text={texts.confirmDelete}
         onConfirm={handleDelete}
         onCancel={() => setPendingDocument(null)}
         loading={pendingDocument !== null && deletingId === pendingDocument.id}

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 
-const PHRASE = "Transforme anúncios institucionais em conversas reais.";
 const TYPING_SPEED_MS = 55;
 const HOLD_DURATION_MS = 6000;
 
@@ -11,6 +11,7 @@ const HOLD_DURATION_MS = 6000;
  * for 6 seconds, then clears and types again — looping indefinitely.
  */
 export function LoginSideBar() {
+  const phrase = useDictionary().auth.login.phrase;
   const [typedText, setTypedText] = useState("");
   const [isTyping, setIsTyping] = useState(true);
   const [cycleKey, setCycleKey] = useState(0);
@@ -21,16 +22,16 @@ export function LoginSideBar() {
 
     const typingInterval = setInterval(() => {
       charIndex += 1;
-      setTypedText(PHRASE.slice(0, charIndex));
+      setTypedText(phrase.slice(0, charIndex));
 
-      if (charIndex >= PHRASE.length) {
+      if (charIndex >= phrase.length) {
         clearInterval(typingInterval);
         setIsTyping(false);
       }
     }, TYPING_SPEED_MS);
 
     return () => clearInterval(typingInterval);
-  }, [cycleKey]);
+  }, [cycleKey, phrase]);
 
   useEffect(() => {
     if (isTyping) return;
@@ -47,7 +48,7 @@ export function LoginSideBar() {
 
   return (
     <div className="flex w-full items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-100 px-6 py-5">
-      <p className="text-center text-base font-medium text-neutral-500">
+      <p className="text-center text-body text-neutral-500">
         {typedText}
         {isTyping && <span className="animate-pulse">|</span>}
       </p>

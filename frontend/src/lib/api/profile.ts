@@ -1,3 +1,4 @@
+import { apiFailureText } from "@/lib/i18n/apiTexts";
 import type { ProfileResponse, UpdateProfileRequest } from "@/types/profile";
 
 /**
@@ -14,7 +15,7 @@ function toProfileResponse(data: unknown, local: string): ProfileResponse {
       typeof body?.detail?.message === "string" ? body.detail.message : null;
     return {
       success: false,
-      message: detailMessage ?? "Invalid request.",
+      message: detailMessage ?? apiFailureText("invalidRequest"),
       local,
       data: null,
     };

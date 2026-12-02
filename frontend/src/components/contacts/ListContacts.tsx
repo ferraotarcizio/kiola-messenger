@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/components/common/ListItems";
 import { Snackbar, type SnackbarType } from "@/components/common/Snackbar";
 import { ContactPicker } from "@/components/contacts/ContactPicker";
+import { contactStateLabel } from "@/helpers/messaging";
 import {
   getGroup,
   listContacts,
@@ -17,11 +18,13 @@ import {
   removeGroupMember,
 } from "@/lib/api/messaging";
 import { applyMemberChanges, loadActiveMemberIds } from "@/lib/groupMembers";
+import { interpolate } from "@/lib/i18n/format";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 import type { Contact, Group } from "@/types/messaging";
 import type { Pagination } from "@/types/pagination";
 
 interface ListContactsProps {
-  /** When set, lists the members of this group (with "Adicionar" and "Remover"). */
+  /** When set, lists the members of this group (with "Add" and "Remove"). */
   groupId?: string;
 }
 
@@ -32,21 +35,9 @@ interface ContactRow {
   memberActive?: boolean;
 }
 
-function stateLabel(row: ContactRow): string {
-  if (row.contact.opted_out_at) return "Cancelou (STOP)";
-  if (!row.contact.is_active) return "Inativo";
-  if (row.memberActive === false) return "Removido do grupo";
-  return "Ativo";
-}
-
-const COLUMNS: ListItemColumn<ContactRow>[] = [
-  { label: "Nome", render: (r) => r.contact.full_name ?? "-" },
-  { label: "Telefone", render: (r) => r.contact.phone },
-  { label: "Estado", render: stateLabel },
-];
-
 /** Paginated contacts of the institution, or the members of one group. */
 export function ListContacts({ groupId }: ListContactsProps) {
+  const dictionary = useDictionary();
   const [group, setGroup] = useState<Group | null>(null);
   const [rows, setRows] = useState<ContactRow[]>([]);
   const [page, setPage] = useState(1);
@@ -58,11 +49,23 @@ export function ListContacts({ groupId }: ListContactsProps) {
   const [snackbar, setSnackbar] = useState<{ type: SnackbarType; message: string } | null>(null);
   const closeSnackbar = useCallback(() => setSnackbar(null), []);
 
-  // Picker used by "Adicionar": existing contacts are chosen (never created) and saved on "Concluído".
+  // Picker used by "Add": existing contacts are chosen (never created) and saved on "Done".
   const [showPicker, setShowPicker] = useState(false);
   const [pickerLoading, setPickerLoading] = useState(false);
   const [memberIds, setMemberIds] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  const columns = useMemo<ListItemColumn<ContactRow>[]>(
+    () => [
+      { label: dictionary.common.name, render: (r) => r.contact.full_name ?? "-" },
+      { label: dictionary.common.phone, render: (r) => r.contact.phone },
+      {
+        label: dictionary.common.status,
+        render: (r) => contactStateLabel(r.contact, dictionary, r.memberActive),
+      },
+    ],
+    [dictionary],
+  );
 
   useEffect(() => {
     if (!groupId) return;
@@ -104,7 +107,9 @@ export function ListContacts({ groupId }: ListContactsProps) {
           }
         }
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Unexpected error");
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
+        }
       } finally {
         if (!cancelled) setPageLoading(false);
       }
@@ -114,7 +119,7 @@ export function ListContacts({ groupId }: ListContactsProps) {
     return () => {
       cancelled = true;
     };
-  }, [groupId, page, reloadKey]);
+  }, [groupId, page, reloadKey, dictionary]);
 
   async function handleRemove(contactId: string) {
     if (!groupId) return;
@@ -124,13 +129,13 @@ export function ListContacts({ groupId }: ListContactsProps) {
     try {
       const result = await removeGroupMember(groupId, contactId);
       if (result.success) {
-        setSnackbar({ type: "success", message: "Contacto removido do grupo." });
+        setSnackbar({ type: "success", message: dictionary.contacts.list.removed });
         setReloadKey((key) => key + 1);
       } else {
         setError(result.message);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
     } finally {
       setRemovingId(null);
     }
@@ -152,7 +157,7 @@ export function ListContacts({ groupId }: ListContactsProps) {
       setSelected(new Set(result.ids));
       setShowPicker(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
     } finally {
       setPickerLoading(false);
     }
@@ -167,7 +172,7 @@ export function ListContacts({ groupId }: ListContactsProps) {
     });
   }
 
-  /** "Concluído": saves the choice (adds the new contacts, removes the unselected ones). */
+  /** "Done": saves the choice (adds the new contacts, removes the unselected ones). */
   async function confirmPicker() {
     if (!groupId) return;
 
@@ -178,10 +183,10 @@ export function ListContacts({ groupId }: ListContactsProps) {
       if (changes.error) {
         setError(changes.error);
       } else {
-        setSnackbar({ type: "success", message: "Contactos do grupo actualizados." });
+        setSnackbar({ type: "success", message: dictionary.contacts.list.groupUpdated });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
     } finally {
       setReloadKey((key) => key + 1);
     }
@@ -191,23 +196,27 @@ export function ListContacts({ groupId }: ListContactsProps) {
     if (!groupId || row.memberActive === false) return [];
     return [
       {
-        label: "Remover",
+        label: dictionary.common.remove,
         onClick: () => handleRemove(row.contact.id),
         loading: removingId === row.contact.id,
       },
     ];
   }
 
+  const title = !groupId
+    ? dictionary.contacts.list.title
+    : group
+      ? interpolate(dictionary.contacts.list.groupTitleNamed, { name: group.name })
+      : dictionary.contacts.list.groupTitle;
+
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-title font-bold text-secondary">
-          {groupId ? `Contactos do grupo${group ? ` “${group.name}”` : ""}` : "Contactos"}
-        </h1>
+        <h1 className="text-title text-secondary">{title}</h1>
 
         {groupId && (
           <Button type="button" variant="primary" loading={pickerLoading} onClick={openPicker}>
-            Adicionar
+            {dictionary.common.add}
           </Button>
         )}
       </div>
@@ -222,9 +231,9 @@ export function ListContacts({ groupId }: ListContactsProps) {
       <ListItems
         items={rows}
         getKey={(row) => row.contact.id}
-        columns={COLUMNS}
+        columns={columns}
         getActions={getActions}
-        emptyMessage={pageLoading ? "A carregar..." : "Nenhum contacto encontrado."}
+        emptyMessage={pageLoading ? dictionary.common.loading : dictionary.contacts.empty}
         pagination={pagination}
         paginationLoading={pageLoading}
         onPrevious={() => setPage((p) => p - 1)}

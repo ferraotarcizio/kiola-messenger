@@ -5,6 +5,8 @@ import { AlertCircle, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { TextField } from "@/components/common/TextField";
 import { createContactsBulk } from "@/lib/api/messaging";
+import { interpolate } from "@/lib/i18n/format";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 import type { ContactBulkResult } from "@/types/messaging";
 
 /** Same limit as the backend bulk route. */
@@ -49,6 +51,7 @@ function isEmpty(row: Row): boolean {
  * the valid ones. Contacts are only created here: they are added to groups later, from the group.
  */
 export function AddContact({ onClose, onDone }: AddContactProps) {
+  const dictionary = useDictionary();
   const [rows, setRows] = useState<Row[]>(() => [newRow()]);
   const [results, setResults] = useState<Record<number, RowResult>>({});
   const [loading, setLoading] = useState(false);
@@ -84,7 +87,7 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
   async function handleSubmit() {
     if (pendingRows.length === 0) return;
     if (pendingRows.length > MAX_ROWS) {
-      setError(`Só pode adicionar até ${MAX_ROWS} contactos de cada vez.`);
+      setError(interpolate(dictionary.contacts.add.limit, { max: MAX_ROWS }));
       return;
     }
 
@@ -119,7 +122,7 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
       // (or a phone is invalid) it stays open, showing the message on that row.
       if (rows.every((row) => isEmpty(row) || isDone(merged[row.key]))) close();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
     } finally {
       setLoading(false);
     }
@@ -133,11 +136,11 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
         handleSubmit();
       }}
     >
-      <h1 className="text-center text-title font-bold text-secondary">
-        Adicionar contactos
+      <h1 className="text-center text-title text-secondary">
+        {dictionary.contacts.add.title}
       </h1>
       <p className="text-center text-body text-neutral-500">
-        Use o formato internacional do telefone, por exemplo +244923456789.
+        {dictionary.contacts.add.phoneFormat}
       </p>
 
       {error && (
@@ -158,11 +161,13 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
             disabled={done}
           >
             <div className="flex items-center justify-between">
-              <legend className="text-body font-bold text-secondary">Contacto {index + 1}</legend>
+              <legend className="text-body font-bold text-secondary">
+                {interpolate(dictionary.contacts.add.rowTitle, { number: index + 1 })}
+              </legend>
               {rows.length > 1 && !done && (
                 <button
                   type="button"
-                  aria-label={`Remover linha ${index + 1}`}
+                  aria-label={interpolate(dictionary.contacts.add.removeRow, { number: index + 1 })}
                   onClick={() => removeRow(row.key)}
                   className="cursor-pointer text-neutral-500 hover:text-error"
                 >
@@ -173,23 +178,23 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
 
             <div className="grid gap-2 sm:grid-cols-2">
               <TextField
-                aria-label="Telefone"
-                hint="Telefone (+244...)"
+                aria-label={dictionary.common.phone}
+                hint={dictionary.contacts.add.phoneHint}
                 value={row.phone}
                 maxLength={16}
                 onChange={(event) => updateRow(row.key, "phone", event.target.value)}
               />
               <TextField
-                aria-label="Nome"
-                hint="Nome"
+                aria-label={dictionary.common.name}
+                hint={dictionary.common.name}
                 value={row.full_name}
                 maxLength={255}
                 onChange={(event) => updateRow(row.key, "full_name", event.target.value)}
               />
               <div className="sm:col-span-2">
                 <TextField
-                  aria-label="Notas"
-                  hint="Notas"
+                  aria-label={dictionary.contacts.add.notes}
+                  hint={dictionary.contacts.add.notes}
                   value={row.notes}
                   onChange={(event) => updateRow(row.key, "notes", event.target.value)}
                 />
@@ -198,7 +203,7 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
 
             {result && (
               <p className={`text-body ${done ? "text-success" : "text-error"}`}>
-                {done ? "Criado" : (result.message ?? "Inválido")}
+                {done ? dictionary.contacts.add.created : (result.message ?? dictionary.contacts.add.invalid)}
               </p>
             )}
           </fieldset>
@@ -214,11 +219,11 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
         onClick={() => setRows((prev) => [...prev, newRow()])}
       >
         <Plus className="h-4 w-4" />
-        Adicionar linha
+        {dictionary.contacts.add.addRow}
       </Button>
 
       <Button type="submit" variant="primary" disabled={pendingRows.length === 0} loading={loading}>
-        Adicionar
+        {dictionary.common.add}
       </Button>
     </form>
   );
@@ -228,7 +233,7 @@ export function AddContact({ onClose, onDone }: AddContactProps) {
       <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-8 shadow-2xl shadow-neutral-900/20">
         <button
           type="button"
-          aria-label="Fechar"
+          aria-label={dictionary.common.close}
           onClick={close}
           className="absolute right-4 top-4 cursor-pointer text-neutral-400 hover:text-neutral-600"
         >

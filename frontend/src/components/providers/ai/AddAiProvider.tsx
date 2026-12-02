@@ -5,6 +5,7 @@ import { AlertCircle, X } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { TextField } from "@/components/common/TextField";
 import { createAiModel, updateAiModel } from "@/lib/api/ai-infra";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 import type { AiModel } from "@/types/ai-infra";
 
 /** Constant the backend returns for a stored API key. It is never sent back. */
@@ -16,7 +17,7 @@ type FieldName = "displayName" | "modelName" | "apiKey" | "baseUrl";
 interface AddAiProviderProps {
   /** Model to edit. Without it the dialog adds a new model. */
   model?: AiModel;
-  /** Closes the dialog (Cancelar, X button, Escape or click outside the box). */
+  /** Closes the dialog (Cancel, X button, Escape or click outside the box). */
   onClose: () => void;
   /** Called with the saved model and the backend message, so the list can refresh. */
   onSaved?: (model: AiModel, message: string) => void;
@@ -38,6 +39,8 @@ function fieldOfMessage(message: string): FieldName | null {
  * what the user typed: the stored key never reaches the browser.
  */
 export function AddAiProvider({ model, onClose, onSaved }: AddAiProviderProps) {
+  const { aiModels, common } = useDictionary();
+  const texts = aiModels.form;
   const uid = useId();
   const titleId = `${uid}-title`;
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -71,9 +74,9 @@ export function AddAiProvider({ model, onClose, onSaved }: AddAiProviderProps) {
 
   function validate(): Partial<Record<FieldName, string>> {
     const errors: Partial<Record<FieldName, string>> = {};
-    if (!displayName.trim()) errors.displayName = "Indique o nome de exibição.";
-    if (!modelName.trim()) errors.modelName = "Indique o nome do modelo.";
-    if (!isEdit && !apiKey.trim()) errors.apiKey = "Indique a chave da API.";
+    if (!displayName.trim()) errors.displayName = texts.displayNameRequired;
+    if (!modelName.trim()) errors.modelName = texts.modelNameRequired;
+    if (!isEdit && !apiKey.trim()) errors.apiKey = texts.apiKeyRequired;
     return errors;
   }
 
@@ -112,7 +115,7 @@ export function AddAiProvider({ model, onClose, onSaved }: AddAiProviderProps) {
       onSaved?.(result.data, result.message);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : common.errors.unexpected);
     } finally {
       setLoading(false);
     }
@@ -139,7 +142,7 @@ export function AddAiProvider({ model, onClose, onSaved }: AddAiProviderProps) {
       >
         <button
           type="button"
-          aria-label="Fechar"
+          aria-label={common.close}
           onClick={handleClose}
           disabled={loading}
           className="absolute right-4 top-4 cursor-pointer text-neutral-400 hover:text-neutral-600 disabled:cursor-not-allowed"
@@ -147,8 +150,8 @@ export function AddAiProvider({ model, onClose, onSaved }: AddAiProviderProps) {
           <X className="h-5 w-5" />
         </button>
         <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-          <h1 id={titleId} className="text-center text-title font-bold text-secondary">
-            {isEdit ? "Editar modelo de IA" : "Adicionar modelo de IA"}
+          <h1 id={titleId} className="text-center text-title text-secondary">
+            {isEdit ? texts.editTitle : texts.addTitle}
           </h1>
           {error && (
             <div
@@ -160,10 +163,10 @@ export function AddAiProvider({ model, onClose, onSaved }: AddAiProviderProps) {
             </div>
           )}
           <TextField
-            label="Nome de exibição *"
-            aria-label="Nome de exibição"
+            label={`${texts.displayName} *`}
+            aria-label={texts.displayName}
             aria-required
-            hint="Ex.: GPT principal"
+            hint={texts.displayNameHint}
             value={displayName}
             maxLength={100}
             error={fieldErrors.displayName}
@@ -174,10 +177,10 @@ export function AddAiProvider({ model, onClose, onSaved }: AddAiProviderProps) {
             }}
           />
           <TextField
-            label="Nome do modelo *"
-            aria-label="Nome do modelo"
+            label={`${texts.modelName} *`}
+            aria-label={texts.modelName}
             aria-required
-            hint="Ex.: gpt-4o-mini"
+            hint={texts.modelNameHint}
             value={modelName}
             maxLength={100}
             error={fieldErrors.modelName}
@@ -190,8 +193,8 @@ export function AddAiProvider({ model, onClose, onSaved }: AddAiProviderProps) {
           <div className="flex flex-col gap-1">
             <TextField
               type="password"
-              label={isEdit ? "Chave da API" : "Chave da API *"}
-              aria-label="Chave da API"
+              label={isEdit ? texts.apiKey : `${texts.apiKey} *`}
+              aria-label={texts.apiKey}
               aria-required={!isEdit}
               aria-describedby={isEdit ? `${uid}-key-help` : undefined}
               hint={isEdit ? undefined : "sk-..."}
@@ -214,13 +217,13 @@ export function AddAiProvider({ model, onClose, onSaved }: AddAiProviderProps) {
             />
             {isEdit && (
               <p id={`${uid}-key-help`} className="text-body text-neutral-500">
-                Deixe como está para manter a chave actual, ou escreva uma nova para a substituir.
+                {texts.apiKeyKeep}
               </p>
             )}
           </div>
           <TextField
-            label="URL (opcional)"
-            aria-label="URL do modelo"
+            label={texts.url}
+            aria-label={texts.urlLabel}
             hint={OPENAI_URL}
             value={baseUrl}
             maxLength={500}
@@ -234,10 +237,10 @@ export function AddAiProvider({ model, onClose, onSaved }: AddAiProviderProps) {
           />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="text" onClick={handleClose} disabled={loading}>
-              Cancelar
+              {common.cancel}
             </Button>
             <Button type="submit" variant="primary" loading={loading}>
-              {isEdit ? "Guardar" : "Adicionar"}
+              {isEdit ? common.save : common.add}
             </Button>
           </div>
         </form>

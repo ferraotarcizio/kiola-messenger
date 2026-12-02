@@ -1,3 +1,4 @@
+import { apiFailureText } from "@/lib/i18n/apiTexts";
 import type {
   AiModel,
   AiModelActionResponse,
@@ -30,7 +31,7 @@ async function request<T>(
   } catch {
     return {
       success: false,
-      message: "Could not reach the server. Try again.",
+      message: apiFailureText("unreachable"),
       local: LOCAL,
       data: null,
       pagination: null,
@@ -43,7 +44,7 @@ async function request<T>(
     return {
       success: false,
       message:
-        detailMessage ?? "Invalid request. Check the data and try again.",
+        detailMessage ?? apiFailureText("invalidRequest"),
       local: LOCAL,
       data: null,
       pagination: null,

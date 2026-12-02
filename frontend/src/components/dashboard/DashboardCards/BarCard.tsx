@@ -1,5 +1,9 @@
+"use client";
+
 import { CardFrame, EmptyChart } from "@/components/dashboard/DashboardCards/CardFrame";
-import { chartSummary, cleanValue, formatNumber, limitItems, niceScale } from "@/lib/charts";
+import { chartSummary, cleanValue, limitItems, niceScale } from "@/lib/charts";
+import { useDictionary, useLocaleTag } from "@/lib/i18n/I18nProvider";
+import { formatNumber } from "@/lib/i18n/format";
 import type { BarCardProps } from "@/types/dashboard-cards";
 
 /** Height of the drawing area of the bars. */
@@ -12,6 +16,8 @@ const PLOT_HEIGHT = "h-48";
  * value over the top of the scale, and the scale starts at 0 and ends at a round number.
  */
 export function BarCard({ title, items, xLegend, yLegend, className }: BarCardProps) {
+  const tag = useLocaleTag();
+  const dictionary = useDictionary();
   const bars = limitItems(items).map((item) => ({ ...item, value: cleanValue(item.value) }));
 
   if (bars.length === 0) {
@@ -30,6 +36,8 @@ export function BarCard({ title, items, xLegend, yLegend, className }: BarCardPr
   const summary = chartSummary(
     title,
     bars.map((bar) => ({ label: bar.name, value: bar.value })),
+    tag,
+    dictionary.dashboard.charts.noDataSummary,
   );
 
   return (
@@ -48,7 +56,7 @@ export function BarCard({ title, items, xLegend, yLegend, className }: BarCardPr
                   className="absolute right-1 translate-y-1/2 text-caption tabular-nums text-neutral-500"
                   style={{ bottom: `${(tick / scale.max) * 100}%` }}
                 >
-                  {formatNumber(tick)}
+                  {formatNumber(tag, tick)}
                 </span>
               ))}
             </div>
@@ -69,7 +77,7 @@ export function BarCard({ title, items, xLegend, yLegend, className }: BarCardPr
                     className="flex h-full min-w-0 flex-1 flex-col justify-end"
                   >
                     <div
-                      title={`${bar.name}: ${formatNumber(bar.value)}`}
+                      title={`${bar.name}: ${formatNumber(tag, bar.value)}`}
                       className="relative w-full rounded-t-md"
                       style={{
                         height: `${(bar.value / scale.max) * 100}%`,
@@ -77,7 +85,7 @@ export function BarCard({ title, items, xLegend, yLegend, className }: BarCardPr
                       }}
                     >
                       <span className="absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 whitespace-nowrap text-caption font-bold tabular-nums text-secondary">
-                        {formatNumber(bar.value)}
+                        {formatNumber(tag, bar.value)}
                       </span>
                     </div>
                   </div>
@@ -91,7 +99,7 @@ export function BarCard({ title, items, xLegend, yLegend, className }: BarCardPr
                 <p
                   key={`${index}-${bar.name}`}
                   title={bar.name}
-                  className="min-w-0 flex-1 truncate text-center text-caption text-neutral-700"
+                  className="min-w-0 flex-1 break-words text-center text-caption hyphens-auto text-neutral-700"
                 >
                   {bar.name}
                 </p>

@@ -1,16 +1,17 @@
 import { describe, expect, test } from "vitest";
 import {
   MAX_CHART_ITEMS,
-  MONTH_LABELS,
+  MONTHS_PER_YEAR,
   chartSummary,
   cleanValue,
   donutSegments,
   finiteOrZero,
-  formatNumber,
   limitItems,
   niceScale,
   percentages,
 } from "@/lib/charts";
+import { formatNumber } from "@/lib/i18n/format";
+import { testDictionary } from "@/lib/i18n/renderWithI18n";
 
 describe("cleanValue and finiteOrZero", () => {
   test("a value that cannot be drawn counts as 0", () => {
@@ -138,32 +139,66 @@ describe("percentages", () => {
 });
 
 describe("formatNumber and chartSummary", () => {
-  test("numbers are in the pt-PT format", () => {
+  const pt = testDictionary("pt").dashboard.charts;
+  const en = testDictionary("en").dashboard.charts;
+
+  test("numbers are in the pt-PT format under the Portuguese tag", () => {
     // The group separator of pt-PT is a no-break space, so the spaces are compared as plain ones.
-    expect(formatNumber(12345).replace(/\s/g, " ")).toBe("12 345");
-    expect(formatNumber(1.5)).toBe("1,5");
-    expect(formatNumber(0)).toBe("0");
+    expect(formatNumber("pt-PT", 12345).replace(/\s/g, " ")).toBe("12 345");
+    expect(formatNumber("pt-PT", 1.5)).toBe("1,5");
+    expect(formatNumber("pt-PT", 0)).toBe("0");
+  });
+
+  test("numbers are in the en-GB format under the English tag", () => {
+    expect(formatNumber("en-GB", 12345)).toBe("12,345");
+    expect(formatNumber("en-GB", 1234)).toBe("1,234");
+    expect(formatNumber("en-GB", 1.5)).toBe("1.5");
   });
 
   test("the summary lists the title and every name with its value", () => {
     expect(
-      chartSummary("Mensagens", [
-        { label: "Enviadas", value: 1200 },
-        { label: "Recebidas", value: 300 },
-      ]),
+      chartSummary(
+        "Mensagens",
+        [
+          { label: "Enviadas", value: 1200 },
+          { label: "Recebidas", value: 300 },
+        ],
+        "pt-PT",
+        pt.noDataSummary,
+      ),
     ).toBe("Mensagens: Enviadas 1200; Recebidas 300");
   });
 
+  test("the summary groups the thousands the way the locale does", () => {
+    const entries = [{ label: "Sent", value: 12345 }];
+    expect(chartSummary("Messages", entries, "en-GB", en.noDataSummary)).toBe("Messages: Sent 12,345");
+    expect(chartSummary("Mensagens", entries, "pt-PT", pt.noDataSummary).replace(/\s/g, " ")).toBe(
+      "Mensagens: Sent 12 345",
+    );
+  });
+
   test("the summary says so when there is nothing to list", () => {
-    expect(chartSummary("Mensagens", [])).toBe("Mensagens: sem dados");
+    expect(chartSummary("Mensagens", [], "pt-PT", pt.noDataSummary)).toBe("Mensagens: sem dados");
+  });
+
+  test("the summary says so in English when there is nothing to list", () => {
+    expect(chartSummary("Messages", [], "en-GB", en.noDataSummary)).toBe("Messages: no data");
   });
 });
 
-describe("MONTH_LABELS", () => {
-  test("has the twelve months in Portuguese, January first", () => {
-    expect(MONTH_LABELS).toHaveLength(12);
-    expect(MONTH_LABELS[0]).toBe("Jan");
-    expect(MONTH_LABELS[1]).toBe("Fev");
-    expect(MONTH_LABELS[11]).toBe("Dez");
+describe("month labels", () => {
+  test("a year has twelve months, and each dictionary names them January first", () => {
+    const pt = testDictionary("pt").common.months;
+    const en = testDictionary("en").common.months;
+    expect(MONTHS_PER_YEAR).toBe(12);
+    expect(pt).toHaveLength(MONTHS_PER_YEAR);
+    expect(en).toHaveLength(MONTHS_PER_YEAR);
+    expect([pt[0], pt[1], pt[11]]).toEqual(["Jan", "Fev", "Dez"]);
+    expect([en[0], en[1], en[11]]).toEqual(["Jan", "Feb", "Dec"]);
+  });
+
+  test("the English months that differ from the Portuguese ones", () => {
+    const en = testDictionary("en").common.months;
+    expect([en[3], en[4], en[7], en[8], en[9]]).toEqual(["Apr", "May", "Aug", "Sep", "Oct"]);
   });
 });

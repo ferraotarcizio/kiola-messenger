@@ -14,29 +14,43 @@
   --color-neutral-50: #f8fafc;
   --color-neutral-100: #f1f5f9;
   --color-neutral-300: #cbd5e1;
-  --color-neutral-500: #64748b;
+  --color-neutral-500: #475569;
   --color-neutral-700: #334155;
   --color-neutral-900: #0f172a;
 
-  /* Kiola Messenger font sizes */
-  --text-title: 1.25rem;
-  --text-title--line-height: 1.75rem;
-  --text-body: 1.0625rem;
-  --text-body--line-height: 1.5rem;
-  --text-button: 1.0625rem;
-  --text-button--line-height: 1.5rem;
-  /* Dashboard cards: the big number of a card, and the small text of charts (axes, legends). */
-  --text-metric: 2.75rem;
-  --text-metric--line-height: 3rem;
-  --text-caption: 0.9375rem;
-  --text-caption--line-height: 1.25rem;
+  /*
+   * Kiola Messenger font sizes. Every text takes its size from one of these, by role: title for
+   * titles, body for body text, button for the text of buttons, caption for small and secondary
+   * text (hints, the footer, the axes of charts), metric for the big number of a card.
+   */
+  --text-title: 1.5625rem;
+  --text-title--line-height: 2.1875rem;
+  --text-body: 1.328rem;
+  --text-body--line-height: 1.875rem;
+  --text-button: 1.328rem;
+  --text-button--line-height: 1.875rem;
+  --text-metric: 3.4375rem;
+  --text-metric--line-height: 3.75rem;
+  --text-caption: 1.172rem;
+  --text-caption--line-height: 1.5625rem;
+
+  /*
+   * Typefaces and weights, by job. The CSS variables on the right are defined by `lib/fonts.ts`,
+   * which is the only place that loads a typeface. Components never name a typeface or a weight.
+   */
+  --family-title: var(--font-space-grotesk), "Segoe UI", system-ui, sans-serif;
+  --family-button: var(--font-roboto-slab), Georgia, "Times New Roman", serif;
+  --family-body: var(--font-gentium-plus), Georgia, "Times New Roman", serif;
+  --weight-title: 600;
+  --weight-button: 500;
+  --weight-body: 400;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-noto-serif-display);
+  --font-sans: var(--family-body);
+  --font-display: var(--family-title);
   --font-mono: var(--font-geist-mono);
 
   --color-primary: var(--color-primary);
@@ -67,17 +81,35 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family: var(--family-body);
+  font-weight: var(--weight-body);
 }
 
-/* Every heading (the titles of pages, dialogs and cards) uses the display serif. */
+/* Titles and buttons get their typeface and weight here, so most components need no class. */
 @layer base {
   h1,
   h2,
   h3,
   h4 {
-    font-family: var(--font-noto-serif-display), Georgia, "Times New Roman", serif;
+    font-family: var(--family-title);
+    font-weight: var(--weight-title);
   }
+
+  button {
+    font-family: var(--family-button);
+    font-weight: var(--weight-button);
+  }
+}
+
+/* A typeface and its weight always go together. Use these on elements that are not a heading or a `button` but look like one (a link in the navigation bar, a number of a card). */
+@utility font-title {
+  font-family: var(--family-title);
+  font-weight: var(--weight-title);
+}
+
+@utility font-button {
+  font-family: var(--family-button);
+  font-weight: var(--weight-button);
 }
 
 /* The dots that run around the border of a dashboard card (see GlowBorder). The pattern of the dots has a period of 25, so one lap of the offset is a loop without a jump. */

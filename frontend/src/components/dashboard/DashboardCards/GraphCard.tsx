@@ -2,13 +2,9 @@
 
 import { CardFrame, EmptyChart } from "@/components/dashboard/DashboardCards/CardFrame";
 import { useElementWidth } from "@/hooks/useElementWidth";
-import {
-  MONTH_LABELS,
-  cleanValue,
-  formatNumber,
-  limitItems,
-  niceScale,
-} from "@/lib/charts";
+import { MONTHS_PER_YEAR, cleanValue, limitItems, niceScale } from "@/lib/charts";
+import { useDictionary, useLocaleTag } from "@/lib/i18n/I18nProvider";
+import { formatNumber } from "@/lib/i18n/format";
 import type { GraphCardProps, GraphSeries } from "@/types/dashboard-cards";
 
 // Space around the plot, in pixels, for the values at the left and the months at the bottom.
@@ -27,7 +23,7 @@ interface Point {
 
 /** The value of each month of a series: `null` for a gap (no value), otherwise a clean number. */
 function monthlyValues(series: GraphSeries): Array<number | null> {
-  return MONTH_LABELS.map((_, month) => {
+  return Array.from({ length: MONTHS_PER_YEAR }, (_, month) => {
     const value = series.values[month];
     return value === null || value === undefined ? null : cleanValue(value);
   });
@@ -56,6 +52,8 @@ function runsOf(values: Array<number | null>): Point[][] {
  * thinned out on a narrow card. It draws nothing until the width is known.
  */
 export function GraphCard({ title, series, xLegend, yLegend, className }: GraphCardProps) {
+  const tag = useLocaleTag();
+  const months = useDictionary().common.months;
   const [areaRef, width] = useElementWidth<HTMLDivElement>();
 
   const lines = limitItems(series).map((item) => ({ ...item, months: monthlyValues(item) }));
@@ -77,7 +75,7 @@ export function GraphCard({ title, series, xLegend, yLegend, className }: GraphC
   const plotBottom = height - MARGIN.bottom;
   const plotWidth = Math.max(0, plotRight - plotLeft);
   const plotHeight = plotBottom - plotTop;
-  const monthWidth = plotWidth / MONTH_LABELS.length;
+  const monthWidth = plotWidth / MONTHS_PER_YEAR;
   const labelEvery = monthWidth < MIN_MONTH_WIDTH ? 2 : 1;
 
   const xOf = (month: number) => plotLeft + (month + 0.5) * monthWidth;
@@ -86,7 +84,7 @@ export function GraphCard({ title, series, xLegend, yLegend, className }: GraphC
   const summary = `${title}: ${lines
     .map((line) => {
       const named = line.months
-        .map((value, month) => (value === null ? null : `${MONTH_LABELS[month]} ${formatNumber(value)}`))
+        .map((value, month) => (value === null ? null : `${months[month]} ${formatNumber(tag, value)}`))
         .filter((text) => text !== null);
       return `${line.legend} (${named.join(", ")})`;
     })
@@ -124,7 +122,7 @@ export function GraphCard({ title, series, xLegend, yLegend, className }: GraphC
                       dominantBaseline="middle"
                       className="fill-neutral-500 text-caption tabular-nums"
                     >
-                      {formatNumber(tick)}
+                      {formatNumber(tag, tick)}
                     </text>
                   </g>
                 ))}
@@ -142,7 +140,7 @@ export function GraphCard({ title, series, xLegend, yLegend, className }: GraphC
                   y2={plotBottom}
                   className="stroke-neutral-300"
                 />
-                {MONTH_LABELS.map((label, month) =>
+                {months.map((label, month) =>
                   month % labelEvery === 0 ? (
                     <text
                       key={label}
@@ -184,7 +182,7 @@ export function GraphCard({ title, series, xLegend, yLegend, className }: GraphC
                           stroke="white"
                           strokeWidth={1.5}
                         >
-                          <title>{`${line.legend} - ${MONTH_LABELS[month]}: ${formatNumber(value)}`}</title>
+                          <title>{`${line.legend} - ${months[month]}: ${formatNumber(tag, value)}`}</title>
                         </circle>
                       ),
                     )}

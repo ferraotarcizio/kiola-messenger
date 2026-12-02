@@ -6,15 +6,48 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu as MenuIcon, X } from "lucide-react";
 import { getMenuItemsForRole, type MenuItem } from "@/helpers/menuItems";
+import { LanguageButton } from "@/components/common/LanguageButton";
+import { useDictionary, useLocalePath } from "@/lib/i18n/I18nProvider";
 
 interface NavigationBarProps {
   role: string | null | undefined;
 }
 
+/**
+ * The bar shows its items in a row from one width up, and a menu button below it. The row needs
+ * about 1100 px for four to six items and about 1440 px for the seven items of an administrator
+ * (measured in a browser, in both languages), so a bar with many items switches later. The classes
+ * are written in full for each set, so that Tailwind finds them.
+ */
+const BAR_CLASSES = {
+  /** Up to six items: the row from 1280 px, the word "Messenger" from 1280 px. */
+  normal: {
+    row: "hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex",
+    language: "mr-2 hidden shrink-0 xl:block",
+    logout: "xl:inline-flex",
+    toggle: "xl:hidden",
+    mobileMenu: "xl:hidden",
+    wordmark: "hidden text-title font-title text-blue-700 xl:inline",
+  },
+  /** More than six items: the row from 1536 px, the word "Messenger" from 1600 px. */
+  wide: {
+    row: "hidden min-w-0 flex-1 items-center justify-center gap-1 2xl:flex",
+    language: "mr-2 hidden shrink-0 2xl:block",
+    logout: "2xl:inline-flex",
+    toggle: "2xl:hidden",
+    mobileMenu: "2xl:hidden",
+    wordmark: "hidden text-title font-title text-blue-700 min-[1600px]:inline",
+  },
+} as const;
+
+/** More items than this need the wide bar. */
+const MAX_ITEMS_IN_NORMAL_BAR = 6;
+
 /** A single grouped item: label + dropdown with its two sub-links. Closes on outside click. */
 function GroupedMenuButton({ item }: { item: Extract<MenuItem, { type: "grouped" }> }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const localePath = useLocalePath();
 
   useEffect(() => {
     if (!open) return;
@@ -36,20 +69,20 @@ function GroupedMenuButton({ item }: { item: Extract<MenuItem, { type: "grouped"
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex cursor-pointer items-center gap-2 rounded-md px-4 py-2 text-base font-bold text-blue-900 transition-all duration-200 hover:bg-blue-100 hover:text-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
+        className="flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-button text-blue-900 transition-all duration-200 hover:bg-blue-100 hover:text-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
       >
         <Icon className="h-4 w-4" />
         {item.label}
       </button>
 
       {open && (
-        <div className="absolute left-1/2 top-full z-50 mt-1 w-40 -translate-x-1/2 rounded-lg border border-neutral-200 bg-white p-1 shadow-lg">
+        <div className="absolute left-1/2 top-full z-50 mt-1 w-max min-w-40 -translate-x-1/2 rounded-lg border border-neutral-200 bg-white p-1 shadow-lg">
           {item.subLinks.map((sub) => (
             <Link
               key={sub.href}
-              href={sub.href}
+              href={localePath(sub.href)}
               onClick={() => setOpen(false)}
-              className="block rounded-md px-3 py-2 text-sm font-medium text-blue-900 hover:bg-blue-50"
+              className="block whitespace-nowrap rounded-md px-3 py-2 text-button font-button text-blue-900 hover:bg-blue-50"
             >
               {sub.label}
             </Link>
@@ -69,6 +102,7 @@ function MobileGroupedMenuItem({
   onNavigate: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const localePath = useLocalePath();
   const GroupIcon = item.icon;
 
   return (
@@ -76,7 +110,7 @@ function MobileGroupedMenuItem({
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
-        className="flex cursor-pointer items-center justify-end gap-2 rounded-md px-4 py-2 text-right text-base font-bold text-blue-900 hover:bg-blue-100"
+        className="flex cursor-pointer items-center justify-end gap-2 rounded-md px-4 py-2 text-right text-button text-blue-900 hover:bg-blue-100"
       >
         <ChevronDown
           className={`h-4 w-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
@@ -92,9 +126,9 @@ function MobileGroupedMenuItem({
           {item.subLinks.map((sub) => (
             <Link
               key={sub.href}
-              href={sub.href}
+              href={localePath(sub.href)}
               onClick={onNavigate}
-              className="rounded-md px-4 py-2 text-right text-sm font-medium text-blue-900 hover:bg-blue-100"
+              className="rounded-md px-4 py-2 text-right text-button font-button text-blue-900 hover:bg-blue-100"
             >
               {sub.label}
             </Link>
@@ -108,24 +142,27 @@ function MobileGroupedMenuItem({
 /** Role-aware dashboard top navigation bar. Mirrors `Menu`'s visual style. */
 export function NavigationBar({ role }: NavigationBarProps) {
   const router = useRouter();
+  const localePath = useLocalePath();
+  const dictionary = useDictionary();
   const [isOpen, setIsOpen] = useState(false);
-  const items = getMenuItemsForRole(role);
+  const items = getMenuItemsForRole(role, dictionary);
 
-  // "Sair" is pinned to the far right (same margin as the logo); the rest
-  // of the items are centered between the logo and "Sair".
-  const centerItems = items.filter((item) => item.label !== "Sair");
-  const logoutItem = items.find((item) => item.label === "Sair");
+  // The logout item is pinned to the far right (same margin as the logo); the rest
+  // of the items are centered between the logo and it. Items are told apart by `id`, never by label.
+  const centerItems = items.filter((item) => item.id !== "logout");
+  const logoutItem = items.find((item) => item.id === "logout");
+  const bar = BAR_CLASSES[centerItems.length > MAX_ITEMS_IN_NORMAL_BAR ? "wide" : "normal"];
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
+    router.push(localePath("/login"));
   }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-blue-100 bg-blue-50/95 shadow-sm backdrop-blur-md">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-0">
+      <nav className="mx-auto flex items-center justify-between px-4 py-0">
         {/* Logo */}
-        <Link href="/dashboard" className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-md">
+        <Link href={localePath("/dashboard")} className="flex shrink-0 items-center gap-2 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-md">
           <Image
             src="/kiola_logo.png"
             alt="Kiola Messenger"
@@ -133,23 +170,23 @@ export function NavigationBar({ role }: NavigationBarProps) {
             height={40}
             className="h-10 w-10 object-contain"
           />
-          <span className="hidden text-xl font-bold text-blue-700 md:inline">
+          <span className={bar.wordmark}>
             Messenger
           </span>
         </Link>
 
         {/* Desktop items */}
-        <div className="hidden flex-1 items-center justify-center gap-1 md:flex">
+        <div className={bar.row}>
           {centerItems.map((item) => {
             if (item.type === "grouped") {
-              return <GroupedMenuButton key={item.label} item={item} />;
+              return <GroupedMenuButton key={item.id} item={item} />;
             }
             const Icon = item.icon;
             return (
               <Link
                 key={item.href}
-                href={item.href}
-                className="flex items-center gap-2 rounded-md px-4 py-2 text-base font-bold text-blue-900 transition-all duration-200 hover:bg-blue-100 hover:text-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
+                href={localePath(item.href)}
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-button font-button text-blue-900 transition-all duration-200 hover:bg-blue-100 hover:text-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
               >
                 <Icon className="h-4 w-4" />
                 {item.label}
@@ -158,12 +195,15 @@ export function NavigationBar({ role }: NavigationBarProps) {
           })}
         </div>
 
-        {/* "Sair", pinned to the far right (desktop only), subtle red highlight (destructive/exit action) */}
+        {/* Language selector, next to the logout button on desktop (on mobile it is inside the menu) */}
+        <LanguageButton className={bar.language} />
+
+        {/* Logout, pinned to the far right (desktop only), subtle red highlight (destructive/exit action) */}
         {logoutItem && (
           <button
             type="button"
             onClick={handleLogout}
-            className="hidden cursor-pointer items-center gap-2 rounded-md border border-red-800 bg-transparent px-5 py-2 text-base font-semibold text-red-800 transition-all duration-200 hover:border-red-900 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 md:inline-flex"
+            className={`hidden shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md border border-red-800 bg-transparent px-4 py-2 text-button text-red-800 transition-all duration-200 hover:border-red-900 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 ${bar.logout}`}
           >
             <logoutItem.icon className="h-4 w-4" />
             {logoutItem.label}
@@ -173,9 +213,9 @@ export function NavigationBar({ role }: NavigationBarProps) {
         {/* Mobile toggle */}
         <button
           type="button"
-          aria-label="Abrir menu"
+          aria-label={dictionary.nav.openMenu}
           onClick={() => setIsOpen((open) => !open)}
-          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-700 hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-blue-500 md:hidden"
+          className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-700 hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-blue-500 ${bar.toggle}`}
         >
           {isOpen ? <X className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
         </button>
@@ -183,12 +223,12 @@ export function NavigationBar({ role }: NavigationBarProps) {
 
       {/* Mobile menu */}
       {isOpen && (
-        <div className="flex flex-col gap-1 border-t border-neutral-100 bg-white px-4 py-4 shadow-lg md:hidden">
+        <div className={`flex flex-col gap-1 border-t border-neutral-100 bg-white px-4 py-4 shadow-lg ${bar.mobileMenu}`}>
           {centerItems.map((item) => {
             if (item.type === "grouped") {
               return (
                 <MobileGroupedMenuItem
-                  key={item.label}
+                  key={item.id}
                   item={item}
                   onNavigate={() => setIsOpen(false)}
                 />
@@ -198,15 +238,17 @@ export function NavigationBar({ role }: NavigationBarProps) {
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={localePath(item.href)}
                 onClick={() => setIsOpen(false)}
-                className="mb-1 flex items-center justify-end gap-2 rounded-md px-4 py-3 text-right text-base font-bold text-blue-900 transition-all duration-200 hover:bg-blue-100 hover:text-blue-950"
+                className="mb-1 flex items-center justify-end gap-2 rounded-md px-4 py-3 text-right text-button font-button text-blue-900 transition-all duration-200 hover:bg-blue-100 hover:text-blue-950"
               >
                 <Icon className="h-4 w-4" />
                 {item.label}
               </Link>
             );
           })}
+
+          <LanguageButton className="mb-1 self-end" />
 
           {logoutItem && (
             <button
@@ -215,7 +257,7 @@ export function NavigationBar({ role }: NavigationBarProps) {
                 setIsOpen(false);
                 await handleLogout();
               }}
-              className="mb-1 flex cursor-pointer items-center justify-end gap-2 rounded-md border border-red-800 bg-transparent px-4 py-3 text-right text-base font-semibold text-red-800 transition-all duration-200 hover:border-red-900 hover:bg-red-50"
+              className="mb-1 flex cursor-pointer items-center justify-end gap-2 rounded-md border border-red-800 bg-transparent px-4 py-3 text-right text-button text-red-800 transition-all duration-200 hover:border-red-900 hover:bg-red-50"
             >
               <logoutItem.icon className="h-4 w-4" />
               {logoutItem.label}

@@ -6,17 +6,24 @@ import { Button } from "@/components/common/Button";
 import { Dropdown } from "@/components/common/Dropdown";
 import { TextField } from "@/components/common/TextField";
 import { useInstitutionRegistration } from "@/hooks/useInstitutionRegistration";
+import { useDictionary, useLocalePath } from "@/lib/i18n/I18nProvider";
 import { listCountries } from "@/lib/api/billing";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { InstitutionType } from "@/types/auth";
 import type { Country } from "@/types/billing";
 
-const INSTITUTION_TYPE_OPTIONS: { value: InstitutionType; label: string }[] = [
-  { value: "government", label: "Governo" },
-  { value: "ngo", label: "ONG" },
-  { value: "healthcare", label: "Saúde" },
-  { value: "education", label: "Educação" },
-  { value: "other", label: "Outro" },
-];
+/** Dropdown options: the `value` is the API value, the label comes from the dictionary. */
+function getInstitutionTypeOptions(
+  labels: Dictionary["auth"]["institutionTypes"],
+): { value: InstitutionType; label: string }[] {
+  return [
+    { value: "government", label: labels.government },
+    { value: "ngo", label: labels.ngo },
+    { value: "healthcare", label: labels.healthcare },
+    { value: "education", label: labels.education },
+    { value: "other", label: labels.other },
+  ];
+}
 
 interface InstitutionDetailsFormProps {
   email: string;
@@ -26,6 +33,8 @@ interface InstitutionDetailsFormProps {
 /** Step 3: full registration form — creates User + Institution + admin InstitutionMembership. */
 export function InstitutionDetailsForm({ email, verificationCode }: InstitutionDetailsFormProps) {
   const router = useRouter();
+  const localePath = useLocalePath();
+  const { auth } = useDictionary();
   const { register, loading, error } = useInstitutionRegistration();
 
   const [fullName, setFullName] = useState("");
@@ -75,15 +84,19 @@ export function InstitutionDetailsForm({ email, verificationCode }: InstitutionD
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ access_token: result.access_token }),
       });
-      router.push("/dashboard");
+      router.push(localePath("/dashboard"));
     }
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <TextField label="Nome completo" value={fullName} onChange={(e) => setFullName(e.target.value)} />
       <TextField
-        label="Contacto"
+        label={auth.fields.fullName}
+        value={fullName}
+        onChange={(e) => setFullName(e.target.value)}
+      />
+      <TextField
+        label={auth.fields.contact}
         type="number"
         autoComplete="tel"
         maxLength={30}
@@ -91,45 +104,45 @@ export function InstitutionDetailsForm({ email, verificationCode }: InstitutionD
         onChange={(e) => setContact(e.target.value)}
       />
       <TextField
-        label="Senha"
+        label={auth.fields.password}
         type="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
       <TextField
-        label="Confirmar senha"
+        label={auth.fields.confirmPassword}
         type="password"
         value={confirmPassword}
         onChange={(e) => setConfirmPassword(e.target.value)}
       />
       <TextField
-        label="Nome da instituição"
+        label={auth.register.institutionName}
         value={institutionName}
         onChange={(e) => setInstitutionName(e.target.value)}
       />
       <Dropdown
-        label="Tipo de instituição"
-        options={INSTITUTION_TYPE_OPTIONS}
+        label={auth.register.institutionType}
+        options={getInstitutionTypeOptions(auth.institutionTypes)}
         value={institutionType}
         onChange={(e) => setInstitutionType(e.target.value as InstitutionType)}
       />
       <Dropdown
-        label="País"
+        label={auth.register.country}
         options={countries.map((country) => ({ value: country.id, label: country.name }))}
         value={institutionCountryId}
         onChange={(e) => setInstitutionCountryId(e.target.value)}
       />
       <TextField
-        label="Descrição (opcional)"
+        label={auth.register.description}
         multiline
         value={institutionDescription}
         onChange={(e) => setInstitutionDescription(e.target.value)}
       />
 
-      {error && <span className="text-sm text-error">{error}</span>}
+      {error && <span className="text-caption text-error">{error}</span>}
 
       <Button variant="primary" disabled={!canSubmit} loading={loading} onClick={handleSubmit}>
-        Registrar
+        {auth.register.submit}
       </Button>
     </div>
   );

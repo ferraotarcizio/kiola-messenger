@@ -1,4 +1,7 @@
-import type { DashboardResponse } from "@/types/dashboard";
+import type {
+  DashboardFailureTexts,
+  DashboardResponse,
+} from "@/types/dashboard";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
@@ -15,9 +18,14 @@ function failure(message: string): DashboardResponse {
  *
  * `cache: "no-store"` fetches the numbers again on every visit. A response without the Kiola
  * envelope (the 401 `detail` wrapper, a gateway error) and a network failure both become
- * `success: false` with a message, so the caller always has something to show.
+ * `success: false` with a message, so the caller always has something to show. The message of the
+ * backend is kept as received (English); the two texts that this function would invent come from
+ * `texts`, which the caller reads from the dictionary of the page.
  */
-export async function getDashboardSummary(token: string): Promise<DashboardResponse> {
+export async function getDashboardSummary(
+  token: string,
+  texts: DashboardFailureTexts,
+): Promise<DashboardResponse> {
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}/dashboard/summary`, {
@@ -25,7 +33,7 @@ export async function getDashboardSummary(token: string): Promise<DashboardRespo
       cache: "no-store",
     });
   } catch {
-    return failure("O serviço não está disponível. Tente mais tarde.");
+    return failure(texts.unavailable);
   }
   const body = await response.json().catch(() => null);
   if (typeof body?.success === "boolean") {
@@ -33,5 +41,5 @@ export async function getDashboardSummary(token: string): Promise<DashboardRespo
   }
   const detailMessage =
     typeof body?.detail?.message === "string" ? body.detail.message : null;
-  return failure(detailMessage ?? "Resposta inesperada do serviço.");
+  return failure(detailMessage ?? texts.unexpectedResponse);
 }

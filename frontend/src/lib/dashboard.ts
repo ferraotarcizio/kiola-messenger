@@ -1,8 +1,10 @@
 /**
  * What the dashboard draws, as the props of the cards. Pure functions that turn the summary of the
  * backend into the cards of `.kiro/specs/dashboard-cards`, so they can be read and tested without
- * React (see `.kiro/specs/dashboard-overview`).
+ * React (see `.kiro/specs/dashboard-overview`). Every text comes from the dictionary they receive.
  */
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { interpolate } from "@/lib/i18n/format";
 import type {
   BarCardProps,
   CircularCardProps,
@@ -22,7 +24,7 @@ export const COLORS = {
   /** Not resolved, failed (`--color-error`). */
   red: "#dc2626",
   /** Inactive, suspended (`--color-neutral-500`). */
-  grey: "#64748b",
+  grey: "#475569",
   /** Pending. */
   amber: "#d97706",
   /** Rejected. */
@@ -48,47 +50,91 @@ export interface InstitutionCards {
 
 /**
  * The cards of an `admin` or an `operator`. The resolved and unresolved bars count conversations,
- * because the status belongs to the conversation, and that is why the axis says "conversas".
+ * because the status belongs to the conversation, and that is why the axis says "Number of
+ * conversations".
  */
-export function institutionCards(summary: InstitutionSummary): InstitutionCards {
+export function institutionCards(
+  summary: InstitutionSummary,
+  dictionary: Dictionary,
+): InstitutionCards {
   const { conversations, groups, contacts, messages } = summary;
+  const { cards } = dictionary.dashboard;
   return {
-    documents: { title: "Documentos", value: summary.documents },
-    awaitingAttention: { title: "Por atender", value: conversations.awaiting_attention },
+    documents: { title: cards.documents, value: summary.documents },
+    awaitingAttention: {
+      title: cards.awaitingAttention,
+      value: conversations.awaiting_attention,
+    },
     conversations: {
-      title: "Estado das conversas",
-      xLegend: "Valores deste ano",
-      yLegend: "Número de conversas",
+      title: cards.conversations.title,
+      xLegend: cards.conversations.xLegend,
+      yLegend: cards.conversations.yLegend,
       items: [
-        { name: "Resolvidas", value: conversations.solved_this_year, color: COLORS.green },
-        { name: "Não resolvidas", value: conversations.unsolved_this_year, color: COLORS.red },
+        {
+          name: cards.conversations.solved,
+          value: conversations.solved_this_year,
+          color: COLORS.green,
+        },
+        {
+          name: cards.conversations.unsolved,
+          value: conversations.unsolved_this_year,
+          color: COLORS.red,
+        },
       ],
     },
     groups: {
-      title: "Grupos",
+      title: cards.groups,
       totalNumber: sum(groups.active, groups.inactive),
       items: [
-        { name: "Activos", value: groups.active, color: COLORS.green },
-        { name: "Inactivos", value: groups.inactive, color: COLORS.grey },
+        {
+          name: cards.activity.active,
+          value: groups.active,
+          color: COLORS.green,
+        },
+        {
+          name: cards.activity.inactive,
+          value: groups.inactive,
+          color: COLORS.grey,
+        },
       ],
     },
     contacts: {
-      title: "Contactos",
+      title: cards.contacts,
       totalNumber: sum(contacts.active, contacts.inactive),
       items: [
-        { name: "Activos", value: contacts.active, color: COLORS.green },
-        { name: "Inactivos", value: contacts.inactive, color: COLORS.grey },
+        {
+          name: cards.activity.active,
+          value: contacts.active,
+          color: COLORS.green,
+        },
+        {
+          name: cards.activity.inactive,
+          value: contacts.inactive,
+          color: COLORS.grey,
+        },
       ],
     },
     messages: {
-      title: "Mensagens por mês",
-      xLegend: "Meses",
-      yLegend: "Número de mensagens",
+      title: cards.messagesPerMonth.title,
+      xLegend: cards.messagesPerMonth.xLegend,
+      yLegend: cards.messagesPerMonth.yLegend,
       // A month that has not started is `null`, so each line stops at the current month.
       series: [
-        { legend: "Recebidas", color: COLORS.teal, values: messages.received },
-        { legend: "Enviadas", color: COLORS.blue, values: messages.sent },
-        { legend: "Falhadas", color: COLORS.red, values: messages.failed },
+        {
+          legend: cards.messageStatus.received,
+          color: COLORS.teal,
+          values: messages.received,
+        },
+        {
+          legend: cards.messageStatus.sent,
+          color: COLORS.blue,
+          values: messages.sent,
+        },
+        {
+          legend: cards.messageStatus.failed,
+          color: COLORS.red,
+          values: messages.failed,
+        },
       ],
     },
   };
@@ -102,8 +148,12 @@ export interface PlatformCards {
 }
 
 /** The cards of an `admin_major`: the whole platform. The total of institutions is in the title. */
-export function platformCards(summary: PlatformSummary): PlatformCards {
+export function platformCards(
+  summary: PlatformSummary,
+  dictionary: Dictionary,
+): PlatformCards {
   const { institutions, messages } = summary;
+  const { cards } = dictionary.dashboard;
   const total = sum(
     institutions.pending,
     institutions.approved,
@@ -112,25 +162,53 @@ export function platformCards(summary: PlatformSummary): PlatformCards {
   );
   return {
     institutions: {
-      title: `Instituições (${total})`,
-      xLegend: "Estado",
-      yLegend: "Número de instituições",
+      title: interpolate(cards.institutions.title, { total }),
+      xLegend: cards.institutions.xLegend,
+      yLegend: cards.institutions.yLegend,
       items: [
-        { name: "Pendentes", value: institutions.pending, color: COLORS.amber },
-        { name: "Aprovadas", value: institutions.approved, color: COLORS.green },
-        { name: "Rejeitadas", value: institutions.rejected, color: COLORS.darkRed },
-        { name: "Suspensas", value: institutions.suspended, color: COLORS.grey },
+        {
+          name: cards.institutions.pending,
+          value: institutions.pending,
+          color: COLORS.amber,
+        },
+        {
+          name: cards.institutions.approved,
+          value: institutions.approved,
+          color: COLORS.green,
+        },
+        {
+          name: cards.institutions.rejected,
+          value: institutions.rejected,
+          color: COLORS.darkRed,
+        },
+        {
+          name: cards.institutions.suspended,
+          value: institutions.suspended,
+          color: COLORS.grey,
+        },
       ],
     },
-    contacts: { title: "Contactos", value: summary.contacts_total },
-    groups: { title: "Grupos", value: summary.groups_total },
+    contacts: { title: cards.contacts, value: summary.contacts_total },
+    groups: { title: cards.groups, value: summary.groups_total },
     messages: {
-      title: "Mensagens",
+      title: cards.messages,
       totalNumber: sum(messages.received, messages.sent, messages.failed),
       items: [
-        { name: "Recebidas", value: messages.received, color: COLORS.teal },
-        { name: "Enviadas", value: messages.sent, color: COLORS.blue },
-        { name: "Falhadas", value: messages.failed, color: COLORS.red },
+        {
+          name: cards.messageStatus.received,
+          value: messages.received,
+          color: COLORS.teal,
+        },
+        {
+          name: cards.messageStatus.sent,
+          value: messages.sent,
+          color: COLORS.blue,
+        },
+        {
+          name: cards.messageStatus.failed,
+          value: messages.failed,
+          color: COLORS.red,
+        },
       ],
     },
   };

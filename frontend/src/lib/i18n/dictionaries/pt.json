@@ -1,0 +1,546 @@
+{
+  "meta": {
+    "title": "Kiola Messenger",
+    "description": "Kiola Messenger — plataforma de comunicação institucional por SMS"
+  },
+  "landing": {
+    "goToLogin": "Ir para o início de sessão"
+  },
+  "language": {
+    "pt": "Português",
+    "en": "English",
+    "switchTo": "Mudar o idioma para {language}"
+  },
+  "nav": {
+    "openMenu": "Abrir menu",
+    "profile": "Perfil",
+    "contacts": "Contactos",
+    "messages": "Mensagens",
+    "documents": "Documentos",
+    "operators": "Operadores",
+    "providers": "Fornecedores",
+    "aiModels": "Modelos IA",
+    "countries": "Países",
+    "institutions": "Instituições",
+    "billing": "Facturação",
+    "logout": "Sair",
+    "add": "Adicionar",
+    "search": "Pesquisar",
+    "list": "Listar",
+    "viewMessages": "Ver mensagens",
+    "listGroups": "Listar grupos",
+    "createGroup": "Criar grupo",
+    "test": "Testar",
+    "revenue": "Receita",
+    "coupons": "Cupões"
+  },
+  "footer": {
+    "terms": "Termos",
+    "privacy": "Privacidade",
+    "copyright": "© {year} Kiola Messenger. Todos os direitos reservados.",
+    "status": {
+      "pending": "Pendente",
+      "active": "Activo",
+      "approved": "Aprovado",
+      "rejected": "Rejeitado",
+      "suspended": "Suspenso"
+    }
+  },
+  "auth": {
+    "menu": {
+      "features": "Funcionalidades",
+      "tutorials": "Tutoriais",
+      "contact": "Contacto",
+      "register": "Registar",
+      "login": "Entrar"
+    },
+    "fields": {
+      "email": "Email",
+      "password": "Palavra-passe",
+      "confirmPassword": "Confirmar palavra-passe",
+      "fullName": "Nome completo",
+      "contact": "Contacto"
+    },
+    "login": {
+      "welcome": "Bem-vindo",
+      "subtitle": "Utilize as suas credenciais para entrar.",
+      "emailHint": "nome@instituicao.org",
+      "submit": "Entrar",
+      "forgotPassword": "Esqueci-me da palavra-passe",
+      "phrase": "Transforme anúncios institucionais em conversas reais."
+    },
+    "testUsers": {
+      "title": "Utilizadores de teste"
+    },
+    "register": {
+      "title": "Registar instituição",
+      "institutionalEmail": "Email institucional",
+      "institutionalEmailHint": "exemplo@ministerio.gov.mz",
+      "termsSentence": "Aceito os {terms} e a {privacy}",
+      "termsLink": "Termos de Serviço",
+      "privacyLink": "Política de Privacidade",
+      "getCode": "Obter código de verificação",
+      "codeNotice": "Enviaremos um código de 6 dígitos para o seu email",
+      "institutionName": "Nome da instituição",
+      "institutionType": "Tipo de instituição",
+      "country": "País",
+      "description": "Descrição (opcional)",
+      "submit": "Registar"
+    },
+    "institutionTypes": {
+      "government": "Governo",
+      "ngo": "ONG",
+      "healthcare": "Saúde",
+      "education": "Educação",
+      "other": "Outro"
+    },
+    "verification": {
+      "title": "Insira o código de verificação",
+      "continue": "Continuar"
+    },
+    "operator": {
+      "title": "Registar operador",
+      "invalidInvitation": "Convite inválido.",
+      "submit": "Registar"
+    },
+    "invitation": {
+      "title": "Convidar operadores",
+      "firstEmailHint": "Insira o email",
+      "nextEmailHint": "Insira o email do {ordinal} operador",
+      "ordinals": [
+        "primeiro",
+        "segundo",
+        "terceiro",
+        "quarto",
+        "quinto",
+        "sexto",
+        "sétimo",
+        "oitavo",
+        "nono",
+        "décimo",
+        "décimo primeiro",
+        "décimo segundo",
+        "décimo terceiro",
+        "décimo quarto",
+        "décimo quinto",
+        "décimo sexto",
+        "décimo sétimo",
+        "décimo oitavo",
+        "décimo nono",
+        "vigésimo"
+      ],
+      "addEmail": "Adicionar outro email",
+      "submit": "Enviar convites",
+      "success": "Operadores convidados com sucesso!"
+    }
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "close": "Fechar",
+    "ok": "Ok",
+    "update": "Actualizar",
+    "editProfile": "Editar perfil",
+    "progress": "Progresso",
+    "showPassword": "Mostrar palavra-passe",
+    "hidePassword": "Ocultar palavra-passe",
+    "previous": "Anterior",
+    "next": "Seguinte",
+    "select": "Seleccione...",
+    "emptyList": "Nenhum item encontrado.",
+    "loading": "A carregar...",
+    "retry": "Tentar novamente",
+    "back": "Voltar",
+    "send": "Enviar",
+    "add": "Adicionar",
+    "remove": "Remover",
+    "edit": "Editar",
+    "search": "Pesquisar",
+    "create": "Criar",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "name": "Nome",
+    "phone": "Telefone",
+    "status": "Estado",
+    "description": "Descrição",
+    "delete": "Eliminar",
+    "save": "Guardar",
+    "preferred": "Preferido",
+    "selectAction": "Seleccionar",
+    "group": "Grupo",
+    "country": "País",
+    "type": "Tipo",
+    "email": "Email",
+    "contact": "Contacto",
+    "errors": {
+      "unexpected": "Erro inesperado"
+    },
+    "months": [
+      "Jan",
+      "Fev",
+      "Mar",
+      "Abr",
+      "Mai",
+      "Jun",
+      "Jul",
+      "Ago",
+      "Set",
+      "Out",
+      "Nov",
+      "Dez"
+    ],
+    "apiFailures": {
+      "unreachable": "Não foi possível contactar o servidor. Tente novamente.",
+      "invalidRequest": "Pedido inválido. Verifique os dados e tente novamente.",
+      "invalidEmails": "Pedido inválido. Verifique os emails.",
+      "invalidName": "Pedido inválido. Verifique o nome."
+    }
+  },
+  "dashboard": {
+    "title": "Painel",
+    "overview": {
+      "institutionRegion": "Resumo da instituição",
+      "platformRegion": "Resumo da plataforma"
+    },
+    "errors": {
+      "invalidSession": "Sessão inválida. Inicie sessão novamente.",
+      "unavailable": "O serviço não está disponível. Tente mais tarde.",
+      "unexpectedResponse": "Resposta inesperada do serviço."
+    },
+    "charts": {
+      "noData": "Sem dados.",
+      "noDataSummary": "sem dados",
+      "total": "Total"
+    },
+    "cards": {
+      "documents": "Documentos",
+      "awaitingAttention": "Por atender",
+      "groups": "Grupos",
+      "contacts": "Contactos",
+      "messages": "Mensagens",
+      "conversations": {
+        "title": "Estado das conversas",
+        "xLegend": "Valores deste ano",
+        "yLegend": "Número de conversas",
+        "solved": "Resolvidas",
+        "unsolved": "Não resolvidas"
+      },
+      "activity": {
+        "active": "Activos",
+        "inactive": "Inactivos"
+      },
+      "messageStatus": {
+        "received": "Recebidas",
+        "sent": "Enviadas",
+        "failed": "Falhadas"
+      },
+      "messagesPerMonth": {
+        "title": "Mensagens por mês",
+        "xLegend": "Meses",
+        "yLegend": "Número de mensagens"
+      },
+      "institutions": {
+        "title": "Instituições ({total})",
+        "xLegend": "Estado",
+        "yLegend": "Número de instituições",
+        "pending": "Pendentes",
+        "approved": "Aprovadas",
+        "rejected": "Rejeitadas",
+        "suspended": "Suspensas"
+      }
+    }
+  },
+  "contacts": {
+    "state": {
+      "optedOut": "Cancelou (STOP)",
+      "removedFromGroup": "Removido do grupo"
+    },
+    "empty": "Nenhum contacto encontrado.",
+    "searchLabel": "Nome ou telefone",
+    "searchHint": "Nome ou telefone do contacto",
+    "list": {
+      "title": "Contactos",
+      "groupTitle": "Contactos do grupo",
+      "groupTitleNamed": "Contactos do grupo “{name}”",
+      "removed": "Contacto removido do grupo.",
+      "groupUpdated": "Contactos do grupo actualizados."
+    },
+    "search": {
+      "title": "Pesquisar contactos",
+      "noResults": "Nenhum contacto encontrado para “{term}”."
+    },
+    "picker": {
+      "selectedCount": {
+        "one": "{count} contacto escolhido",
+        "other": "{count} contactos escolhidos"
+      },
+      "removeFromSelection": "Remover da escolha",
+      "chooseContact": "Escolher contacto",
+      "done": "Concluído"
+    },
+    "add": {
+      "title": "Adicionar contactos",
+      "phoneFormat": "Use o formato internacional do telefone, por exemplo +244923456789.",
+      "limit": "Só pode adicionar até {max} contactos de cada vez.",
+      "rowTitle": "Contacto {number}",
+      "removeRow": "Remover linha {number}",
+      "phoneHint": "Telefone (+244...)",
+      "notes": "Notas",
+      "created": "Criado",
+      "invalid": "Inválido",
+      "addRow": "Adicionar linha"
+    }
+  },
+  "groups": {
+    "title": "Grupos",
+    "fallbackName": "Grupo",
+    "members": "Membros",
+    "messages": "Mensagens",
+    "contacts": "Contactos",
+    "empty": "Nenhum grupo encontrado.",
+    "confirmDeactivate": "Este grupo será desactivado e deixará de receber mensagens.",
+    "updated": "Grupo actualizado com sucesso!",
+    "form": {
+      "createTitle": "Criar grupo",
+      "editTitle": "Editar grupo",
+      "nameLabel": "Nome do grupo",
+      "nameHint": "Ex.: Agricultores de Malanje",
+      "descriptionHint": "Finalidade do grupo. Exemplo: Comunicação sobre colheita de amendoim.",
+      "addContacts": "Adicionar contactos",
+      "addContactsCount": "Adicionar contactos ({count})",
+      "contactsNotUpdated": "Grupo guardado, mas não foi possível actualizar os contactos: {error}"
+    },
+    "broadcasts": {
+      "sentHeading": "Mensagens enviadas",
+      "message": "Mensagem",
+      "sentAt": "Enviada em",
+      "delivered": "Entregues",
+      "pending": "Pendentes",
+      "failed": "Falhadas",
+      "hide": "Ocultar",
+      "viewDelivery": "Ver envio",
+      "empty": "Ainda não enviou mensagens a este grupo.",
+      "deliveryHeading": "Entrega por destinatário",
+      "recipient": "Destinatário",
+      "noRecipients": "Sem destinatários.",
+      "newMessage": "Nova mensagem",
+      "newMessageHint": "Escreva a mensagem para todos os membros do grupo",
+      "sent": "Mensagem enviada ao grupo.",
+      "noDescription": "Este grupo não tem descrição."
+    }
+  },
+  "messages": {
+    "title": "Mensagens",
+    "filterLabel": "Filtrar conversas",
+    "filter": {
+      "all": "Todas",
+      "unsolved": "Não resolvidas"
+    },
+    "columns": {
+      "contact": "Contacto",
+      "group": "Grupo",
+      "lastMessage": "Última mensagem",
+      "activity": "Actividade"
+    },
+    "open": "Abrir",
+    "empty": {
+      "all": "Ainda não há conversas.",
+      "unsolved": "Nenhuma conversa não resolvida."
+    },
+    "conversation": {
+      "solved": "Resolvida",
+      "unsolved": "Não resolvida",
+      "markSolved": "Marcar como resolvida",
+      "reopen": "Reabrir",
+      "group": "Grupo: {name}",
+      "assignedTo": "Atribuída a {name}",
+      "aiNote": "Nota da IA:",
+      "replyLabel": "Resposta",
+      "replyHint": "Escreva a resposta"
+    },
+    "delivery": {
+      "delivered": "Entregue",
+      "failed": "Falhou",
+      "sent": "Enviada",
+      "pending": "Pendente"
+    }
+  },
+  "testKit": {
+    "preparing": "A preparar o kit de teste...",
+    "groupLabel": "Grupo de teste",
+    "group1": "Group Test 1",
+    "group2": "Group Test 2",
+    "phones": {
+      "threadsLabel": "Conversas",
+      "phone": "Telefone {id}",
+      "contactFallback": "Contacto",
+      "noMessages": "Sem mensagens",
+      "noMessagesHint": "Envie uma mensagem ao grupo na vista do operador.",
+      "composerLabel": "Mensagem",
+      "composerHint": "Escreva uma resposta",
+      "openAnother": "Abrir outro"
+    }
+  },
+  "documents": {
+    "title": "Documentos",
+    "empty": "Nenhum documento encontrado.",
+    "confirmDelete": "Este documento será eliminado e deixará de ser usado nas respostas do grupo.",
+    "columns": {
+      "document": "Documento",
+      "size": "Tamanho",
+      "added": "Adicionado"
+    },
+    "status": {
+      "pending": "Na fila",
+      "processing": "A processar",
+      "ready": "Pronto",
+      "failed": "Falhou"
+    },
+    "progress": {
+      "uploading": "A anexar o documento...",
+      "queued": "Na fila de processamento...",
+      "preparing": "A preparar o documento...",
+      "processing": "A processar {done} de {total} partes",
+      "ready": "Documento adicionado!",
+      "failed": "O processamento falhou."
+    },
+    "validation": {
+      "notPdf": "Só são aceites ficheiros PDF.",
+      "empty": "O ficheiro está vazio.",
+      "tooLarge": "O ficheiro excede o limite de {max}."
+    },
+    "upload": {
+      "title": "Adicionar documentos ao grupo",
+      "noGroups": "Não existem grupos activos. Crie ou active um grupo antes de adicionar documentos.",
+      "groupLabel": "Seleccione o grupo",
+      "selectDocument": "Seleccionar documento",
+      "limits": "Só PDF, até {max}.",
+      "removeDocument": "Remover documento",
+      "addAnother": "Adicionar outro documento",
+      "documentRemoved": "O documento foi removido."
+    }
+  },
+  "countries": {
+    "title": "Países",
+    "add": "Adicionar país",
+    "selector": "Seleccionar país",
+    "confirmDeactivate": "Este país será desactivado.",
+    "confirmActivate": "Este país será activado.",
+    "columns": {
+      "code": "Código"
+    },
+    "fields": {
+      "name": "Nome do país",
+      "code": "Código do país",
+      "currencyName": "Nome da moeda",
+      "currencyCode": "Código da moeda"
+    }
+  },
+  "institutions": {
+    "title": "Instituições",
+    "empty": "Nenhuma instituição encontrada.",
+    "filterLabel": "Filtrar por estado",
+    "filter": {
+      "all": "Todos",
+      "pending": "Pendentes",
+      "approved": "Aprovadas",
+      "rejected": "Rejeitadas",
+      "suspended": "Suspensas"
+    },
+    "status": {
+      "pending": "Pendente",
+      "approved": "Aprovada",
+      "rejected": "Rejeitada",
+      "suspended": "Suspensa"
+    },
+    "actions": {
+      "approve": "Aprovar",
+      "reactivate": "Reactivar",
+      "reject": "Rejeitar"
+    },
+    "confirmReject": "Esta instituição será rejeitada.",
+    "confirmDeactivate": "Esta instituição será desactivada."
+  },
+  "operators": {
+    "title": "Operadores",
+    "empty": "Nenhum operador encontrado.",
+    "searchResults": "Resultados para “{name}”",
+    "showAll": "Mostrar todos",
+    "columns": {
+      "registeredOn": "Registado em"
+    },
+    "confirmDeactivate": "Este operador será desactivado.",
+    "confirmActivate": "Este operador será activado.",
+    "search": {
+      "title": "Pesquisar operador",
+      "nameHint": "Insira o nome"
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "notFound": "Perfil não encontrado.",
+    "fields": {
+      "institution": "Instituição",
+      "institutionStatus": "Estado da instituição"
+    }
+  },
+  "providers": {
+    "title": "Fornecedores",
+    "empty": "Nenhum fornecedor encontrado.",
+    "confirmRemove": "O fornecedor “{name}” será removido.",
+    "form": {
+      "addTitle": "Adicionar fornecedor",
+      "editTitle": "Editar fornecedor",
+      "loadingTypes": "A carregar tipos de fornecedor...",
+      "typeLabel": "Tipo de fornecedor",
+      "nameLabel": "Nome do fornecedor",
+      "nameHint": "Ex.: Twilio principal",
+      "nameRequired": "Indique o nome do fornecedor.",
+      "typeRequired": "Escolha o tipo de fornecedor.",
+      "fieldRequired": "{label} é obrigatório.",
+      "groupRequired": "Indique {fields}.",
+      "alternativeFields": "Campos alternativos",
+      "keepSecretHint": "{value} (deixe em branco para manter)"
+    },
+    "webhooks": {
+      "title": "URLs de webhook",
+      "intro": "Cole estes URLs na consola do fornecedor: o primeiro para as respostas recebidas e o segundo para os relatórios de entrega.",
+      "inbound": "URL de mensagens recebidas",
+      "status": "URL de relatórios de entrega",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyLabel": "Copiar {label}",
+      "copyFailed": "Não foi possível copiar. Seleccione o URL e copie-o manualmente.",
+      "tokenWarning": "Estes URLs contêm um segredo (token). Não os partilhe e use-os apenas na consola do fornecedor.",
+      "unavailable": "Os URLs de webhook não estão disponíveis porque o servidor não tem o endereço público (PUBLIC_BASE_URL) configurado. Peça à equipa técnica para o definir."
+    }
+  },
+  "aiModels": {
+    "title": "Modelos IA",
+    "empty": "Nenhum modelo encontrado.",
+    "defaultUrl": "OpenAI (padrão)",
+    "confirmDelete": "O modelo “{name}” será eliminado.",
+    "confirmDeletePreferred": "O modelo “{name}” é o preferido. Ao eliminá-lo, será usado o modelo da plataforma, se existir.",
+    "columns": {
+      "model": "Modelo",
+      "url": "URL"
+    },
+    "form": {
+      "addTitle": "Adicionar modelo de IA",
+      "editTitle": "Editar modelo de IA",
+      "displayName": "Nome de exibição",
+      "displayNameHint": "Ex.: GPT principal",
+      "displayNameRequired": "Indique o nome de exibição.",
+      "modelName": "Nome do modelo",
+      "modelNameHint": "Ex.: gpt-4o-mini",
+      "modelNameRequired": "Indique o nome do modelo.",
+      "apiKey": "Chave da API",
+      "apiKeyRequired": "Indique a chave da API.",
+      "apiKeyKeep": "Deixe como está para manter a chave actual, ou escreva uma nova para a substituir.",
+      "url": "URL (opcional)",
+      "urlLabel": "URL do modelo"
+    }
+  }
+}

@@ -6,37 +6,18 @@ import { Button } from "@/components/common/Button";
 import type { SnackbarType } from "@/components/common/Snackbar";
 import { TextField } from "@/components/common/TextField";
 import { inviteOperators } from "@/lib/api/operators";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { interpolate } from "@/lib/i18n/format";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 
 /** Same limit as the backend `invite` route (operators.md, Requirement 5). */
 const MAX_EMAILS = 20;
 
-const ORDINALS = [
-  "primeiro",
-  "segundo",
-  "terceiro",
-  "quarto",
-  "quinto",
-  "sexto",
-  "sétimo",
-  "oitavo",
-  "nono",
-  "décimo",
-  "décimo primeiro",
-  "décimo segundo",
-  "décimo terceiro",
-  "décimo quarto",
-  "décimo quinto",
-  "décimo sexto",
-  "décimo sétimo",
-  "décimo oitavo",
-  "décimo nono",
-  "vigésimo",
-];
-
-function getHint(index: number): string {
-  return index === 0 ? "Insira o email" : `Insira o email do ${ORDINALS[index]} operador`;
+function getHint(index: number, labels: Dictionary["auth"]["invitation"]): string {
+  return index === 0
+    ? labels.firstEmailHint
+    : interpolate(labels.nextEmailHint, { ordinal: labels.ordinals[index] });
 }
-
 export interface InvitationResult {
   type: SnackbarType;
   message: string;
@@ -48,11 +29,12 @@ interface OperatorInvitationFormProps {
 }
 
 /**
- * "Convidando operadores" dialog: one email field to start, a "+" button adds more
- * (up to MAX_EMAILS), and "Adicionar" sends the invitations. The result is reported
+ * "Invite operators" dialog: one email field to start, a "+" button adds more
+ * (up to MAX_EMAILS), and the submit button sends the invitations. The result is reported
  * to the caller (to be shown in a Snackbar) so it outlives the dialog.
  */
 export function OperatorInvitationForm({ onClose, onResult }: OperatorInvitationFormProps) {
+  const { auth, common } = useDictionary();
   const [emails, setEmails] = useState<string[]>([""]);
   const [loading, setLoading] = useState(false);
 
@@ -77,13 +59,13 @@ export function OperatorInvitationForm({ onClose, onResult }: OperatorInvitation
       if (result.already_exists.length > 0) {
         onResult({ type: "warning", message: result.message });
       } else {
-        onResult({ type: "success", message: "Operators invited successfully!" });
+        onResult({ type: "success", message: auth.invitation.success });
       }
       onClose();
     } catch (err) {
       onResult({
         type: "error",
-        message: err instanceof Error ? err.message : "Unexpected error",
+        message: err instanceof Error ? err.message : common.errors.unexpected,
       });
     } finally {
       setLoading(false);
@@ -95,15 +77,15 @@ export function OperatorInvitationForm({ onClose, onResult }: OperatorInvitation
       <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-8 shadow-2xl shadow-neutral-900/20">
         <button
           type="button"
-          aria-label="Fechar"
+          aria-label={common.close}
           onClick={onClose}
           className="absolute right-4 top-4 cursor-pointer text-neutral-400 hover:text-neutral-600"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <h1 className="mb-6 text-center text-base font-bold text-blue-900">
-          Convidando operadores
+        <h1 className="mb-6 text-center text-title text-blue-900">
+          {auth.invitation.title}
         </h1>
 
         <form
@@ -117,7 +99,7 @@ export function OperatorInvitationForm({ onClose, onResult }: OperatorInvitation
             <TextField
               key={index}
               type="email"
-              hint={getHint(index)}
+              hint={getHint(index, auth.invitation)}
               autoComplete="off"
               value={email}
               onChange={(event) => handleChange(index, event.target.value)}
@@ -127,7 +109,7 @@ export function OperatorInvitationForm({ onClose, onResult }: OperatorInvitation
           <Button
             type="button"
             variant="action"
-            aria-label="Adicionar outro email"
+            aria-label={auth.invitation.addEmail}
             disabled={emails.length >= MAX_EMAILS}
             onClick={() => setEmails((prev) => [...prev, ""])}
             className="self-start"
@@ -136,7 +118,7 @@ export function OperatorInvitationForm({ onClose, onResult }: OperatorInvitation
           </Button>
 
           <Button type="submit" variant="primary" disabled={filledEmails.length === 0} loading={loading}>
-            Adicionar
+            {auth.invitation.submit}
           </Button>
         </form>
       </div>

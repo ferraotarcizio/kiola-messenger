@@ -1,34 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { ListItems, type ListItemColumn } from "@/components/common/ListItems";
 import { Chat } from "@/components/messages/Chat";
 import { usePolling } from "@/hooks/usePolling";
-import { contactTitle, conversationBadge, formatDateTime } from "@/helpers/messaging";
+import { contactTitle, conversationBadge } from "@/helpers/messaging";
 import { listConversations } from "@/lib/api/messaging";
+import { LIST_PAGE_WIDTH } from "@/lib/layout";
+import { formatDateTime } from "@/lib/i18n/format";
+import { useDictionary, useLocaleTag } from "@/lib/i18n/I18nProvider";
 import type { Conversation, ConversationStatus } from "@/types/messaging";
 import type { Pagination } from "@/types/pagination";
 
 type Filter = "all" | "unsolved";
 
-const COLUMNS: ListItemColumn<Conversation>[] = [
-  { label: "Contacto", render: (c) => contactTitle(c.contact.full_name, c.contact.phone) },
-  { label: "Grupo", render: (c) => c.group_name },
-  { label: "Última mensagem", render: (c) => c.last_message_preview ?? "-" },
-  { label: "Actividade", render: (c) => formatDateTime(c.last_message_at) },
-  {
-    label: "Estado",
-    render: (c) => {
-      const badge = conversationBadge(c.status);
-      return <span className={`font-bold ${badge.textClass}`}>{badge.label}</span>;
-    },
-  },
-];
-
-/** List of conversations (newest first) with the filter "Todas | Por resolver"; opens a chat. */
+/** List of conversations (newest first) with the filter "All | Unsolved"; opens a chat. */
 export function Chats() {
+  const dictionary = useDictionary();
+  const tag = useLocaleTag();
   const [filter, setFilter] = useState<Filter>("all");
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [page, setPage] = useState(1);
@@ -39,6 +30,33 @@ export function Chats() {
 
   // Id of the latest user-driven request; stale responses are ignored so they never overwrite newer data.
   const requestIdRef = useRef(0);
+
+  const columns = useMemo<ListItemColumn<Conversation>[]>(
+    () => [
+      {
+        label: dictionary.messages.columns.contact,
+        render: (c) => contactTitle(c.contact.full_name, c.contact.phone),
+      },
+      { label: dictionary.messages.columns.group, render: (c) => c.group_name },
+      {
+        label: dictionary.messages.columns.lastMessage,
+        render: (c) => c.last_message_preview ?? "-",
+        truncate: true,
+      },
+      {
+        label: dictionary.messages.columns.activity,
+        render: (c) => formatDateTime(tag, c.last_message_at),
+      },
+      {
+        label: dictionary.common.status,
+        render: (c) => {
+          const badge = conversationBadge(c.status, dictionary);
+          return <span className={`font-bold ${badge.textClass}`}>{badge.label}</span>;
+        },
+      },
+    ],
+    [dictionary, tag],
+  );
 
   // A silent load (polling) shows no spinner or error and keeps the current filter, page and items.
   const loadConversations = useCallback(
@@ -62,13 +80,13 @@ export function Chats() {
         }
       } catch (err) {
         if (requestId === requestIdRef.current && !silent) {
-          setError(err instanceof Error ? err.message : "Unexpected error");
+          setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
         }
       } finally {
         if (requestId === requestIdRef.current && !silent) setPageLoading(false);
       }
     },
-    [filter, page],
+    [filter, page, dictionary],
   );
 
   // Reloads when the filter, the page or the open chat changes (so statuses are fresh on return).
@@ -95,18 +113,18 @@ export function Chats() {
   }
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-5">
+    <div className={`flex ${LIST_PAGE_WIDTH} flex-col gap-5`}>
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-title font-bold text-secondary">Mensagens</h1>
+        <h1 className="text-title text-secondary">{dictionary.messages.title}</h1>
 
-        <div className="flex gap-2" role="group" aria-label="Filtrar conversas">
+        <div className="flex gap-2" role="group" aria-label={dictionary.messages.filterLabel}>
           <Button
             type="button"
             variant={filter === "all" ? "primary" : "action"}
             aria-pressed={filter === "all"}
             onClick={() => changeFilter("all")}
           >
-            Todas
+            {dictionary.messages.filter.all}
           </Button>
           <Button
             type="button"
@@ -114,7 +132,7 @@ export function Chats() {
             aria-pressed={filter === "unsolved"}
             onClick={() => changeFilter("unsolved")}
           >
-            Por resolver
+            {dictionary.messages.filter.unsolved}
           </Button>
         </div>
       </div>
@@ -129,15 +147,17 @@ export function Chats() {
       <ListItems
         items={conversations}
         getKey={(conversation) => conversation.id}
-        columns={COLUMNS}
-        getItemBorder={(conversation) => conversationBadge(conversation.status).borderClass}
-        getActions={(conversation) => [{ label: "Abrir", onClick: () => setSelectedId(conversation.id) }]}
+        columns={columns}
+        getItemBorder={(conversation) => conversationBadge(conversation.status, dictionary).borderClass}
+        getActions={(conversation) => [
+          { label: dictionary.messages.open, onClick: () => setSelectedId(conversation.id) },
+        ]}
         emptyMessage={
           pageLoading
-            ? "A carregar..."
+            ? dictionary.common.loading
             : filter === "unsolved"
-              ? "Nenhuma conversa por resolver."
-              : "Ainda não há conversas."
+              ? dictionary.messages.empty.unsolved
+              : dictionary.messages.empty.all
         }
         pagination={pagination}
         paginationLoading={pageLoading}

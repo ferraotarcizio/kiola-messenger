@@ -2,6 +2,7 @@ import { AlertCircle } from "lucide-react";
 import { DashboardOverview } from "@/components/dashboard/DashboardOverview";
 import { getDashboardSummary } from "@/lib/api/dashboard";
 import { getSessionToken } from "@/lib/auth/getSession";
+import { getDictionary } from "@/lib/i18n/server";
 
 function ErrorBlock({ message }: { message: string }) {
   return (
@@ -24,11 +25,13 @@ function ErrorBlock({ message }: { message: string }) {
  * in an httpOnly cookie, which the server can read, so no route handler is needed.
  */
 export async function DashboardContent() {
+  const { errors } = (await getDictionary()).dashboard;
   const token = await getSessionToken();
   if (!token) {
-    return <ErrorBlock message="Sessão inválida. Inicie sessão novamente." />;
+    return <ErrorBlock message={errors.invalidSession} />;
   }
-  const result = await getDashboardSummary(token);
+  // Only a text invented by the frontend is translated; a `message` of the backend stays as received.
+  const result = await getDashboardSummary(token, errors);
   if (!result.success || !result.data) {
     return <ErrorBlock message={result.message} />;
   }

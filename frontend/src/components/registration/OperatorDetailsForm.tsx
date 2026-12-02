@@ -6,6 +6,7 @@ import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { TextField } from "@/components/common/TextField";
 import { useOperatorRegistration } from "@/hooks/useOperatorRegistration";
+import { useDictionary, useLocalePath } from "@/lib/i18n/I18nProvider";
 
 /**
  * Operator registration form. The invitation token is read from the URL
@@ -14,6 +15,8 @@ import { useOperatorRegistration } from "@/hooks/useOperatorRegistration";
  */
 export function OperatorDetailsForm() {
   const router = useRouter();
+  const localePath = useLocalePath();
+  const { auth } = useDictionary();
   const token = useSearchParams().get("token");
   const { register, loading, error } = useOperatorRegistration();
 
@@ -24,9 +27,9 @@ export function OperatorDetailsForm() {
 
   if (!token) {
     return (
-      <div className="flex items-start gap-2 rounded-lg bg-error/10 px-3 py-2 text-sm text-error">
+      <div className="flex items-start gap-2 rounded-lg bg-error/10 px-3 py-2 text-caption text-error">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>Convite inválido.</span>
+        <span>{auth.operator.invalidInvitation}</span>
       </div>
     );
   }
@@ -51,7 +54,7 @@ export function OperatorDetailsForm() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ access_token: result.access_token }),
         });
-        router.push("/dashboard");
+        router.push(localePath("/dashboard"));
       }
     } catch {
       // The hook already exposes the error message.
@@ -66,9 +69,13 @@ export function OperatorDetailsForm() {
         handleSubmit();
       }}
     >
-      <TextField label="Nome completo" value={name} onChange={(e) => setName(e.target.value)} />
       <TextField
-        label="Contacto"
+        label={auth.fields.fullName}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <TextField
+        label={auth.fields.contact}
         type="number"
         autoComplete="tel"
         maxLength={30}
@@ -76,22 +83,22 @@ export function OperatorDetailsForm() {
         onChange={(e) => setContact(e.target.value)}
       />
       <TextField
-        label="Senha"
+        label={auth.fields.password}
         type="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
       <TextField
-        label="Confirmar senha"
+        label={auth.fields.confirmPassword}
         type="password"
         value={confirmPassword}
         onChange={(e) => setConfirmPassword(e.target.value)}
       />
 
-      {error && <span className="text-sm text-error">{error}</span>}
+      {error && <span className="text-caption text-error">{error}</span>}
 
       <Button type="submit" variant="primary" disabled={!canSubmit} loading={loading}>
-        Registrar
+        {auth.operator.submit}
       </Button>
     </form>
   );

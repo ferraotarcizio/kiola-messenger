@@ -11,7 +11,7 @@ interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "typ
 export function Checkbox({ label, error, ...rest }: CheckboxProps) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="flex items-center gap-2 text-sm text-secondary">
+      <label className="flex items-center gap-2 text-caption text-secondary">
         <input
           {...rest}
           type="checkbox"
@@ -19,7 +19,7 @@ export function Checkbox({ label, error, ...rest }: CheckboxProps) {
         />
         {label}
       </label>
-      {error && <span className="text-sm text-error">{error}</span>}
+      {error && <span className="text-caption text-error">{error}</span>}
     </div>
   );
 }

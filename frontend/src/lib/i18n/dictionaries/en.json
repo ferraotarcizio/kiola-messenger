@@ -1,0 +1,546 @@
+{
+  "meta": {
+    "title": "Kiola Messenger",
+    "description": "Kiola Messenger — institutional SMS communication platform"
+  },
+  "landing": {
+    "goToLogin": "Go to sign in"
+  },
+  "language": {
+    "pt": "Português",
+    "en": "English",
+    "switchTo": "Switch language to {language}"
+  },
+  "nav": {
+    "openMenu": "Open menu",
+    "profile": "Profile",
+    "contacts": "Contacts",
+    "messages": "Messages",
+    "documents": "Documents",
+    "operators": "Operators",
+    "providers": "Providers",
+    "aiModels": "AI models",
+    "countries": "Countries",
+    "institutions": "Institutions",
+    "billing": "Billing",
+    "logout": "Sign out",
+    "add": "Add",
+    "search": "Search",
+    "list": "List",
+    "viewMessages": "View messages",
+    "listGroups": "List groups",
+    "createGroup": "Create group",
+    "test": "Test",
+    "revenue": "Revenue",
+    "coupons": "Coupons"
+  },
+  "footer": {
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "copyright": "© {year} Kiola Messenger. All rights reserved.",
+    "status": {
+      "pending": "Pending",
+      "active": "Active",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "suspended": "Suspended"
+    }
+  },
+  "auth": {
+    "menu": {
+      "features": "Features",
+      "tutorials": "Tutorials",
+      "contact": "Contact",
+      "register": "Register",
+      "login": "Sign in"
+    },
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "fullName": "Full name",
+      "contact": "Phone number"
+    },
+    "login": {
+      "welcome": "Welcome",
+      "subtitle": "Use your credentials to sign in.",
+      "emailHint": "name@institution.org",
+      "submit": "Sign in",
+      "forgotPassword": "Forgot my password",
+      "phrase": "Turn institutional announcements into real conversations."
+    },
+    "testUsers": {
+      "title": "Test users"
+    },
+    "register": {
+      "title": "Register institution",
+      "institutionalEmail": "Institutional email",
+      "institutionalEmailHint": "example@ministry.gov.mz",
+      "termsSentence": "I accept the {terms} and the {privacy}",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "getCode": "Get verification code",
+      "codeNotice": "We will send a 6-digit code to your email",
+      "institutionName": "Institution name",
+      "institutionType": "Institution type",
+      "country": "Country",
+      "description": "Description (optional)",
+      "submit": "Register"
+    },
+    "institutionTypes": {
+      "government": "Government",
+      "ngo": "NGO",
+      "healthcare": "Healthcare",
+      "education": "Education",
+      "other": "Other"
+    },
+    "verification": {
+      "title": "Enter the verification code",
+      "continue": "Continue"
+    },
+    "operator": {
+      "title": "Register operator",
+      "invalidInvitation": "Invalid invitation.",
+      "submit": "Register"
+    },
+    "invitation": {
+      "title": "Invite operators",
+      "firstEmailHint": "Enter the email",
+      "nextEmailHint": "Enter the email of the {ordinal} operator",
+      "ordinals": [
+        "first",
+        "second",
+        "third",
+        "fourth",
+        "fifth",
+        "sixth",
+        "seventh",
+        "eighth",
+        "ninth",
+        "tenth",
+        "eleventh",
+        "twelfth",
+        "thirteenth",
+        "fourteenth",
+        "fifteenth",
+        "sixteenth",
+        "seventeenth",
+        "eighteenth",
+        "nineteenth",
+        "twentieth"
+      ],
+      "addEmail": "Add another email",
+      "submit": "Send invitations",
+      "success": "Operators invited successfully!"
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "ok": "OK",
+    "update": "Update",
+    "editProfile": "Edit profile",
+    "progress": "Progress",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "previous": "Previous",
+    "next": "Next",
+    "select": "Select...",
+    "emptyList": "No items found.",
+    "loading": "Loading...",
+    "retry": "Try again",
+    "back": "Back",
+    "send": "Send",
+    "add": "Add",
+    "remove": "Remove",
+    "edit": "Edit",
+    "search": "Search",
+    "create": "Create",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "active": "Active",
+    "inactive": "Inactive",
+    "name": "Name",
+    "phone": "Phone",
+    "status": "Status",
+    "description": "Description",
+    "delete": "Delete",
+    "save": "Save",
+    "preferred": "Preferred",
+    "selectAction": "Select",
+    "group": "Group",
+    "country": "Country",
+    "type": "Type",
+    "email": "Email",
+    "contact": "Contact",
+    "errors": {
+      "unexpected": "Unexpected error"
+    },
+    "months": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "apiFailures": {
+      "unreachable": "Could not reach the server. Try again.",
+      "invalidRequest": "Invalid request. Check the data and try again.",
+      "invalidEmails": "Invalid request. Check the emails.",
+      "invalidName": "Invalid request. Check the name."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "overview": {
+      "institutionRegion": "Institution summary",
+      "platformRegion": "Platform summary"
+    },
+    "errors": {
+      "invalidSession": "Invalid session. Please sign in again.",
+      "unavailable": "The service is unavailable. Please try again later.",
+      "unexpectedResponse": "Unexpected response from the service."
+    },
+    "charts": {
+      "noData": "No data.",
+      "noDataSummary": "no data",
+      "total": "Total"
+    },
+    "cards": {
+      "documents": "Documents",
+      "awaitingAttention": "Awaiting attention",
+      "groups": "Groups",
+      "contacts": "Contacts",
+      "messages": "Messages",
+      "conversations": {
+        "title": "Conversation status",
+        "xLegend": "This year's values",
+        "yLegend": "Number of conversations",
+        "solved": "Solved",
+        "unsolved": "Unsolved"
+      },
+      "activity": {
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "messageStatus": {
+        "received": "Received",
+        "sent": "Sent",
+        "failed": "Failed"
+      },
+      "messagesPerMonth": {
+        "title": "Messages per month",
+        "xLegend": "Months",
+        "yLegend": "Number of messages"
+      },
+      "institutions": {
+        "title": "Institutions ({total})",
+        "xLegend": "State",
+        "yLegend": "Number of institutions",
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "suspended": "Suspended"
+      }
+    }
+  },
+  "contacts": {
+    "state": {
+      "optedOut": "Opted out (STOP)",
+      "removedFromGroup": "Removed from group"
+    },
+    "empty": "No contacts found.",
+    "searchLabel": "Name or phone number",
+    "searchHint": "Contact name or phone number",
+    "list": {
+      "title": "Contacts",
+      "groupTitle": "Group contacts",
+      "groupTitleNamed": "Contacts of group “{name}”",
+      "removed": "Contact removed from the group.",
+      "groupUpdated": "Group contacts updated."
+    },
+    "search": {
+      "title": "Search contacts",
+      "noResults": "No contacts found for “{term}”."
+    },
+    "picker": {
+      "selectedCount": {
+        "one": "{count} contact selected",
+        "other": "{count} contacts selected"
+      },
+      "removeFromSelection": "Remove from selection",
+      "chooseContact": "Select contact",
+      "done": "Done"
+    },
+    "add": {
+      "title": "Add contacts",
+      "phoneFormat": "Use the international phone format, for example +244923456789.",
+      "limit": "You can add up to {max} contacts at a time.",
+      "rowTitle": "Contact {number}",
+      "removeRow": "Remove row {number}",
+      "phoneHint": "Phone (+244...)",
+      "notes": "Notes",
+      "created": "Created",
+      "invalid": "Invalid",
+      "addRow": "Add row"
+    }
+  },
+  "groups": {
+    "title": "Groups",
+    "fallbackName": "Group",
+    "members": "Members",
+    "messages": "Messages",
+    "contacts": "Contacts",
+    "empty": "No groups found.",
+    "confirmDeactivate": "This group will be deactivated and will stop receiving messages.",
+    "updated": "Group updated successfully!",
+    "form": {
+      "createTitle": "Create group",
+      "editTitle": "Edit group",
+      "nameLabel": "Group name",
+      "nameHint": "E.g. Malanje farmers",
+      "descriptionHint": "Purpose of the group. Example: Communication about the groundnut harvest.",
+      "addContacts": "Add contacts",
+      "addContactsCount": "Add contacts ({count})",
+      "contactsNotUpdated": "Group saved, but the contacts could not be updated: {error}"
+    },
+    "broadcasts": {
+      "sentHeading": "Messages sent",
+      "message": "Message",
+      "sentAt": "Sent at",
+      "delivered": "Delivered",
+      "pending": "Pending",
+      "failed": "Failed",
+      "hide": "Hide",
+      "viewDelivery": "View delivery",
+      "empty": "You have not sent any messages to this group yet.",
+      "deliveryHeading": "Delivery by recipient",
+      "recipient": "Recipient",
+      "noRecipients": "No recipients.",
+      "newMessage": "New message",
+      "newMessageHint": "Write the message for every member of the group",
+      "sent": "Message sent to the group.",
+      "noDescription": "This group has no description."
+    }
+  },
+  "messages": {
+    "title": "Messages",
+    "filterLabel": "Filter conversations",
+    "filter": {
+      "all": "All",
+      "unsolved": "Unsolved"
+    },
+    "columns": {
+      "contact": "Contact",
+      "group": "Group",
+      "lastMessage": "Last message",
+      "activity": "Activity"
+    },
+    "open": "Open",
+    "empty": {
+      "all": "There are no conversations yet.",
+      "unsolved": "No unsolved conversations."
+    },
+    "conversation": {
+      "solved": "Solved",
+      "unsolved": "Unsolved",
+      "markSolved": "Mark as solved",
+      "reopen": "Reopen",
+      "group": "Group: {name}",
+      "assignedTo": "Assigned to {name}",
+      "aiNote": "AI note:",
+      "replyLabel": "Reply",
+      "replyHint": "Write your reply"
+    },
+    "delivery": {
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "sent": "Sent",
+      "pending": "Pending"
+    }
+  },
+  "testKit": {
+    "preparing": "Preparing the test kit...",
+    "groupLabel": "Test group",
+    "group1": "Group Test 1",
+    "group2": "Group Test 2",
+    "phones": {
+      "threadsLabel": "Conversations",
+      "phone": "Phone {id}",
+      "contactFallback": "Contact",
+      "noMessages": "No messages",
+      "noMessagesHint": "Send a message to the group in the operator view.",
+      "composerLabel": "Message",
+      "composerHint": "Write a reply",
+      "openAnother": "Open another"
+    }
+  },
+  "documents": {
+    "title": "Documents",
+    "empty": "No documents found.",
+    "confirmDelete": "This document will be deleted and will no longer be used in the group's replies.",
+    "columns": {
+      "document": "Document",
+      "size": "Size",
+      "added": "Added"
+    },
+    "status": {
+      "pending": "Queued",
+      "processing": "Processing",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "progress": {
+      "uploading": "Attaching the document...",
+      "queued": "Waiting in the processing queue...",
+      "preparing": "Preparing the document...",
+      "processing": "Processing {done} of {total} parts",
+      "ready": "Document added!",
+      "failed": "Processing failed."
+    },
+    "validation": {
+      "notPdf": "Only PDF files are accepted.",
+      "empty": "The file is empty.",
+      "tooLarge": "The file exceeds the {max} limit."
+    },
+    "upload": {
+      "title": "Add documents to the group",
+      "noGroups": "There are no active groups. Create or activate a group before adding documents.",
+      "groupLabel": "Select the group",
+      "selectDocument": "Select document",
+      "limits": "PDF only, up to {max}.",
+      "removeDocument": "Remove document",
+      "addAnother": "Add another document",
+      "documentRemoved": "The document was removed."
+    }
+  },
+  "countries": {
+    "title": "Countries",
+    "add": "Add country",
+    "selector": "Select country",
+    "confirmDeactivate": "This country will be deactivated.",
+    "confirmActivate": "This country will be activated.",
+    "columns": {
+      "code": "Code"
+    },
+    "fields": {
+      "name": "Country name",
+      "code": "Country code",
+      "currencyName": "Currency name",
+      "currencyCode": "Currency code"
+    }
+  },
+  "institutions": {
+    "title": "Institutions",
+    "empty": "No institutions found.",
+    "filterLabel": "Filter by status",
+    "filter": {
+      "all": "All",
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "suspended": "Suspended"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "suspended": "Suspended"
+    },
+    "actions": {
+      "approve": "Approve",
+      "reactivate": "Reactivate",
+      "reject": "Reject"
+    },
+    "confirmReject": "This institution will be rejected.",
+    "confirmDeactivate": "This institution will be deactivated."
+  },
+  "operators": {
+    "title": "Operators",
+    "empty": "No operators found.",
+    "searchResults": "Results for “{name}”",
+    "showAll": "Show all",
+    "columns": {
+      "registeredOn": "Registered on"
+    },
+    "confirmDeactivate": "This operator will be deactivated.",
+    "confirmActivate": "This operator will be activated.",
+    "search": {
+      "title": "Search operator",
+      "nameHint": "Enter the name"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "notFound": "Profile not found.",
+    "fields": {
+      "institution": "Institution",
+      "institutionStatus": "Institution status"
+    }
+  },
+  "providers": {
+    "title": "Providers",
+    "empty": "No providers found.",
+    "confirmRemove": "The provider “{name}” will be removed.",
+    "form": {
+      "addTitle": "Add provider",
+      "editTitle": "Edit provider",
+      "loadingTypes": "Loading provider types...",
+      "typeLabel": "Provider type",
+      "nameLabel": "Provider name",
+      "nameHint": "E.g. Main Twilio",
+      "nameRequired": "Enter the provider name.",
+      "typeRequired": "Choose the provider type.",
+      "fieldRequired": "{label} is required.",
+      "groupRequired": "Enter {fields}.",
+      "alternativeFields": "Alternative fields",
+      "keepSecretHint": "{value} (leave blank to keep)"
+    },
+    "webhooks": {
+      "title": "Webhook URLs",
+      "intro": "Paste these URLs into the provider console: the first one for incoming replies and the second one for delivery reports.",
+      "inbound": "Incoming messages URL",
+      "status": "Delivery reports URL",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyLabel": "Copy {label}",
+      "copyFailed": "Could not copy. Select the URL and copy it manually.",
+      "tokenWarning": "These URLs contain a secret (token). Do not share them and use them only in the provider console.",
+      "unavailable": "The webhook URLs are not available because the server has no public address (PUBLIC_BASE_URL) configured. Ask the technical team to set it."
+    }
+  },
+  "aiModels": {
+    "title": "AI models",
+    "empty": "No models found.",
+    "defaultUrl": "OpenAI (default)",
+    "confirmDelete": "The model “{name}” will be deleted.",
+    "confirmDeletePreferred": "The model “{name}” is the preferred one. If you delete it, the platform model will be used, if there is one.",
+    "columns": {
+      "model": "Model",
+      "url": "URL"
+    },
+    "form": {
+      "addTitle": "Add AI model",
+      "editTitle": "Edit AI model",
+      "displayName": "Display name",
+      "displayNameHint": "E.g. Main GPT",
+      "displayNameRequired": "Enter the display name.",
+      "modelName": "Model name",
+      "modelNameHint": "E.g. gpt-4o-mini",
+      "modelNameRequired": "Enter the model name.",
+      "apiKey": "API key",
+      "apiKeyRequired": "Enter the API key.",
+      "apiKeyKeep": "Leave as it is to keep the current key, or type a new one to replace it.",
+      "url": "URL (optional)",
+      "urlLabel": "Model URL"
+    }
+  }
+}

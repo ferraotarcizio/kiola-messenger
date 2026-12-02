@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { Dialogo } from "@/components/common/Dialogo";
@@ -9,8 +9,11 @@ import { Snackbar } from "@/components/common/Snackbar";
 import { TextField } from "@/components/common/TextField";
 import { DeliveryTick } from "@/components/messages/DeliveryTick";
 import { usePolling } from "@/hooks/usePolling";
-import { contactTitle, formatDateTime, pendingCount } from "@/helpers/messaging";
+import { contactTitle, pendingCount } from "@/helpers/messaging";
 import { createBroadcast, getBroadcast, getGroup, listBroadcasts } from "@/lib/api/messaging";
+import { formatDateTime } from "@/lib/i18n/format";
+import { LIST_PAGE_WIDTH } from "@/lib/layout";
+import { useDictionary, useLocaleTag } from "@/lib/i18n/I18nProvider";
 import type { Broadcast, Group, Message } from "@/types/messaging";
 import type { Pagination } from "@/types/pagination";
 
@@ -18,21 +21,10 @@ interface MessagesProps {
   groupId: string;
 }
 
-const BROADCAST_COLUMNS: ListItemColumn<Broadcast>[] = [
-  { label: "Mensagem", render: (b) => b.body },
-  { label: "Enviada em", render: (b) => formatDateTime(b.created_at) },
-  { label: "Entregues", render: (b) => `${b.delivered_count}/${b.recipient_count}` },
-  { label: "Pendentes", render: (b) => pendingCount(b) },
-  { label: "Falhadas", render: (b) => b.failed_count },
-];
-
-const RECIPIENT_COLUMNS: ListItemColumn<Message>[] = [
-  { label: "Destinatário", render: (m) => contactTitle(m.contact_name, m.contact_phone) },
-  { label: "Estado", render: (m) => <DeliveryTick status={m.delivery_status} error={m.error} /> },
-];
-
 /** Broadcasts sent to one group, their delivery counts and a box to send a new message. */
 export function Messages({ groupId }: MessagesProps) {
+  const dictionary = useDictionary();
+  const tag = useLocaleTag();
   const [group, setGroup] = useState<Group | null>(null);
   const [showDescription, setShowDescription] = useState(false);
 
@@ -55,6 +47,34 @@ export function Messages({ groupId }: MessagesProps) {
   const [snackbar, setSnackbar] = useState<string | null>(null);
   const closeSnackbar = useCallback(() => setSnackbar(null), []);
 
+  const broadcastColumns = useMemo<ListItemColumn<Broadcast>[]>(
+    () => [
+      { label: dictionary.groups.broadcasts.message, render: (b) => b.body, truncate: true },
+      { label: dictionary.groups.broadcasts.sentAt, render: (b) => formatDateTime(tag, b.created_at) },
+      {
+        label: dictionary.groups.broadcasts.delivered,
+        render: (b) => `${b.delivered_count}/${b.recipient_count}`,
+      },
+      { label: dictionary.groups.broadcasts.pending, render: (b) => pendingCount(b) },
+      { label: dictionary.groups.broadcasts.failed, render: (b) => b.failed_count },
+    ],
+    [dictionary, tag],
+  );
+
+  const recipientColumns = useMemo<ListItemColumn<Message>[]>(
+    () => [
+      {
+        label: dictionary.groups.broadcasts.recipient,
+        render: (m) => contactTitle(m.contact_name, m.contact_phone),
+      },
+      {
+        label: dictionary.common.status,
+        render: (m) => <DeliveryTick status={m.delivery_status} error={m.error} />,
+      },
+    ],
+    [dictionary],
+  );
+
   // Group name and description (loaded once).
   useEffect(() => {
     let cancelled = false;
@@ -65,12 +85,14 @@ export function Messages({ groupId }: MessagesProps) {
         else setError(result.message);
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Unexpected error");
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, [groupId]);
+  }, [groupId, dictionary]);
 
   // Latest view state, read after an await to drop responses that are no longer relevant
   // (the user changed page, closed the broadcast or the component unmounted).
@@ -100,12 +122,14 @@ export function Messages({ groupId }: MessagesProps) {
           setError(result.message);
         }
       } catch (err) {
-        if (!silent && viewRef.current.alive) setError(err instanceof Error ? err.message : "Unexpected error");
+        if (!silent && viewRef.current.alive) {
+          setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
+        }
       } finally {
         if (!silent && viewRef.current.alive) setPageLoading(false);
       }
     },
-    [groupId, page],
+    [groupId, page, dictionary],
   );
 
   useEffect(() => {
@@ -130,12 +154,14 @@ export function Messages({ groupId }: MessagesProps) {
           setError(result.message);
         }
       } catch (err) {
-        if (!silent && viewRef.current.alive) setError(err instanceof Error ? err.message : "Unexpected error");
+        if (!silent && viewRef.current.alive) {
+          setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
+        }
       } finally {
         if (!silent && viewRef.current.alive) setRecipientsLoading(false);
       }
     },
-    [recipientPage],
+    [recipientPage, dictionary],
   );
 
   useEffect(() => {
@@ -170,30 +196,30 @@ export function Messages({ groupId }: MessagesProps) {
         return;
       }
       setText("");
-      setSnackbar("Mensagem enviada ao grupo.");
+      setSnackbar(dictionary.groups.broadcasts.sent);
       setSelected(null);
       if (page === 1) setReloadKey((key) => key + 1);
       else setPage(1);
     } catch (err) {
-      setSendError(err instanceof Error ? err.message : "Unexpected error");
+      setSendError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
     } finally {
       setSending(false);
     }
   }
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-5">
+    <div className={`flex ${LIST_PAGE_WIDTH} flex-col gap-5`}>
       <div className="flex items-center justify-between gap-2">
         <Button
           type="button"
           variant="text"
-          className="max-w-full truncate !px-0 text-title font-bold"
+          className="max-w-full truncate !px-0 text-title"
           disabled={!group}
           onClick={() => setShowDescription(true)}
         >
-          {group?.name ?? "Grupo"}
+          {group?.name ?? dictionary.groups.fallbackName}
         </Button>
-        <span className="text-body text-neutral-500">Mensagens enviadas</span>
+        <span className="text-body text-neutral-500">{dictionary.groups.broadcasts.sentHeading}</span>
       </div>
 
       {error && (
@@ -206,14 +232,17 @@ export function Messages({ groupId }: MessagesProps) {
       <ListItems
         items={broadcasts}
         getKey={(broadcast) => broadcast.id}
-        columns={BROADCAST_COLUMNS}
+        columns={broadcastColumns}
         getActions={(broadcast) => [
           {
-            label: selected?.id === broadcast.id ? "Ocultar" : "Ver envio",
+            label:
+              selected?.id === broadcast.id
+                ? dictionary.groups.broadcasts.hide
+                : dictionary.groups.broadcasts.viewDelivery,
             onClick: () => (selected?.id === broadcast.id ? setSelected(null) : openBroadcast(broadcast)),
           },
         ]}
-        emptyMessage={pageLoading ? "A carregar..." : "Ainda não enviou mensagens a este grupo."}
+        emptyMessage={pageLoading ? dictionary.common.loading : dictionary.groups.broadcasts.empty}
         pagination={pagination}
         paginationLoading={pageLoading}
         onPrevious={() => {
@@ -228,13 +257,17 @@ export function Messages({ groupId }: MessagesProps) {
 
       {selected && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-title font-bold text-secondary">Entrega por destinatário</h2>
+          <h2 className="text-title text-secondary">
+            {dictionary.groups.broadcasts.deliveryHeading}
+          </h2>
           <ListItems
             items={recipients}
             getKey={(message) => message.id}
-            columns={RECIPIENT_COLUMNS}
+            columns={recipientColumns}
             getActions={() => []}
-            emptyMessage={recipientsLoading ? "A carregar..." : "Sem destinatários."}
+            emptyMessage={
+              recipientsLoading ? dictionary.common.loading : dictionary.groups.broadcasts.noRecipients
+            }
             pagination={recipientPagination}
             paginationLoading={recipientsLoading}
             onPrevious={() => setRecipientPage((p) => p - 1)}
@@ -252,22 +285,22 @@ export function Messages({ groupId }: MessagesProps) {
       >
         <TextField
           multiline
-          label="Nova mensagem"
-          hint="Escreva a mensagem para todos os membros do grupo"
+          label={dictionary.groups.broadcasts.newMessage}
+          hint={dictionary.groups.broadcasts.newMessageHint}
           value={text}
           maxLength={1600}
           error={sendError ?? undefined}
           onChange={(event) => setText(event.target.value)}
         />
         <Button type="submit" variant="primary" className="self-end" disabled={!text.trim()} loading={sending}>
-          Enviar
+          {dictionary.common.send}
         </Button>
       </form>
 
       <Dialogo
         open={showDescription}
         title={group?.name}
-        text={group?.description?.trim() || "Este grupo não tem descrição."}
+        text={group?.description?.trim() || dictionary.groups.broadcasts.noDescription}
         onClose={() => setShowDescription(false)}
       />
 

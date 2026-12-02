@@ -3,28 +3,21 @@
  * the text of a number. They hold the sums that can go wrong, apart from React, so they are easy
  * to read and to test (see `.kiro/specs/dashboard-cards`).
  */
+import { formatNumber } from "@/lib/i18n/format";
 
 export const MAX_CHART_ITEMS = 8;
 
-/** The twelve months of the line chart, in Portuguese. `values[0]` of a series is `Jan`. */
-export const MONTH_LABELS = [
-  "Jan",
-  "Fev",
-  "Mar",
-  "Abr",
-  "Mai",
-  "Jun",
-  "Jul",
-  "Ago",
-  "Set",
-  "Out",
-  "Nov",
-  "Dez",
-] as const;
+/**
+ * The months of the line chart. `values[0]` of a series is January. The names of the months come
+ * from `dictionary.common.months`, which the caller passes in.
+ */
+export const MONTHS_PER_YEAR = 12;
 
 /** A value that can be drawn: a finite number that is not negative. Anything else counts as 0. */
 export function cleanValue(value: unknown): number {
-  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? value
+    : 0;
 }
 
 /** A number that is shown as it is (it may be negative). A value that is not finite is 0. */
@@ -33,7 +26,10 @@ export function finiteOrZero(value: unknown): number {
 }
 
 /** The first `max` elements. The cards ignore the rest, so a legend cannot grow without limit. */
-export function limitItems<T>(list: ReadonlyArray<T>, max: number = MAX_CHART_ITEMS): T[] {
+export function limitItems<T>(
+  list: ReadonlyArray<T>,
+  max: number = MAX_CHART_ITEMS,
+): T[] {
   return list.slice(0, max);
 }
 
@@ -62,12 +58,16 @@ export function niceScale(
   }
   const raw = maxValue / Math.max(1, wantedTicks);
   const magnitude = 10 ** Math.floor(Math.log10(raw));
-  const factor = [1, 2, 5, 10].find((candidate) => candidate * magnitude >= raw - 1e-12) ?? 10;
+  const factor =
+    [1, 2, 5, 10].find((candidate) => candidate * magnitude >= raw - 1e-12) ??
+    10;
   let step = factor * magnitude;
   if (integersOnly) step = Math.max(1, Math.ceil(step));
   // The small subtraction keeps 0.3 / 0.1 (which is 3.0000000000000004) from asking for 4 steps.
   const steps = Math.max(1, Math.ceil(maxValue / step - 1e-9));
-  const ticks = Array.from({ length: steps + 1 }, (_, index) => round(index * step));
+  const ticks = Array.from({ length: steps + 1 }, (_, index) =>
+    round(index * step),
+  );
   return { max: ticks[ticks.length - 1], ticks };
 }
 
@@ -114,22 +114,23 @@ export function percentages(values: ReadonlyArray<number>): number[] {
   return result;
 }
 
-const NUMBER_FORMAT = new Intl.NumberFormat("pt-PT");
-
-/** A number for the user, in the pt-PT format (12 345 and 1,5). */
-export function formatNumber(value: number): string {
-  return NUMBER_FORMAT.format(value);
-}
-
 export interface SummaryEntry {
   label: string;
   value: number;
 }
 
-/** The text alternative of a chart: its title and every name with its value. */
-export function chartSummary(title: string, entries: ReadonlyArray<SummaryEntry>): string {
-  if (entries.length === 0) return `${title}: sem dados`;
-  return `${title}: ${entries.map((entry) => `${entry.label} ${formatNumber(entry.value)}`).join("; ")}`;
+/**
+ * The text alternative of a chart: its title and every name with its value. The numbers follow
+ * the locale `tag` of the page (`pt-PT` or `en-GB`), and `noData` is the text for an empty list.
+ */
+export function chartSummary(
+  title: string,
+  entries: ReadonlyArray<SummaryEntry>,
+  tag: string,
+  noData: string,
+): string {
+  if (entries.length === 0) return `${title}: ${noData}`;
+  return `${title}: ${entries.map((entry) => `${entry.label} ${formatNumber(tag, entry.value)}`).join("; ")}`;
 }
 
 /** Removes the noise of floating point sums (0.30000000000000004 becomes 0.3). */

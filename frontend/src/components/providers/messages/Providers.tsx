@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle } from "lucide-react";
 import { Confirmation } from "@/components/common/Confirmation";
+import { useDictionary, useLocalePath } from "@/lib/i18n/I18nProvider";
+import { interpolate } from "@/lib/i18n/format";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import {
   ListItems,
   type ListItemAction,
@@ -11,13 +14,14 @@ import {
 } from "@/components/common/ListItems";
 import { Snackbar, type SnackbarType } from "@/components/common/Snackbar";
 import { ProviderDetails } from "@/components/providers/messages/ProviderDetails";
+import { labelFor } from "@/helpers/labels";
 import { deleteProvider, listProviders, selectProvider } from "@/lib/api/providers";
 import type { Pagination } from "@/types/pagination";
 import type { Provider } from "@/types/providers";
 
 const LIST_PATH = "/dashboard/providers/list";
 
-/** Display names of the provider types (the Virtual one has no registered type). */
+/** Product names of the provider types. They are the same in every language. */
 const TYPE_LABELS: Record<Provider["type"], string> = {
   virtual: "Virtual",
   twilio: "Twilio",
@@ -26,20 +30,26 @@ const TYPE_LABELS: Record<Provider["type"], string> = {
   telnyx: "Telnyx",
 };
 
-const COLUMNS: ListItemColumn<Provider>[] = [
-  { label: "Nome", render: (p) => p.name },
-  { label: "Tipo", render: (p) => TYPE_LABELS[p.type] ?? p.type },
-  {
-    label: "Estado",
-    render: (p) =>
-      p.is_preferred ? <span className="font-bold text-primary">Preferido</span> : "-",
-  },
-];
+function buildColumns(dictionary: Dictionary): ListItemColumn<Provider>[] {
+  return [
+    { label: dictionary.common.name, render: (p) => p.name },
+    { label: dictionary.common.type, render: (p) => labelFor(TYPE_LABELS, p.type) },
+    {
+      label: dictionary.common.status,
+      render: (p) =>
+        p.is_preferred ? (
+          <span className="font-bold text-primary">{dictionary.common.preferred}</span>
+        ) : (
+          "-"
+        ),
+    },
+  ];
+}
 
 /** Which action of which provider is running, to show the spinner on the right button. */
 interface BusyAction {
   id: string;
-  label: "Selecionar" | "Remover";
+  action: "select" | "remove";
 }
 
 /**
@@ -48,6 +58,11 @@ interface BusyAction {
  */
 export function Providers() {
   const router = useRouter();
+  const localePath = useLocalePath();
+  const dictionary = useDictionary();
+  const { providers: texts, common } = dictionary;
+  const unexpectedError = common.errors.unexpected;
+  const columns = buildColumns(dictionary);
   const showAdd = useSearchParams().get("action") === "add";
 
   const [providers, setProviders] = useState<Provider[]>([]);
@@ -85,7 +100,7 @@ export function Providers() {
         }
       } catch (err) {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Unexpected error");
+        setError(err instanceof Error ? err.message : unexpectedError);
       }
       if (!cancelled) setPageLoading(false);
     }
@@ -94,19 +109,19 @@ export function Providers() {
     return () => {
       cancelled = true;
     };
-  }, [page, reloadKey]);
+  }, [page, reloadKey, unexpectedError]);
 
   const reload = () => setReloadKey((key) => key + 1);
 
   async function handleSelect(provider: Provider) {
-    setBusy({ id: provider.id, label: "Selecionar" });
+    setBusy({ id: provider.id, action: "select" });
     try {
       const result = await selectProvider(provider.id);
       setSnackbar({ type: result.success ? "success" : "error", message: result.message });
       // The new preferred provider replaces the old one, so the whole page is reloaded.
       if (result.success) reload();
     } catch (err) {
-      setSnackbar({ type: "error", message: err instanceof Error ? err.message : "Unexpected error" });
+      setSnackbar({ type: "error", message: err instanceof Error ? err.message : unexpectedError });
     } finally {
       setBusy(null);
     }
@@ -116,13 +131,13 @@ export function Providers() {
     if (!pendingRemoval) return;
     const provider = pendingRemoval;
 
-    setBusy({ id: provider.id, label: "Remover" });
+    setBusy({ id: provider.id, action: "remove" });
     try {
       const result = await deleteProvider(provider.id);
       setSnackbar({ type: result.success ? "success" : "error", message: result.message });
       if (result.success) reload();
     } catch (err) {
-      setSnackbar({ type: "error", message: err instanceof Error ? err.message : "Unexpected error" });
+      setSnackbar({ type: "error", message: err instanceof Error ? err.message : unexpectedError });
     } finally {
       setBusy(null);
       setPendingRemoval(null);
@@ -130,29 +145,30 @@ export function Providers() {
   }
 
   function getActions(provider: Provider): ListItemAction[] {
-    const isBusy = (label: BusyAction["label"]) => busy?.id === provider.id && busy.label === label;
+    const isBusy = (action: BusyAction["action"]) => busy?.id === provider.id && busy.action === action;
+    const select: ListItemAction = {
+      label: common.selectAction,
+      onClick: () => handleSelect(provider),
+      loading: isBusy("select"),
+    };
 
-    // Virtual cannot be edited or removed; it only offers "Selecionar" when it is not preferred.
-    if (provider.is_virtual) {
-      return provider.is_preferred
-        ? []
-        : [{ label: "Selecionar", onClick: () => handleSelect(provider), loading: isBusy("Selecionar") }];
-    }
+    // Virtual cannot be edited or removed; it only offers "Select" when it is not preferred.
+    if (provider.is_virtual) return provider.is_preferred ? [] : [select];
 
-    const edit: ListItemAction = { label: "Editar", onClick: () => setEditing(provider) };
+    const edit: ListItemAction = { label: common.edit, onClick: () => setEditing(provider) };
     // The preferred provider can only be edited (it cannot be removed or selected again).
     if (provider.is_preferred) return [edit];
 
     return [
-      { label: "Remover", onClick: () => setPendingRemoval(provider), loading: isBusy("Remover") },
-      { label: "Selecionar", onClick: () => handleSelect(provider), loading: isBusy("Selecionar") },
+      { label: common.remove, onClick: () => setPendingRemoval(provider), loading: isBusy("remove") },
+      select,
       edit,
     ];
   }
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
-      <h1 className="text-title font-bold text-secondary">Providers</h1>
+      <h1 className="text-title text-secondary">{texts.title}</h1>
 
       {error && (
         <div className="flex items-start gap-2 rounded-lg bg-error/10 px-3 py-2 text-body text-error">
@@ -164,12 +180,12 @@ export function Providers() {
       <ListItems
         items={providers}
         getKey={(provider) => provider.id}
-        columns={COLUMNS}
+        columns={columns}
         getActions={getActions}
         getItemBorder={(provider) =>
           provider.is_preferred ? "border-2 border-primary" : "border border-neutral-200"
         }
-        emptyMessage={pageLoading ? "A carregar..." : "Nenhum provider encontrado."}
+        emptyMessage={pageLoading ? common.loading : texts.empty}
         pagination={pagination}
         paginationLoading={pageLoading}
         onPrevious={() => setPage((p) => p - 1)}
@@ -178,15 +194,15 @@ export function Providers() {
 
       <Confirmation
         open={pendingRemoval !== null}
-        text={`O provider “${pendingRemoval?.name ?? ""}” será removido.`}
+        text={interpolate(texts.confirmRemove, { name: pendingRemoval?.name ?? "" })}
         onConfirm={handleRemove}
         onCancel={() => setPendingRemoval(null)}
-        loading={busy?.label === "Remover"}
+        loading={busy?.action === "remove"}
       />
 
       {showAdd && (
         <ProviderDetails
-          onClose={() => router.replace(LIST_PATH)}
+          onClose={() => router.replace(localePath(LIST_PATH))}
           onSaved={(_saved, message) => {
             setSnackbar({ type: "success", message });
             reload();

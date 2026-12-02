@@ -1,25 +1,20 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { ListItems, type ListItemColumn } from "@/components/common/ListItems";
 import { TextField } from "@/components/common/TextField";
+import { contactStateLabel } from "@/helpers/messaging";
 import { listContacts } from "@/lib/api/messaging";
+import { interpolate } from "@/lib/i18n/format";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 import type { Contact } from "@/types/messaging";
 import type { Pagination } from "@/types/pagination";
 
-const COLUMNS: ListItemColumn<Contact>[] = [
-  { label: "Nome", render: (c) => c.full_name ?? "-" },
-  { label: "Telefone", render: (c) => c.phone },
-  {
-    label: "Estado",
-    render: (c) => (c.opted_out_at ? "Cancelou (STOP)" : c.is_active ? "Ativo" : "Inativo"),
-  },
-];
-
 /** Search contacts by name or phone and list the results, 20 per page. */
 export function SearchContacts() {
+  const dictionary = useDictionary();
   const [term, setTerm] = useState("");
   /** The term of the search shown below (what the page buttons keep using). */
   const [searched, setSearched] = useState<string | null>(null);
@@ -27,6 +22,15 @@ export function SearchContacts() {
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const columns = useMemo<ListItemColumn<Contact>[]>(
+    () => [
+      { label: dictionary.common.name, render: (c) => c.full_name ?? "-" },
+      { label: dictionary.common.phone, render: (c) => c.phone },
+      { label: dictionary.common.status, render: (c) => contactStateLabel(c, dictionary) },
+    ],
+    [dictionary],
+  );
 
   async function search(searchTerm: string, page: number) {
     setLoading(true);
@@ -41,7 +45,7 @@ export function SearchContacts() {
         setError(result.message);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
     } finally {
       setLoading(false);
     }
@@ -54,19 +58,19 @@ export function SearchContacts() {
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
-      <h1 className="text-title font-bold text-secondary">Pesquisar contactos</h1>
+      <h1 className="text-title text-secondary">{dictionary.contacts.search.title}</h1>
 
       <form className="flex items-start gap-2" onSubmit={handleSubmit}>
         <div className="flex-1">
           <TextField
-            aria-label="Nome ou telefone"
-            hint="Nome ou telefone do contacto"
+            aria-label={dictionary.contacts.searchLabel}
+            hint={dictionary.contacts.searchHint}
             value={term}
             onChange={(event) => setTerm(event.target.value)}
           />
         </div>
         <Button type="submit" variant="primary" className="mt-1.5" disabled={!term.trim()} loading={loading}>
-          Pesquisar
+          {dictionary.common.search}
         </Button>
       </form>
 
@@ -81,9 +85,9 @@ export function SearchContacts() {
         <ListItems
           items={contacts}
           getKey={(contact) => contact.id}
-          columns={COLUMNS}
+          columns={columns}
           getActions={() => []}
-          emptyMessage={`Nenhum contacto encontrado para “${searched}”.`}
+          emptyMessage={interpolate(dictionary.contacts.search.noResults, { term: searched })}
           pagination={pagination}
           paginationLoading={loading}
           onPrevious={() => search(searched, (pagination?.page ?? 2) - 1)}

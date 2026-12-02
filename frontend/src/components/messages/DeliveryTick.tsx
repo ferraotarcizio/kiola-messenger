@@ -2,6 +2,7 @@
 
 import { AlertCircle, Check, CheckCheck } from "lucide-react";
 import { deliveryIndicator } from "@/helpers/messaging";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 import type { DeliveryStatus } from "@/types/messaging";
 
 interface DeliveryTickProps {
@@ -14,10 +15,11 @@ interface DeliveryTickProps {
 
 /**
  * Delivery indicator of one message: one grey tick (pending/sent), two green ticks
- * (delivered) or a red alert (failed). SMS has no read receipts, so nothing is "lido".
+ * (delivered) or a red alert (failed). SMS has no read receipts, so nothing is "read".
  */
 export function DeliveryTick({ status, error, compact = false }: DeliveryTickProps) {
-  const indicator = deliveryIndicator(status);
+  const dictionary = useDictionary();
+  const indicator = deliveryIndicator(status, dictionary);
   const Icon =
     indicator.icon === "double-tick" ? CheckCheck : indicator.icon === "alert" ? AlertCircle : Check;
 

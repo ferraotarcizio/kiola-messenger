@@ -14,16 +14,34 @@ import {
   LogOut,
   type LucideIcon,
 } from "lucide-react";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+/** Stable identifier of a menu item. Code decides by `id`, never by the translated `label`. */
+export type MenuItemId =
+  | "profile"
+  | "contacts"
+  | "messages"
+  | "documents"
+  | "operators"
+  | "providers"
+  | "aiModels"
+  | "countries"
+  | "institutions"
+  | "billing"
+  | "logout";
 
 export interface SimpleMenuItem {
   type: "simple";
+  id: MenuItemId;
   label: string;
+  /** Path without a locale: the menu components add it when they render the link. */
   href: string;
   icon: LucideIcon;
 }
 
 export interface GroupedMenuItem {
   type: "grouped";
+  id: MenuItemId;
   label: string;
   icon: LucideIcon;
   subLinks: { label: string; href: string }[];
@@ -31,147 +49,201 @@ export interface GroupedMenuItem {
 
 export type MenuItem = SimpleMenuItem | GroupedMenuItem;
 
-const PROFILE: SimpleMenuItem = {
-  type: "simple",
-  label: "Perfil",
-  href: "/dashboard/profile",
-  icon: User,
-};
-const LOGOUT: SimpleMenuItem = {
-  type: "simple",
-  label: "Sair",
-  href: "/login",
-  icon: LogOut,
-};
+type NavDictionary = Dictionary["nav"];
 
-const CONTACTS: GroupedMenuItem = {
-  type: "grouped",
-  label: "Contactos",
-  icon: BookUser,
-  subLinks: [
-    { label: "Adicionar", href: "/dashboard/contacts/add" },
-    { label: "Pesquisar", href: "/dashboard/contacts/search" },
-    { label: "Listar", href: "/dashboard/contacts/list" },
-  ],
-};
+function buildProfile(nav: NavDictionary): SimpleMenuItem {
+  return {
+    type: "simple",
+    id: "profile",
+    label: nav.profile,
+    href: "/dashboard/profile",
+    icon: User,
+  };
+}
 
-// Messaging and group management share one menu. "Testar" (Test Kit, virtual phones)
-// is admin-only, so there are two variants: MESSAGES_OPERATOR omits it.
-const MESSAGES_OPERATOR: GroupedMenuItem = {
-  type: "grouped",
-  label: "Mensagens",
-  icon: MessageSquare,
-  subLinks: [
-    { label: "Ver mensagens", href: "/dashboard/messages" },
-    { label: "Listar grupos", href: "/dashboard/groups/list" },
-    { label: "Criar grupo", href: "/dashboard/groups/create" },
-  ],
-};
+function buildLogout(nav: NavDictionary): SimpleMenuItem {
+  return {
+    type: "simple",
+    id: "logout",
+    label: nav.logout,
+    href: "/login",
+    icon: LogOut,
+  };
+}
 
-const MESSAGES_ADMIN: GroupedMenuItem = {
-  ...MESSAGES_OPERATOR,
-  subLinks: [
-    ...MESSAGES_OPERATOR.subLinks,
-    { label: "Testar", href: "/dashboard/messages/test" },
-  ],
-};
+function buildContacts(nav: NavDictionary): GroupedMenuItem {
+  return {
+    type: "grouped",
+    id: "contacts",
+    label: nav.contacts,
+    icon: BookUser,
+    subLinks: [
+      { label: nav.add, href: "/dashboard/contacts/add" },
+      { label: nav.search, href: "/dashboard/contacts/search" },
+      { label: nav.list, href: "/dashboard/contacts/list" },
+    ],
+  };
+}
 
-const DOCUMENTS: GroupedMenuItem = {
-  type: "grouped",
-  label: "Documentos",
-  icon: FileText,
-  subLinks: [
-    { label: "Adicionar", href: "/dashboard/documents/add" },
-    { label: "Listar", href: "/dashboard/documents/list" },
-  ],
-};
+// Messaging and group management share one menu. "Test" (Test Kit, virtual phones)
+// is admin-only, so the operator variant omits it.
+function buildMessages(
+  nav: NavDictionary,
+  includeTest: boolean,
+): GroupedMenuItem {
+  const subLinks = [
+    { label: nav.viewMessages, href: "/dashboard/messages" },
+    { label: nav.listGroups, href: "/dashboard/groups/list" },
+    { label: nav.createGroup, href: "/dashboard/groups/create" },
+  ];
+  if (includeTest) {
+    subLinks.push({ label: nav.test, href: "/dashboard/messages/test" });
+  }
+  return {
+    type: "grouped",
+    id: "messages",
+    label: nav.messages,
+    icon: MessageSquare,
+    subLinks,
+  };
+}
 
-const OPERATORS: GroupedMenuItem = {
-  type: "grouped",
-  label: "Operadores",
-  icon: UserCog,
-  subLinks: [
-    { label: "Adicionar", href: "/dashboard/operators/list?action=add" },
-    { label: "Pesquisar", href: "/dashboard/operators/list?action=search" },
-    { label: "Listar", href: "/dashboard/operators/list" },
-  ],
-};
+function buildDocuments(nav: NavDictionary): GroupedMenuItem {
+  return {
+    type: "grouped",
+    id: "documents",
+    label: nav.documents,
+    icon: FileText,
+    subLinks: [
+      { label: nav.add, href: "/dashboard/documents/add" },
+      { label: nav.list, href: "/dashboard/documents/list" },
+    ],
+  };
+}
 
-// SMS providers of the institution; "Adicionar" opens the add dialog on the list page.
-const PROVIDERS: GroupedMenuItem = {
-  type: "grouped",
-  label: "Providers",
-  icon: Radio,
-  subLinks: [
-    { label: "Adicionar", href: "/dashboard/providers/list?action=add" },
-    { label: "Listar", href: "/dashboard/providers/list" },
-  ],
-};
+function buildOperators(nav: NavDictionary): GroupedMenuItem {
+  return {
+    type: "grouped",
+    id: "operators",
+    label: nav.operators,
+    icon: UserCog,
+    subLinks: [
+      { label: nav.add, href: "/dashboard/operators/list?action=add" },
+      { label: nav.search, href: "/dashboard/operators/list?action=search" },
+      { label: nav.list, href: "/dashboard/operators/list" },
+    ],
+  };
+}
+
+// SMS providers of the institution; "Add" opens the add dialog on the list page.
+function buildProviders(nav: NavDictionary): GroupedMenuItem {
+  return {
+    type: "grouped",
+    id: "providers",
+    label: nav.providers,
+    icon: Radio,
+    subLinks: [
+      { label: nav.add, href: "/dashboard/providers/list?action=add" },
+      { label: nav.list, href: "/dashboard/providers/list" },
+    ],
+  };
+}
 
 // AI models (LLMs) used to answer citizens. An admin manages the models of the institution and an
 // admin_major manages the platform models; the backend decides the scope from the JWT.
-const AI_MODELS: GroupedMenuItem = {
-  type: "grouped",
-  label: "Modelos IA",
-  icon: Bot,
-  subLinks: [
-    { label: "Adicionar", href: "/dashboard/ai-models/list?action=add" },
-    { label: "Listar", href: "/dashboard/ai-models/list" },
-  ],
-};
+function buildAiModels(nav: NavDictionary): GroupedMenuItem {
+  return {
+    type: "grouped",
+    id: "aiModels",
+    label: nav.aiModels,
+    icon: Bot,
+    subLinks: [
+      { label: nav.add, href: "/dashboard/ai-models/list?action=add" },
+      { label: nav.list, href: "/dashboard/ai-models/list" },
+    ],
+  };
+}
 
-const COUNTRIES: GroupedMenuItem = {
-  type: "grouped",
-  label: "Países",
-  icon: Globe,
-  subLinks: [
-    { label: "Adicionar", href: "/dashboard/countries/add" },
-    { label: "Listar", href: "/dashboard/countries/list" },
-  ],
-};
+function buildCountries(nav: NavDictionary): GroupedMenuItem {
+  return {
+    type: "grouped",
+    id: "countries",
+    label: nav.countries,
+    icon: Globe,
+    subLinks: [
+      { label: nav.add, href: "/dashboard/countries/add" },
+      { label: nav.list, href: "/dashboard/countries/list" },
+    ],
+  };
+}
 
-const INSTITUTIONS: GroupedMenuItem = {
-  type: "grouped",
-  label: "Instituições",
-  icon: Building2,
-  subLinks: [
-    { label: "Pesquisar", href: "/dashboard/institutions/search" },
-    { label: "Listar", href: "/dashboard/institutions/list" },
-  ],
-};
+function buildInstitutions(nav: NavDictionary): GroupedMenuItem {
+  return {
+    type: "grouped",
+    id: "institutions",
+    label: nav.institutions,
+    icon: Building2,
+    subLinks: [
+      { label: nav.search, href: "/dashboard/institutions/search" },
+      { label: nav.list, href: "/dashboard/institutions/list" },
+    ],
+  };
+}
 
-const BILLING: GroupedMenuItem = {
-  type: "grouped",
-  label: "Billing",
-  icon: CircleDollarSign,
-  subLinks: [
-    { label: "Receita", href: "/dashboard/billing/revenue" },
-    { label: "Cupons", href: "/dashboard/billing/coupons" },
-  ],
-};
+function buildBilling(nav: NavDictionary): GroupedMenuItem {
+  return {
+    type: "grouped",
+    id: "billing",
+    label: nav.billing,
+    icon: CircleDollarSign,
+    subLinks: [
+      { label: nav.revenue, href: "/dashboard/billing/revenue" },
+      { label: nav.coupons, href: "/dashboard/billing/coupons" },
+    ],
+  };
+}
 
-const MENU_BY_ROLE: Record<string, MenuItem[]> = {
-  operator: [PROFILE, CONTACTS, MESSAGES_OPERATOR, DOCUMENTS, LOGOUT],
-  admin: [
-    PROFILE,
-    CONTACTS,
-    MESSAGES_ADMIN,
-    DOCUMENTS,
-    OPERATORS,
-    PROVIDERS,
-    AI_MODELS,
-    LOGOUT,
-  ],
-  // Messaging needs an institution membership, so "Mensagens" is not offered here.
-  admin_major: [PROFILE, COUNTRIES, INSTITUTIONS, BILLING, AI_MODELS, LOGOUT],
-};
-
-/** Returns the dashboard menu items for a given role. Unknown/absent role -> only "Sair". */
+/**
+ * Returns the dashboard menu items for a given role, with the labels of `dictionary`.
+ * Unknown or absent role -> only the logout item.
+ */
 export function getMenuItemsForRole(
   role: string | null | undefined,
+  dictionary: Dictionary,
 ): MenuItem[] {
-  if (role && MENU_BY_ROLE[role]) {
-    return MENU_BY_ROLE[role];
+  const nav = dictionary.nav;
+
+  switch (role) {
+    case "operator":
+      return [
+        buildProfile(nav),
+        buildContacts(nav),
+        buildMessages(nav, false),
+        buildDocuments(nav),
+        buildLogout(nav),
+      ];
+    case "admin":
+      return [
+        buildProfile(nav),
+        buildContacts(nav),
+        buildMessages(nav, true),
+        buildDocuments(nav),
+        buildOperators(nav),
+        buildProviders(nav),
+        buildAiModels(nav),
+        buildLogout(nav),
+      ];
+    // Messaging needs an institution membership, so "Messages" is not offered here.
+    case "admin_major":
+      return [
+        buildProfile(nav),
+        buildCountries(nav),
+        buildInstitutions(nav),
+        buildBilling(nav),
+        buildAiModels(nav),
+        buildLogout(nav),
+      ];
+    default:
+      return [buildLogout(nav)];
   }
-  return [LOGOUT];
 }

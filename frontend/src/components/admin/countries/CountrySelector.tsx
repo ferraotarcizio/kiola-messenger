@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Dropdown } from "@/components/common/Dropdown";
+import { useDictionary, useLocale } from "@/lib/i18n/I18nProvider";
 import {
   findWorldCountryByCode,
-  WORLD_COUNTRY_OPTIONS,
+  getWorldCountryOptions,
   type WorldCountryOption,
 } from "@/helpers/worldCountries";
 
@@ -13,23 +14,25 @@ interface CountrySelectorProps {
 }
 
 /**
- * "Selecionar país" dropdown listing every world country (ISO 3166-1).
- * On selection, calls `onSelect` with the country's name, ISO alpha-2
+ * "Select country" dropdown listing every world country (ISO 3166-1).
+ * On selection, calls `onSelect` with the country's English name (the one that is saved), ISO alpha-2
  * code, and primary currency code/name, so the caller can autofill the
  * add-country form. Controlled component: keeps its own selected code in
  * state so the <select> always reflects the last choice.
  */
 export function CountrySelector({ onSelect }: CountrySelectorProps) {
+  const { countries: texts } = useDictionary();
+  const locale = useLocale();
   const [selectedCode, setSelectedCode] = useState("");
 
-  const options = WORLD_COUNTRY_OPTIONS.map((country) => ({
+  const options = getWorldCountryOptions(locale).map((country) => ({
     value: country.code,
-    label: country.name,
+    label: country.names[locale],
   }));
 
   return (
     <Dropdown
-      label="Selecionar país"
+      label={texts.selector}
       options={options}
       value={selectedCode}
       onChange={(event) => {

@@ -6,11 +6,13 @@ import { Button } from "@/components/common/Button";
 import { Dropdown } from "@/components/common/Dropdown";
 import { TextField } from "@/components/common/TextField";
 import { createProvider, listProviderTypes, updateProvider } from "@/lib/api/providers";
+import { useDictionary, useLocaleTag } from "@/lib/i18n/I18nProvider";
+import { interpolate } from "@/lib/i18n/format";
 import type { CredentialField, Provider, ProviderTypeInfo } from "@/types/providers";
 
 /** Constant the backend returns for a stored secret. It is never sent back. */
 const SECRET_MASK = "********";
-/** Time the "Copiado" label stays on a copy button. */
+/** Time the "Copied" label stays on a copy button. */
 const COPIED_LABEL_MS = 2000;
 
 type WebhookKind = "inbound" | "status";
@@ -24,11 +26,6 @@ interface ProviderDetailsProps {
   onSaved?: (provider: Provider, message: string) => void;
 }
 
-/** Message that asks for one field of a `required_any` group. */
-function groupMessage(labels: string[]): string {
-  return `Indique ${labels.join(" ou ")}.`;
-}
-
 /**
  * Dialog to add or edit an SMS provider. The form is built from the credential descriptors of
  * the chosen type (`GET /providers/types`). Secret fields are never prefilled: a blank value
@@ -36,9 +33,20 @@ function groupMessage(labels: string[]): string {
  * webhook URLs the admin has to paste into the provider console.
  */
 export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsProps) {
+  const { providers, common } = useDictionary();
+  const texts = providers.form;
+  const webhookTexts = providers.webhooks;
+  const localeTag = useLocaleTag();
+  const unexpectedError = common.errors.unexpected;
   const uid = useId();
   const titleId = `${uid}-title`;
   const dialogRef = useRef<HTMLDivElement>(null);
+
+  /** Message that asks for one field of a `required_any` group ("A or B"). */
+  function groupMessage(labels: string[]): string {
+    const fields = new Intl.ListFormat(localeTag, { type: "disjunction" }).format(labels);
+    return interpolate(texts.groupRequired, { fields });
+  }
 
   /** Saved provider shown by the dialog; set after a create or update. */
   const [current, setCurrent] = useState<Provider | undefined>(provider);
@@ -78,7 +86,7 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
         }
       })
       .catch((err) => {
-        if (!cancelled) setTypesError(err instanceof Error ? err.message : "Unexpected error");
+        if (!cancelled) setTypesError(err instanceof Error ? err.message : unexpectedError);
       })
       .finally(() => {
         if (!cancelled) setTypesLoading(false);
@@ -87,7 +95,7 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, unexpectedError]);
 
   // Focus moves into the dialog on open, so keyboard and screen reader users start inside it.
   useEffect(() => {
@@ -103,7 +111,7 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [loading, onClose]);
 
-  // Clears the "Copiado" timer when the dialog unmounts.
+  // Clears the "Copied" timer when the dialog unmounts.
   useEffect(
     () => () => {
       if (copyTimer.current) clearTimeout(copyTimer.current);
@@ -155,12 +163,12 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
   /** Checks the form before the request. Returns inline errors, empty when valid. */
   function validate(info: ProviderTypeInfo): Record<string, string> {
     const errors: Record<string, string> = {};
-    if (!name.trim()) errors.name = "Indique o nome do fornecedor.";
+    if (!name.trim()) errors.name = texts.nameRequired;
 
     const grouped = new Set(info.required_any.flat());
     for (const field of info.fields) {
       if (field.required && !grouped.has(field.name) && !isFilled(field)) {
-        errors[field.name] = `${field.label} é obrigatório.`;
+        errors[field.name] = interpolate(texts.fieldRequired, { label: field.label });
       }
     }
 
@@ -195,7 +203,7 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
     clearFeedback();
 
     if (!typeInfo) {
-      setFieldErrors({ type: "Escolha o tipo de fornecedor." });
+      setFieldErrors({ type: texts.typeRequired });
       return;
     }
     const errors = validate(typeInfo);
@@ -234,7 +242,7 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
       setSuccess(result.message);
       onSaved?.(result.data, result.message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : unexpectedError);
     } finally {
       setLoading(false);
     }
@@ -245,7 +253,7 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
     try {
       await navigator.clipboard.writeText(url);
     } catch {
-      setCopyError("Não foi possível copiar. Seleccione o URL e copie-o manualmente.");
+      setCopyError(webhookTexts.copyFailed);
       return;
     }
     setCopied(kind);
@@ -264,20 +272,17 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
     : false;
 
   const webhookSection = current && (
-    <section className="flex flex-col gap-3 border-t border-neutral-100 pt-4" aria-label="URLs de webhook">
-      <h2 className="text-title font-bold text-secondary">URLs de webhook</h2>
+    <section className="flex flex-col gap-3 border-t border-neutral-100 pt-4" aria-label={webhookTexts.title}>
+      <h2 className="text-title text-secondary">{webhookTexts.title}</h2>
 
       {webhookUrls ? (
         <>
-          <p className="text-body text-neutral-700">
-            Cole estes URLs na consola do fornecedor: o primeiro para as respostas recebidas e o
-            segundo para os relatórios de entrega.
-          </p>
+          <p className="text-body text-neutral-700">{webhookTexts.intro}</p>
 
           {(
             [
-              ["inbound", "URL de mensagens recebidas", webhookUrls.inbound],
-              ["status", "URL de relatórios de entrega", webhookUrls.status],
+              ["inbound", webhookTexts.inbound, webhookUrls.inbound],
+              ["status", webhookTexts.status, webhookUrls.status],
             ] as const
           ).map(([kind, label, url]) => (
             <div key={kind} className="flex items-end gap-2">
@@ -287,11 +292,11 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
               <Button
                 type="button"
                 variant="action"
-                aria-label={`Copiar ${label}`}
+                aria-label={interpolate(webhookTexts.copyLabel, { label })}
                 onClick={() => handleCopy(kind, url)}
                 className="mb-1.5 shrink-0"
               >
-                {copied === kind ? "Copiado" : "Copiar"}
+                {copied === kind ? webhookTexts.copied : webhookTexts.copy}
               </Button>
             </div>
           ))}
@@ -308,10 +313,7 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
               className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-body text-amber-700"
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                Estes URLs contêm um segredo (token). Não os partilhe e use-os apenas na consola
-                do fornecedor.
-              </span>
+              <span>{webhookTexts.tokenWarning}</span>
             </div>
           )}
         </>
@@ -321,10 +323,7 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
           className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-body text-amber-700"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>
-            Os URLs de webhook não estão disponíveis porque o servidor não tem o endereço público
-            (PUBLIC_BASE_URL) configurado. Peça à equipa técnica para o definir.
-          </span>
+          <span>{webhookTexts.unavailable}</span>
         </div>
       )}
     </section>
@@ -333,7 +332,7 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
   const fields = typeInfo && (
     <>
       {typeInfo.required_any.length > 0 && (
-        <div className="flex flex-col gap-1" aria-label="Campos alternativos">
+        <div className="flex flex-col gap-1" aria-label={texts.alternativeFields}>
           {typeInfo.required_any.map((group, index) => {
             const labels = typeInfo.fields
               .filter((field) => group.includes(field.name))
@@ -358,7 +357,7 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
         const required = field.required && !typeInfo.required_any.flat().includes(field.name);
         const hint =
           field.secret && stored
-            ? `${stored} (deixe em branco para manter)`
+            ? interpolate(texts.keepSecretHint, { value: stored })
             : undefined;
         return (
           <div key={field.name} className="flex flex-col gap-1">
@@ -405,7 +404,7 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
       >
         <button
           type="button"
-          aria-label="Fechar"
+          aria-label={common.close}
           onClick={handleClose}
           disabled={loading}
           className="absolute right-4 top-4 cursor-pointer text-neutral-400 hover:text-neutral-600 disabled:cursor-not-allowed"
@@ -414,8 +413,8 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
         </button>
 
         <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-          <h1 id={titleId} className="text-center text-title font-bold text-secondary">
-            {isEdit ? "Editar fornecedor" : "Adicionar fornecedor"}
+          <h1 id={titleId} className="text-center text-title text-secondary">
+            {isEdit ? texts.editTitle : texts.addTitle}
           </h1>
 
           {success && (
@@ -448,13 +447,13 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
                 setReloadKey((key) => key + 1);
               }}
             >
-              Tentar novamente
+              {common.retry}
             </Button>
           )}
 
           {typesLoading && (
             <p role="status" className="text-center text-body text-neutral-500">
-              A carregar tipos de fornecedor...
+              {texts.loadingTypes}
             </p>
           )}
 
@@ -462,16 +461,16 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
             <>
               {isEdit ? (
                 <TextField
-                  label="Tipo"
-                  aria-label="Tipo de fornecedor"
+                  label={common.type}
+                  aria-label={texts.typeLabel}
                   value={typeInfo?.label ?? current?.type ?? ""}
                   readOnly
                   disabled
                 />
               ) : (
                 <Dropdown
-                  label="Tipo de fornecedor"
-                  aria-label="Tipo de fornecedor"
+                  label={texts.typeLabel}
+                  aria-label={texts.typeLabel}
                   value={selectedType}
                   disabled={loading}
                   error={fieldErrors.type}
@@ -483,10 +482,10 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
               {typeInfo && (
                 <>
                   <TextField
-                    label="Nome *"
-                    aria-label="Nome do fornecedor"
+                    label={`${common.name} *`}
+                    aria-label={texts.nameLabel}
                     aria-required
-                    hint="Ex.: Twilio principal"
+                    hint={texts.nameHint}
                     value={name}
                     maxLength={100}
                     error={fieldErrors.name}
@@ -502,7 +501,7 @@ export function ProviderDetails({ provider, onClose, onSaved }: ProviderDetailsP
 
               {typeInfo && (
                 <Button type="submit" variant="primary" loading={loading}>
-                  {isEdit ? "Actualizar" : "Adicionar"}
+                  {isEdit ? common.update : common.add}
                 </Button>
               )}
 

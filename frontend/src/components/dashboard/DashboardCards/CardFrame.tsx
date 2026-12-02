@@ -1,5 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { GlowBorder, delayFor } from "@/components/dashboard/GlowBorder";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 
 interface CardFrameProps {
   title: string;
@@ -25,7 +28,7 @@ export function CardFrame({ title, className = "", align = "start", children }: 
     <div
       className={`relative flex min-w-0 flex-col gap-3 rounded-xl border border-neutral-100 bg-white p-4 shadow-lg shadow-primary/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/20 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${alignment} ${className}`}
     >
-      <h2 className="text-title font-bold text-secondary">{title}</h2>
+      <h2 className="text-title text-secondary">{title}</h2>
       {children}
       <GlowBorder delaySeconds={delayFor(title)} />
     </div>
@@ -34,5 +37,8 @@ export function CardFrame({ title, className = "", align = "start", children }: 
 
 /** What a chart shows when there is nothing to draw. */
 export function EmptyChart() {
-  return <p className="py-6 text-center text-body text-neutral-500">Sem dados.</p>;
+  const dictionary = useDictionary();
+  return (
+    <p className="py-6 text-center text-body text-neutral-500">{dictionary.dashboard.charts.noData}</p>
+  );
 }

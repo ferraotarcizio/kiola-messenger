@@ -6,15 +6,17 @@ import { Button } from "@/components/common/Button";
 import { Messages } from "@/components/groups/Messages";
 import { Phones } from "@/components/TestKit/Phones";
 import { ensureTestKit } from "@/lib/api/messaging";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 import type { TestKit as TestKitData } from "@/types/messaging";
 
 type KitGroup = "test" | "test2";
 
 /** Test page: the operator view of a Test Kit group next to up to three virtual phones. */
 export function TestKit() {
+  const dictionary = useDictionary();
   const [kit, setKit] = useState<TestKitData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Incremented by "Tentar novamente" to run the ensure call again.
+  // Incremented by "Try again" to run the ensure call again.
   const [attempt, setAttempt] = useState(0);
   const [selectedGroup, setSelectedGroup] = useState<KitGroup>("test");
 
@@ -30,14 +32,14 @@ export function TestKit() {
           else setError(result.message);
         })
         .catch((err) => {
-          if (!cancelled) setError(err instanceof Error ? err.message : "Unexpected error");
+          if (!cancelled) setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
         });
     }, 0);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [attempt]);
+  }, [attempt, dictionary]);
 
   function retry() {
     setError(null);
@@ -52,28 +54,28 @@ export function TestKit() {
           <span>{error}</span>
         </div>
         <Button type="button" variant="text" onClick={retry}>
-          Tentar novamente
+          {dictionary.common.retry}
         </Button>
       </div>
     );
   }
 
   if (!kit) {
-    return <p className="text-body text-neutral-500">A preparar o kit de teste...</p>;
+    return <p className="text-body text-neutral-500">{dictionary.testKit.preparing}</p>;
   }
 
   const groupId = selectedGroup === "test" ? kit.group_test_id : kit.group_test_2_id;
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <div className="flex gap-2" role="group" aria-label="Grupo de teste">
+      <div className="flex gap-2" role="group" aria-label={dictionary.testKit.groupLabel}>
         <Button
           type="button"
           variant={selectedGroup === "test" ? "primary" : "action"}
           aria-pressed={selectedGroup === "test"}
           onClick={() => setSelectedGroup("test")}
         >
-          Group Test 1
+          {dictionary.testKit.group1}
         </Button>
         <Button
           type="button"
@@ -81,7 +83,7 @@ export function TestKit() {
           aria-pressed={selectedGroup === "test2"}
           onClick={() => setSelectedGroup("test2")}
         >
-          Group Test 2
+          {dictionary.testKit.group2}
         </Button>
       </div>
 

@@ -9,6 +9,7 @@ import {
   uploadDocument,
 } from "@/lib/api/documents";
 import { loadActiveGroups } from "@/lib/groups";
+import { useDictionary, useLocaleTag } from "@/lib/i18n/I18nProvider";
 import type { DocumentItem } from "@/types/documents";
 import type { Group } from "@/types/messaging";
 
@@ -31,6 +32,9 @@ const POLL_INTERVAL_MS = 1500;
  * - While a document is uploading or processing, everything that picks a new one is locked.
  */
 export function useDocumentUpload() {
+  const { documents: texts, common } = useDictionary();
+  const unexpectedError = common.errors.unexpected;
+  const tag = useLocaleTag();
   const [groups, setGroups] = useState<Group[]>([]);
   const [groupsLoading, setGroupsLoading] = useState(true);
   const [groupId, setGroupId] = useState("");
@@ -61,13 +65,13 @@ export function useDocumentUpload() {
     }
     load().catch((err) => {
       if (cancelled) return;
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : unexpectedError);
       setGroupsLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [unexpectedError]);
 
   const poll = useCallback(async () => {
     if (!current) return;
@@ -77,14 +81,14 @@ export function useDocumentUpload() {
         // Deleted from the list page while it was processing.
         setCurrent(null);
         setPhase("idle");
-        setError("O documento foi removido.");
+        setError(texts.upload.documentRemoved);
       }
       return; // any other failure is temporary: the next tick tries again
     }
     setCurrent(result.data);
     if (result.data.status === "ready") setPhase("done");
     else if (result.data.status === "failed") setPhase("failed");
-  }, [current]);
+  }, [current, texts.upload.documentRemoved]);
 
   usePolling(poll, POLL_INTERVAL_MS, phase === "processing");
 
@@ -99,7 +103,7 @@ export function useDocumentUpload() {
   /** Validates a chosen file; an invalid one is refused with a message and not kept. */
   function selectFile(chosen: File | null) {
     if (locked || !chosen) return;
-    const problem = validateDocumentFile(chosen);
+    const problem = validateDocumentFile(chosen, texts, tag);
     if (problem) {
       setFile(null);
       setError(problem);

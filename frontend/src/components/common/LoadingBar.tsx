@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2, XCircle } from "lucide-react";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 
 export type LoadingBarStatus = "idle" | "active" | "success" | "error";
 
@@ -25,6 +26,7 @@ const FILL_CLASSES: Record<LoadingBarStatus, string> = {
  * `progressbar`, with the label as its text.
  */
 export function LoadingBar({ status, percent, label }: LoadingBarProps) {
+  const dictionary = useDictionary();
   const known = typeof percent === "number";
   const width = status === "success" || status === "error" ? 100 : known ? percent : 100;
   const clamped = Math.min(100, Math.max(0, width));
@@ -48,7 +50,7 @@ export function LoadingBar({ status, percent, label }: LoadingBarProps) {
       </div>
       <div
         role="progressbar"
-        aria-label={label ?? "Progresso"}
+        aria-label={label ?? dictionary.common.progress}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pulsing ? undefined : Math.round(clamped)}

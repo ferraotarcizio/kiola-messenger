@@ -1,3 +1,4 @@
+import { apiFailureText } from "@/lib/i18n/apiTexts";
 import type { ApiResponse, ListResponse } from "@/types/messaging";
 import type { DocumentItem, DocumentStatus } from "@/types/documents";
 
@@ -24,7 +25,7 @@ function normalise<T>(data: unknown): T {
     const detailMessage =
       typeof body?.detail?.message === "string" ? body.detail.message : null;
     return failure<T>(
-      detailMessage ?? "Invalid request. Check the data and try again.",
+      detailMessage ?? apiFailureText("invalidRequest"),
     );
   }
   return data as T;
@@ -38,7 +39,7 @@ async function request<T>(method: string, path: string): Promise<T> {
     const response = await fetch(`/api/rag-infra/${path}`, { method });
     return normalise<T>(await response.json().catch(() => null));
   } catch {
-    return failure<T>("The service is unavailable. Try again later.");
+    return failure<T>(apiFailureText("unreachable"));
   }
 }
 
@@ -99,7 +100,7 @@ export function uploadDocument(
     xhr.onerror = () =>
       resolve(
         failure<ApiResponse<DocumentItem>>(
-          "The service is unavailable. Try again later.",
+          apiFailureText("unreachable"),
         ),
       );
     const form = new FormData();

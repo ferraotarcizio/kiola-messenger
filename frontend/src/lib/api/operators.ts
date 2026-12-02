@@ -1,3 +1,4 @@
+import { apiFailureText } from "@/lib/i18n/apiTexts";
 import type {
   OperatorInviteResponse,
   OperatorListResponse,
@@ -53,7 +54,7 @@ export async function inviteOperators(
       typeof data?.detail?.message === "string" ? data.detail.message : null;
     return {
       success: false,
-      message: detailMessage ?? "Invalid request. Check the emails.",
+      message: detailMessage ?? apiFailureText("invalidEmails"),
       local: "operator_invitation",
       invited: [],
       already_exists: [],
@@ -81,7 +82,7 @@ export async function searchUsers(
       typeof data?.detail?.message === "string" ? data.detail.message : null;
     return {
       success: false,
-      message: detailMessage ?? "Invalid request. Check the name.",
+      message: detailMessage ?? apiFailureText("invalidName"),
       local: "search_users",
       data: null,
       pagination: null,

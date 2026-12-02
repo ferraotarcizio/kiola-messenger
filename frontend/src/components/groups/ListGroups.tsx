@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle } from "lucide-react";
 import { Confirmation } from "@/components/common/Confirmation";
@@ -12,19 +12,16 @@ import {
 import { Snackbar, type SnackbarType } from "@/components/common/Snackbar";
 import { CreateGroup } from "@/components/groups/CreateGroup";
 import { deactivateGroup, listGroups, reactivateGroup } from "@/lib/api/messaging";
+import { LIST_PAGE_WIDTH } from "@/lib/layout";
 import type { Group } from "@/types/messaging";
 import type { Pagination } from "@/types/pagination";
-
-const COLUMNS: ListItemColumn<Group>[] = [
-  { label: "Nome", render: (g) => g.name },
-  { label: "Descrição", render: (g) => g.description ?? "-" },
-  { label: "Membros", render: (g) => g.member_count ?? 0 },
-  { label: "Estado", render: (g) => (g.status === "active" ? "Ativo" : "Inativo") },
-];
+import { useDictionary, useLocalePath } from "@/lib/i18n/I18nProvider";
 
 /** Paginated list of groups with per-group actions. */
 export function ListGroups() {
   const router = useRouter();
+  const localePath = useLocalePath();
+  const dictionary = useDictionary();
   const [groups, setGroups] = useState<Group[]>([]);
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
@@ -36,6 +33,19 @@ export function ListGroups() {
   const [editingGroup, setEditingGroup] = useState<Group | null>(null);
   const [snackbar, setSnackbar] = useState<{ type: SnackbarType; message: string } | null>(null);
   const closeSnackbar = useCallback(() => setSnackbar(null), []);
+
+  const columns = useMemo<ListItemColumn<Group>[]>(
+    () => [
+      { label: dictionary.common.name, render: (g) => g.name },
+      { label: dictionary.common.description, render: (g) => g.description ?? "-", truncate: true },
+      { label: dictionary.groups.members, render: (g) => g.member_count ?? 0 },
+      {
+        label: dictionary.common.status,
+        render: (g) => (g.status === "active" ? dictionary.common.active : dictionary.common.inactive),
+      },
+    ],
+    [dictionary],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -55,7 +65,7 @@ export function ListGroups() {
         }
       } catch (err) {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Unexpected error");
+        setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
       } finally {
         if (!cancelled) setPageLoading(false);
       }
@@ -65,7 +75,7 @@ export function ListGroups() {
     return () => {
       cancelled = true;
     };
-  }, [page, reloadKey]);
+  }, [page, reloadKey, dictionary]);
 
   /** Replaces one group in the list, keeping its member count (not part of the update responses). */
   function applyGroup(updated: Group) {
@@ -90,7 +100,7 @@ export function ListGroups() {
         setError(result.message);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
     } finally {
       setLoadingId(null);
     }
@@ -104,18 +114,32 @@ export function ListGroups() {
 
   function getActions(group: Group): ListItemAction[] {
     return [
-      { label: "Mensagens", onClick: () => router.push(`/dashboard/groups/${group.id}/messages`) },
-      { label: "Contactos", onClick: () => router.push(`/dashboard/groups/${group.id}/contacts`) },
-      { label: "Editar", onClick: () => setEditingGroup(group) },
+      {
+        label: dictionary.groups.messages,
+        onClick: () => router.push(localePath(`/dashboard/groups/${group.id}/messages`)),
+      },
+      {
+        label: dictionary.groups.contacts,
+        onClick: () => router.push(localePath(`/dashboard/groups/${group.id}/contacts`)),
+      },
+      { label: dictionary.common.edit, onClick: () => setEditingGroup(group) },
       group.status === "active"
-        ? { label: "Desativar", onClick: () => setPendingGroup(group), loading: loadingId === group.id }
-        : { label: "Ativar", onClick: () => handleToggle(group), loading: loadingId === group.id },
+        ? {
+            label: dictionary.common.deactivate,
+            onClick: () => setPendingGroup(group),
+            loading: loadingId === group.id,
+          }
+        : {
+            label: dictionary.common.activate,
+            onClick: () => handleToggle(group),
+            loading: loadingId === group.id,
+          },
     ];
   }
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-5">
-      <h1 className="text-title font-bold text-secondary">Grupos</h1>
+    <div className={`flex ${LIST_PAGE_WIDTH} flex-col gap-5`}>
+      <h1 className="text-title text-secondary">{dictionary.groups.title}</h1>
 
       {error && (
         <div className="flex items-start gap-2 rounded-lg bg-error/10 px-3 py-2 text-body text-error">
@@ -125,11 +149,12 @@ export function ListGroups() {
       )}
 
       <ListItems
+        actionsPlacement="below"
         items={groups}
         getKey={(group) => group.id}
-        columns={COLUMNS}
+        columns={columns}
         getActions={getActions}
-        emptyMessage={pageLoading ? "A carregar..." : "Nenhum grupo encontrado."}
+        emptyMessage={pageLoading ? dictionary.common.loading : dictionary.groups.empty}
         pagination={pagination}
         paginationLoading={pageLoading}
         onPrevious={() => setPage((p) => p - 1)}
@@ -138,7 +163,7 @@ export function ListGroups() {
 
       <Confirmation
         open={pendingGroup !== null}
-        text="Este grupo será desativado e deixará de receber mensagens."
+        text={dictionary.groups.confirmDeactivate}
         onConfirm={handleConfirm}
         onCancel={() => setPendingGroup(null)}
         loading={pendingGroup !== null && loadingId === pendingGroup.id}
@@ -153,7 +178,7 @@ export function ListGroups() {
             // Reload the page: the member count may have changed with the contacts.
             setReloadKey((key) => key + 1);
             setEditingGroup(null);
-            setSnackbar({ type: "success", message: "Grupo actualizado com sucesso!" });
+            setSnackbar({ type: "success", message: dictionary.groups.updated });
           }}
         />
       )}

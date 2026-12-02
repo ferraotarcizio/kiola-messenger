@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { BarCard } from "@/components/dashboard/DashboardCards/BarCard";
+import { renderWithI18n } from "@/lib/i18n/renderWithI18n";
 import type { ChartItem } from "@/types/dashboard-cards";
 
 const ITEMS: ChartItem[] = [
@@ -10,7 +11,7 @@ const ITEMS: ChartItem[] = [
 ];
 
 function renderBars(items: ChartItem[] = ITEMS) {
-  return render(<BarCard title="Mensagens" items={items} xLegend="Estado" yLegend="Quantidade" />);
+  return renderWithI18n(<BarCard title="Mensagens" items={items} xLegend="Estado" yLegend="Quantidade" />);
 }
 
 describe("BarCard", () => {
@@ -86,11 +87,12 @@ describe("BarCard", () => {
     expect(screen.getAllByText("1").length).toBeGreaterThan(0);
   });
 
-  test("a long name is cut by CSS and the whole name is a tooltip", () => {
+  test("a long name wraps onto more lines instead of being cut, and the whole name is a tooltip", () => {
     const name = "Uma instituição com um nome extremamente comprido";
     renderBars([{ name, value: 3, color: "#000" }]);
     const label = screen.getByText(name, { selector: "p" });
-    expect(label.className).toContain("truncate");
+    expect(label.className).toContain("break-words");
+    expect(label.className).not.toContain("truncate");
     expect(label.getAttribute("title")).toBe(name);
   });
 
@@ -104,6 +106,27 @@ describe("BarCard", () => {
     renderBars([]);
     expect(screen.getByText("Sem dados.")).not.toBeNull();
     expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  test("in English it shows 'No data.' and writes the text alternative with en-GB numbers", () => {
+    const { unmount } = renderWithI18n(
+      <BarCard title="Messages" items={[]} xLegend="State" yLegend="Amount" />,
+      "en",
+    );
+    expect(screen.getByText("No data.")).not.toBeNull();
+    expect(screen.queryByText("Sem dados.")).toBeNull();
+    unmount();
+    renderWithI18n(
+      <BarCard
+        title="Messages"
+        items={[{ name: "Sent", value: 12345, color: "#000" }]}
+        xLegend="State"
+        yLegend="Amount"
+      />,
+      "en",
+    );
+    expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Messages: Sent 12,345");
+    expect(screen.getByTitle("Sent: 12,345")).not.toBeNull();
   });
 
   test("uses font tokens for its texts", () => {

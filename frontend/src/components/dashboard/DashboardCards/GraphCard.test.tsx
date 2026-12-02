@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GraphCard } from "@/components/dashboard/DashboardCards/GraphCard";
-import { MONTH_LABELS } from "@/lib/charts";
+import { renderWithI18n, testDictionary } from "@/lib/i18n/renderWithI18n";
 import type { GraphSeries } from "@/types/dashboard-cards";
 
 /**
@@ -32,6 +32,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const MONTHS = { pt: testDictionary("pt").common.months, en: testDictionary("en").common.months };
+
 const SENT: GraphSeries = {
   legend: "Enviadas",
   color: "#0f766e",
@@ -40,15 +42,15 @@ const SENT: GraphSeries = {
 const RECEIVED: GraphSeries = { legend: "Recebidas", color: "#dc2626", values: [5, 15, 25] };
 
 function renderGraph(series: GraphSeries[] = [SENT, RECEIVED]) {
-  return render(
+  return renderWithI18n(
     <GraphCard title="Mensagens por mês" series={series} xLegend="Mês" yLegend="Mensagens" />,
   );
 }
 
-function monthLabels(container: HTMLElement): string[] {
+function monthLabels(container: HTMLElement, months: readonly string[] = MONTHS.pt): string[] {
   return Array.from(container.querySelectorAll("svg text"))
     .map((node) => node.textContent ?? "")
-    .filter((text) => (MONTH_LABELS as readonly string[]).includes(text));
+    .filter((text) => months.includes(text));
 }
 
 describe("GraphCard", () => {
@@ -63,7 +65,47 @@ describe("GraphCard", () => {
 
   test("names the twelve months, January to December, in Portuguese", () => {
     const { container } = renderGraph();
-    expect(monthLabels(container)).toEqual([...MONTH_LABELS]);
+    expect(monthLabels(container)).toEqual([...MONTHS.pt]);
+  });
+
+  test("names the twelve months in English in the English interface", () => {
+    const { container } = renderWithI18n(
+      <GraphCard title="Messages per month" series={[SENT]} xLegend="Months" yLegend="Messages" />,
+      "en",
+    );
+    expect(monthLabels(container, MONTHS.en)).toEqual([
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ]);
+  });
+
+  test("in English the tooltips, the text alternative and the empty text are in English", () => {
+    const series = [{ legend: "Sent", color: "#000", values: [1234, null, 3] }];
+    const { container, rerender } = renderWithI18n(
+      <GraphCard title="Messages per month" series={series} xLegend="Months" yLegend="Messages" />,
+      "en",
+    );
+    const tooltips = Array.from(container.querySelectorAll("svg circle title")).map(
+      (title) => title.textContent,
+    );
+    expect(tooltips).toEqual(["Sent - Jan: 1,234", "Sent - Mar: 3"]);
+    expect(screen.getByRole("img").getAttribute("aria-label")).toBe(
+      "Messages per month: Sent (Jan 1,234, Mar 3)",
+    );
+    rerender(
+      <GraphCard title="Messages per month" series={[]} xLegend="Months" yLegend="Messages" />,
+    );
+    expect(screen.getByText("No data.")).not.toBeNull();
   });
 
   test("on a narrow card it names every second month and keeps every point", () => {

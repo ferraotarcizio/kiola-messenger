@@ -1,7 +1,7 @@
 /**
  * Development-only test user credentials.
  *
- * Used exclusively by the "Users Tests" debug panel on the login screen to
+ * Used exclusively by the "Test users" debug panel on the login screen to
  * speed up manual testing. This file MUST NOT be used outside development:
  * it contains plaintext passwords and is only imported by components that
  * are gated behind `process.env.NODE_ENV !== "production"`.
@@ -51,7 +51,7 @@ export const TEST_USERS: TestUser[] = [
     email: "operator3@gmail.com",
     password: "operator3@",
   },
-    {
+  {
     name: "Joana Arlindo",
     role: "operator",
     email: "operator4@gmail.com",

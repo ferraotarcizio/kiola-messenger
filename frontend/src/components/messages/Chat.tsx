@@ -5,9 +5,11 @@ import { AlertCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { TextField } from "@/components/common/TextField";
 import { DeliveryTick } from "@/components/messages/DeliveryTick";
-import { contactTitle, conversationBadge, formatDateTime } from "@/helpers/messaging";
+import { contactTitle, conversationBadge } from "@/helpers/messaging";
 import { usePolling } from "@/hooks/usePolling";
 import { getConversation, replyToConversation, setConversationStatus } from "@/lib/api/messaging";
+import { formatDateTime, interpolate } from "@/lib/i18n/format";
+import { useDictionary, useLocaleTag } from "@/lib/i18n/I18nProvider";
 import type { ConversationDetail, Message } from "@/types/messaging";
 
 interface ChatProps {
@@ -26,6 +28,8 @@ function bubbleTitle(message: Message, groupName: string): string {
 
 /** One conversation: messages in time order, reply box and the solved/unsolved button. */
 export function Chat({ conversationId, onBack }: ChatProps) {
+  const dictionary = useDictionary();
+  const tag = useLocaleTag();
   const [conversation, setConversation] = useState<ConversationDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +52,9 @@ export function Chat({ conversationId, onBack }: ChatProps) {
           setError(result.message);
         }
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Unexpected error");
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -58,7 +64,7 @@ export function Chat({ conversationId, onBack }: ChatProps) {
     return () => {
       cancelled = true;
     };
-  }, [conversationId, reloadKey]);
+  }, [conversationId, reloadKey, dictionary]);
 
   // Poll by re-running the load above: it only sets `loading` to false, so there is no spinner
   // after the first load, and the typed text is not touched.
@@ -83,7 +89,7 @@ export function Chat({ conversationId, onBack }: ChatProps) {
       setText("");
       setReloadKey((key) => key + 1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
     } finally {
       setSending(false);
     }
@@ -105,27 +111,28 @@ export function Chat({ conversationId, onBack }: ChatProps) {
         setError(result.message);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
     } finally {
       setStatusLoading(false);
     }
   }
 
-  const badge = conversation ? conversationBadge(conversation.status) : null;
+  const badge = conversation ? conversationBadge(conversation.status, dictionary) : null;
+  const labels = dictionary.messages.conversation;
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button type="button" variant="text" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" />
-          Voltar
+          {dictionary.common.back}
         </Button>
 
         {conversation && badge && (
           <div className="flex items-center gap-3">
             <span className={`text-body font-bold ${badge.textClass}`}>{badge.label}</span>
             <Button type="button" variant="action" loading={statusLoading} onClick={handleToggleStatus}>
-              {conversation.status === "unsolved" ? "Marcar como resolvida" : "Reabrir"}
+              {conversation.status === "unsolved" ? labels.markSolved : labels.reopen}
             </Button>
           </div>
         )}
@@ -133,16 +140,18 @@ export function Chat({ conversationId, onBack }: ChatProps) {
 
       {conversation && badge && (
         <header className={`rounded-lg bg-white px-4 py-3 shadow-sm ${badge.borderClass}`}>
-          <h1 className="text-title font-bold text-secondary">
+          <h1 className="text-title text-secondary">
             {contactTitle(conversation.contact.full_name, conversation.contact.phone)}
           </h1>
           <p className="text-body text-neutral-500">
-            Grupo: {conversation.group_name}
-            {conversation.assigned_user_name ? ` · Atribuída a ${conversation.assigned_user_name}` : ""}
+            {interpolate(labels.group, { name: conversation.group_name })}
+            {conversation.assigned_user_name
+              ? ` · ${interpolate(labels.assignedTo, { name: conversation.assigned_user_name })}`
+              : ""}
           </p>
           {conversation.status === "unsolved" && conversation.escalation_note && (
             <p className="mt-1 text-body text-secondary">
-              <span className="font-bold">Nota da IA: </span>
+              <span className="font-bold">{labels.aiNote} </span>
               {conversation.escalation_note}
             </p>
           )}
@@ -157,7 +166,7 @@ export function Chat({ conversationId, onBack }: ChatProps) {
       )}
 
       <div className="flex max-h-[55vh] min-h-48 flex-col gap-3 overflow-y-auto rounded-lg border border-neutral-200 bg-neutral-50 p-4">
-        {loading && <p className="text-body text-neutral-500">A carregar...</p>}
+        {loading && <p className="text-body text-neutral-500">{dictionary.common.loading}</p>}
 
         {conversation?.messages.map((message) => {
           const outbound = message.direction === "outbound";
@@ -173,7 +182,7 @@ export function Chat({ conversationId, onBack }: ChatProps) {
                 </p>
                 <p className="whitespace-pre-wrap break-words text-body text-secondary">{message.body}</p>
                 <p className="mt-1 flex items-center justify-end gap-2 text-body text-neutral-500">
-                  {formatDateTime(message.created_at)}
+                  {formatDateTime(tag, message.created_at)}
                   {outbound && <DeliveryTick status={message.delivery_status} error={message.error} compact />}
                 </p>
               </div>
@@ -193,8 +202,8 @@ export function Chat({ conversationId, onBack }: ChatProps) {
         <div className="flex-1">
           <TextField
             multiline
-            aria-label="Resposta"
-            hint="Escreva a resposta"
+            aria-label={labels.replyLabel}
+            hint={labels.replyHint}
             value={text}
             maxLength={1600}
             rows={2}
@@ -202,7 +211,7 @@ export function Chat({ conversationId, onBack }: ChatProps) {
           />
         </div>
         <Button type="submit" variant="primary" disabled={!text.trim() || !conversation} loading={sending}>
-          Enviar
+          {dictionary.common.send}
         </Button>
       </form>
     </div>

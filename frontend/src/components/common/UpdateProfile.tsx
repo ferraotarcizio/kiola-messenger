@@ -4,6 +4,7 @@ import { useState, type HTMLAttributes } from "react";
 import { AlertCircle, X } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { TextField } from "@/components/common/TextField";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 
 export interface ProfileField {
   key: string;
@@ -15,20 +16,21 @@ export interface ProfileField {
   inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
 }
 
+type SubmitOutcome = Promise<{ success: boolean; message: string }>;
+
 interface UpdateProfileProps {
   fields: ProfileField[];
   onClose: () => void;
   /** Receives only the editable fields that changed. Returns the outcome; on success the dialog closes. */
-  onSubmit: (
-    changes: Record<string, string>,
-  ) => Promise<{ success: boolean; message: string }>;
+  onSubmit: (changes: Record<string, string>) => SubmitOutcome;
 }
 
 /**
- * "Editar perfil" dialog: shows every profile field, but only the ones with
+ * "Edit profile" dialog: shows every profile field, but only the ones with
  * `editable = true` can be changed. The caller performs the update.
  */
 export function UpdateProfile({ fields, onClose, onSubmit }: UpdateProfileProps) {
+  const dictionary = useDictionary();
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.map((field) => [field.key, field.value])),
   );
@@ -56,7 +58,7 @@ export function UpdateProfile({ fields, onClose, onSubmit }: UpdateProfileProps)
         setError(result.message);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
     } finally {
       setLoading(false);
     }
@@ -67,14 +69,14 @@ export function UpdateProfile({ fields, onClose, onSubmit }: UpdateProfileProps)
       <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-8 shadow-2xl shadow-neutral-900/20">
         <button
           type="button"
-          aria-label="Fechar"
+          aria-label={dictionary.common.close}
           onClick={onClose}
           className="absolute right-4 top-4 cursor-pointer text-neutral-400 hover:text-neutral-600"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <h1 className="mb-6 text-center text-base font-bold text-blue-900">Editar perfil</h1>
+        <h1 className="mb-6 text-center text-title text-blue-900">{dictionary.common.editProfile}</h1>
 
         <form
           className="flex flex-col gap-4"
@@ -106,14 +108,14 @@ export function UpdateProfile({ fields, onClose, onSubmit }: UpdateProfileProps)
           )}
 
           {error && (
-            <div className="flex items-start gap-2 rounded-lg bg-error/10 px-3 py-2 text-sm text-error">
+            <div className="flex items-start gap-2 rounded-lg bg-error/10 px-3 py-2 text-caption text-error">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <Button type="submit" variant="primary" disabled={!hasChanges} loading={loading}>
-            Atualizar
+            {dictionary.common.update}
           </Button>
         </form>
       </div>

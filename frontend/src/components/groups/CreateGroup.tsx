@@ -7,6 +7,8 @@ import { TextField } from "@/components/common/TextField";
 import { ContactPicker } from "@/components/contacts/ContactPicker";
 import { createGroup, updateGroup } from "@/lib/api/messaging";
 import { applyMemberChanges, loadActiveMemberIds } from "@/lib/groupMembers";
+import { interpolate } from "@/lib/i18n/format";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 import type { Group } from "@/types/messaging";
 
 interface CreateGroupProps {
@@ -20,10 +22,11 @@ interface CreateGroupProps {
 
 /**
  * Group form: creates a group (POST) or, with `group`, updates its name and description
- * (PATCH, button "Actualizar"). The button "Adicionar contactos" opens a picker; the choice
+ * (PATCH, button "Update"). The button "Add contacts" opens a picker; the choice
  * is only saved on submit (members are added, and removed when editing). Always a dialog.
  */
 export function CreateGroup({ group, onClose, onDone }: CreateGroupProps) {
+  const dictionary = useDictionary();
   const isEdit = group !== undefined;
   const [name, setName] = useState(group?.name ?? "");
   const [description, setDescription] = useState(group?.description ?? "");
@@ -55,7 +58,9 @@ export function CreateGroup({ group, onClose, onDone }: CreateGroupProps) {
         }
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Unexpected error");
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
+        }
       })
       .finally(() => {
         if (!cancelled) setMembersLoading(false);
@@ -64,7 +69,7 @@ export function CreateGroup({ group, onClose, onDone }: CreateGroupProps) {
     return () => {
       cancelled = true;
     };
-  }, [group]);
+  }, [group, dictionary]);
 
   /** The X button. When creating, the form is cleared: Next.js can keep the state of a page left behind. */
   function handleClose() {
@@ -112,7 +117,7 @@ export function CreateGroup({ group, onClose, onDone }: CreateGroupProps) {
       const changes = await applyMemberChanges(target.id, memberIds, selected);
       setMemberIds(changes.known);
       if (changes.error) {
-        setError(`Grupo guardado, mas não foi possível actualizar os contactos: ${changes.error}`);
+        setError(interpolate(dictionary.groups.form.contactsNotUpdated, { error: changes.error }));
         return;
       }
 
@@ -125,7 +130,7 @@ export function CreateGroup({ group, onClose, onDone }: CreateGroupProps) {
       }
       onDone?.(target);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      setError(err instanceof Error ? err.message : dictionary.common.errors.unexpected);
     } finally {
       setLoading(false);
     }
@@ -133,8 +138,8 @@ export function CreateGroup({ group, onClose, onDone }: CreateGroupProps) {
 
   const form = (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-      <h1 className="text-center text-title font-bold text-secondary">
-        {isEdit ? "Editar grupo" : "Criar grupo"}
+      <h1 className="text-center text-title text-secondary">
+        {isEdit ? dictionary.groups.form.editTitle : dictionary.groups.form.createTitle}
       </h1>
 
       {error && (
@@ -145,16 +150,16 @@ export function CreateGroup({ group, onClose, onDone }: CreateGroupProps) {
       )}
 
       <TextField
-        label="Nome do grupo"
-        hint="Ex.: Agricultores de Malanje"
+        label={dictionary.groups.form.nameLabel}
+        hint={dictionary.groups.form.nameHint}
         value={name}
         maxLength={255}
         onChange={(event) => setName(event.target.value)}
       />
       <TextField
         multiline
-        label="Descrição"
-        hint="Finalidade do grupo. Exemplo: Comunicação sobre colheita de amendoim."
+        label={dictionary.common.description}
+        hint={dictionary.groups.form.descriptionHint}
         value={description}
         onChange={(event) => setDescription(event.target.value)}
       />
@@ -166,7 +171,9 @@ export function CreateGroup({ group, onClose, onDone }: CreateGroupProps) {
         loading={membersLoading}
         onClick={() => setShowPicker(true)}
       >
-        {selected.size > 0 ? `Adicionar contactos (${selected.size})` : "Adicionar contactos"}
+        {selected.size > 0
+          ? interpolate(dictionary.groups.form.addContactsCount, { count: selected.size })
+          : dictionary.groups.form.addContacts}
       </Button>
 
       <Button
@@ -175,7 +182,7 @@ export function CreateGroup({ group, onClose, onDone }: CreateGroupProps) {
         disabled={!name.trim() || membersLoading}
         loading={loading}
       >
-        {isEdit ? "Actualizar" : "Criar"}
+        {isEdit ? dictionary.common.update : dictionary.common.create}
       </Button>
     </form>
   );
@@ -194,7 +201,7 @@ export function CreateGroup({ group, onClose, onDone }: CreateGroupProps) {
       <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-8 shadow-2xl shadow-neutral-900/20">
         <button
           type="button"
-          aria-label="Fechar"
+          aria-label={dictionary.common.close}
           onClick={handleClose}
           className="absolute right-4 top-4 cursor-pointer text-neutral-400 hover:text-neutral-600"
         >

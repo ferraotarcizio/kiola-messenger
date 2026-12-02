@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { CircularCard } from "@/components/dashboard/DashboardCards/CircularCard";
+import { renderWithI18n } from "@/lib/i18n/renderWithI18n";
 import type { ChartItem } from "@/types/dashboard-cards";
 
 const CIRCUMFERENCE = 2 * Math.PI * 40;
@@ -12,7 +13,7 @@ const ITEMS: ChartItem[] = [
 ];
 
 function renderRing(items: ChartItem[] = ITEMS, totalNumber = 100) {
-  return render(<CircularCard title="Respostas da IA" totalNumber={totalNumber} items={items} />);
+  return renderWithI18n(<CircularCard title="Respostas da IA" totalNumber={totalNumber} items={items} />);
 }
 
 function circles(container: HTMLElement): SVGCircleElement[] {
@@ -82,10 +83,10 @@ describe("CircularCard", () => {
       ],
       3,
     );
-    // The percentage is the last element of each row of the legend.
+    // The percentage is the last text of each row of the legend (after the name and the value).
     const shares = screen
       .getAllByRole("listitem")
-      .map((row) => parseInt(row.lastElementChild!.textContent!, 10));
+      .map((row) => parseInt(row.lastElementChild!.lastElementChild!.textContent!, 10));
     expect(shares).toEqual([34, 33, 33]);
     expect(shares.reduce((sum, share) => sum + share, 0)).toBe(100);
   });
@@ -138,6 +139,29 @@ describe("CircularCard", () => {
     renderRing([], 0);
     expect(screen.getByText("Sem dados.")).not.toBeNull();
     expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  test("in English it says 'Total', 'No data.' and groups the thousands with a comma", () => {
+    const { unmount } = renderWithI18n(
+      <CircularCard title="AI answers" totalNumber={0} items={[]} />,
+      "en",
+    );
+    expect(screen.getByText("No data.")).not.toBeNull();
+    unmount();
+    renderWithI18n(
+      <CircularCard
+        title="AI answers"
+        totalNumber={12345}
+        items={[{ name: "Answered", value: 12345, color: "#0f766e" }]}
+      />,
+      "en",
+    );
+    expect(screen.getByText("Total")).not.toBeNull();
+    // Once in the centre and once in the legend.
+    expect(screen.getAllByText("12,345", { selector: "span" })).toHaveLength(2);
+    expect(screen.getByRole("img").getAttribute("aria-label")).toBe(
+      "AI answers: Answered 12,345. Total 12,345",
+    );
   });
 
   test("the total uses the metric font token and may wrap when it is long", () => {

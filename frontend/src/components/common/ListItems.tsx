@@ -2,6 +2,7 @@
 
 import { ReactNode } from "react";
 import { Button } from "@/components/common/Button";
+import { useDictionary } from "@/lib/i18n/I18nProvider";
 import type { Pagination } from "@/types/pagination";
 
 export interface ListItemAction {
@@ -15,9 +16,20 @@ export interface ListItemAction {
 export interface ListItemColumn<T> {
   label: string;
   render: (item: T) => ReactNode;
+  /**
+   * Keep the value on one line and cut it with an ellipsis (a long description, the last message
+   * of a conversation). When `render` gives a string, the whole text is the tooltip of the value.
+   */
+  truncate?: boolean;
 }
 
 interface ListItemsProps<T> {
+  /**
+   * Where the action buttons sit on a wide screen: `side` (default) puts them to the right of the
+   * fields, `below` puts them under the fields, aligned to the right. Use `below` for an item with
+   * many actions, so that they do not take the width that the fields need.
+   */
+  actionsPlacement?: "side" | "below";
   items: T[];
   getKey: (item: T) => string;
   columns: ListItemColumn<T>[];
@@ -25,7 +37,7 @@ interface ListItemsProps<T> {
   /** Optional border classes of an item's card (default: thin neutral border). */
   getItemBorder?: (item: T) => string;
   emptyMessage?: string;
-  /** Backend pagination info. "Anterior"/"Seguinte" are shown only when there is a page to go to. */
+  /** Backend pagination info. "Previous"/"Next" are shown only when there is a page to go to. */
   pagination?: Pagination | null;
   onPrevious?: () => void;
   onNext?: () => void;
@@ -40,17 +52,19 @@ interface ListItemsProps<T> {
  * Reusable across any "list + per-item actions" page (countries, operators, etc.).
  */
 export function ListItems<T>({
+  actionsPlacement = "side",
   items,
   getKey,
   columns,
   getActions,
   getItemBorder,
-  emptyMessage = "Nenhum item encontrado.",
+  emptyMessage,
   pagination,
   onPrevious,
   onNext,
   paginationLoading = false,
 }: ListItemsProps<T>) {
+  const dictionary = useDictionary();
   const showPrevious = Boolean(pagination?.has_previous && onPrevious);
   const showNext = Boolean(pagination?.has_next && onNext);
 
@@ -59,14 +73,14 @@ export function ListItems<T>({
       <div>
         {showPrevious && (
           <Button type="button" variant="text" disabled={paginationLoading} onClick={onPrevious}>
-            Anterior
+            {dictionary.common.previous}
           </Button>
         )}
       </div>
       <div>
         {showNext && (
           <Button type="button" variant="text" disabled={paginationLoading} onClick={onNext}>
-            Seguinte
+            {dictionary.common.next}
           </Button>
         )}
       </div>
@@ -76,7 +90,7 @@ export function ListItems<T>({
   if (items.length === 0) {
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-sm text-neutral-500">{emptyMessage}</p>
+        <p className="text-caption text-neutral-500">{emptyMessage ?? dictionary.common.emptyList}</p>
         {navigation}
       </div>
     );
@@ -87,26 +101,38 @@ export function ListItems<T>({
       {items.map((item) => (
         <div
           key={getKey(item)}
-          className={`flex flex-col gap-3 rounded-lg bg-white px-4 py-3 shadow-sm md:flex-row md:items-center md:justify-between md:gap-4 ${
-            getItemBorder?.(item) ?? "border border-neutral-200"
-          }`}
+          className={`flex flex-col gap-3 rounded-lg bg-white px-4 py-3 shadow-sm ${
+            actionsPlacement === "side" ? "md:flex-row md:items-center md:justify-between md:gap-4" : ""
+          } ${getItemBorder?.(item) ?? "border border-neutral-200"}`}
         >
           <dl
             style={{ "--cols": columns.length } as React.CSSProperties}
             className="grid min-w-0 flex-1 gap-1 text-body text-secondary md:gap-x-4 md:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))]"
           >
-            {columns.map((column) => (
-              <div key={column.label} className="flex min-w-0 gap-1 md:flex-col md:gap-0">
-                <dt className="shrink-0 font-bold">
-                  {column.label}
-                  <span className="md:hidden">:</span>
-                </dt>
-                <dd className="min-w-0 break-words font-normal">{column.render(item)}</dd>
-              </div>
-            ))}
+            {columns.map((column) => {
+              const value = column.render(item);
+              return (
+                <div key={column.label} className="flex min-w-0 gap-1 md:flex-col md:gap-0">
+                  <dt className="shrink-0 font-bold">
+                    {column.label}
+                    <span className="md:hidden">:</span>
+                  </dt>
+                  <dd
+                    className={`min-w-0 font-normal ${column.truncate ? "truncate" : "break-words"}`}
+                    title={column.truncate && typeof value === "string" ? value : undefined}
+                  >
+                    {value}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
 
-          <div className="flex flex-wrap gap-2 md:shrink-0">
+          <div
+            className={`flex flex-wrap gap-2 ${
+              actionsPlacement === "side" ? "md:shrink-0" : "md:justify-end"
+            }`}
+          >
             {getActions(item).map((action) => (
               <Button
                 key={action.label}

@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Menu as MenuIcon, X, type LucideIcon } from "lucide-react";
+import { LanguageButton } from "@/components/common/LanguageButton";
+import { useDictionary, useLocalePath } from "@/lib/i18n/I18nProvider";
 
 export interface MenuLink {
   label: string;
@@ -19,12 +21,14 @@ interface MenuProps {
 /** Reusable top navigation bar: logo on the left, links centered, collapses to a hamburger on mobile. */
 export function Menu({ links }: MenuProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const localePath = useLocalePath();
+  const dictionary = useDictionary();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-blue-100 bg-blue-50/95 shadow-sm backdrop-blur-md">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-0">
         {/* Logo */}
-        <Link href="/login" className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-md">
+        <Link href={localePath("/login")} className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-md">
           <Image
             src="/kiola_logo.png"
             alt="Kiola Messenger"
@@ -32,7 +36,7 @@ export function Menu({ links }: MenuProps) {
             height={40}
             className="h-10 w-10 object-contain"
           />
-          <span className="hidden text-xl font-bold text-blue-700 md:inline">
+          <span className="hidden text-title font-title text-blue-700 md:inline">
             Messenger
           </span>
         </Link>
@@ -44,8 +48,8 @@ export function Menu({ links }: MenuProps) {
             return link.highlight ? (
               <Link
                 key={link.href}
-                href={link.href}
-                className="flex items-center gap-2 rounded-md border border-blue-300 bg-blue-50 px-5 py-2 text-base font-semibold text-blue-700 transition-all duration-200 hover:bg-blue-100 hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                href={localePath(link.href)}
+                className="flex items-center gap-2 rounded-md border border-blue-300 bg-blue-50 px-5 py-2 text-button font-button text-blue-700 transition-all duration-200 hover:bg-blue-100 hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               >
                 {Icon && <Icon className="h-4 w-4" />}
                 {link.label}
@@ -53,8 +57,8 @@ export function Menu({ links }: MenuProps) {
             ) : (
               <Link
                 key={link.href}
-                href={link.href}
-                className="flex items-center gap-2 rounded-md px-4 py-2 text-base font-bold text-blue-900 transition-all duration-200 hover:bg-blue-100 hover:text-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
+                href={localePath(link.href)}
+                className="flex items-center gap-2 rounded-md px-4 py-2 text-button font-button text-blue-900 transition-all duration-200 hover:bg-blue-100 hover:text-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
               >
                 {Icon && <Icon className="h-4 w-4" />}
                 {link.label}
@@ -63,10 +67,13 @@ export function Menu({ links }: MenuProps) {
           })}
         </div>
 
+        {/* Language selector (desktop; on mobile it is inside the menu) */}
+        <LanguageButton className="hidden md:block" />
+
         {/* Mobile toggle */}
         <button
           type="button"
-          aria-label="Abrir menu"
+          aria-label={dictionary.nav.openMenu}
           onClick={() => setIsOpen((open) => !open)}
           className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-700 hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-blue-500 md:hidden"
         >
@@ -82,10 +89,10 @@ export function Menu({ links }: MenuProps) {
             return (
               <Link
                 key={link.href}
-                href={link.href}
+                href={localePath(link.href)}
                 onClick={() => setIsOpen(false)}
                 className={`
-                flex items-center justify-center gap-2 rounded-md px-4 py-3 text-center text-base font-bold transition-all duration-200
+                flex items-center justify-center gap-2 rounded-md px-4 py-3 text-center text-button font-button transition-all duration-200
                 ${link.highlight 
                   ? "bg-blue-50 border border-blue-300 text-blue-700 hover:bg-blue-100" 
                   : "text-blue-900 hover:bg-blue-100 hover:text-blue-950"
@@ -98,6 +105,8 @@ export function Menu({ links }: MenuProps) {
               </Link>
             );
           })}
+
+          <LanguageButton className="self-center" />
         </div>
       )}
     </header>
