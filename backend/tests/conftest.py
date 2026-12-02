@@ -252,3 +252,13 @@ def statement_counter(engine: Engine) -> Iterator[StatementCounter]:
 def statement_counting(engine: Engine) -> Callable[[], AbstractContextManager[StatementCounter]]:
     """Factory of statement counters for Hypothesis bodies (`with statement_counting() as c:`)."""
     return lambda: count_statements(engine)
+
+
+@pytest.fixture(autouse=True)
+def _reranker_off_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The optional reranker is off in every test, whatever the environment of the developer says.
+
+    The container `.env` names a reranker model, which would reorder the results of the tests that
+    check the order of the fusion. The tests of the reranker set the variable themselves.
+    """
+    monkeypatch.delenv("RAG_RERANKER_MODEL", raising=False)

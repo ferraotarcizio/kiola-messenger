@@ -16,7 +16,8 @@ httpx
 cryptography
 python-multipart
 boto3
-pypdf
+# Version 7 reads table-of-contents lines differently from the 6.x used to write the RAG benchmark.
+pypdf<7
 sentence-transformers
 pdfplumber
 openai
