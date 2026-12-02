@@ -4,7 +4,59 @@
     "description": "Kiola Messenger — plataforma de comunicação institucional por SMS"
   },
   "landing": {
-    "goToLogin": "Ir para o início de sessão"
+    "hero": {
+      "title": "Transforme comunicados por SMS de sentido único em conversas de dois sentidos, respondidas por IA com base nos seus documentos aprovados.",
+      "text": "Os cidadãos respondem por SMS e recebem a resposta na mesma conversa. As pessoas intervêm quando é importante.",
+      "signIn": "Entrar",
+      "register": "Registar a sua instituição"
+    },
+    "features": {
+      "title": "O que o Kiola faz",
+      "subtitle": "Uma plataforma para governos e ONG que querem ouvir as pessoas que informam.",
+      "items": [
+        {
+          "title": "SMS com contexto de campanha",
+          "text": "Uma resposta fica ligada à campanha e à instituição que enviou a mensagem, por isso cada resposta tem contexto."
+        },
+        {
+          "title": "Respostas a partir dos seus documentos",
+          "text": "A IA pesquisa apenas os documentos que a sua instituição aprovou. Não adivinha e nunca lê os ficheiros de outra instituição."
+        },
+        {
+          "title": "Pessoas no circuito",
+          "text": "Quando uma pergunta exige juízo ou os documentos não a cobrem, a conversa passa para um operador, com uma nota do motivo."
+        },
+        {
+          "title": "Indicadores que importam",
+          "text": "Veja que perguntas se repetem, que conversas continuam em aberto e como vão as suas mensagens, mês a mês."
+        },
+        {
+          "title": "Várias instituições, uma plataforma",
+          "text": "Cada instituição tem os seus contactos, grupos, documentos e modelos de IA, isolados das outras."
+        },
+        {
+          "title": "Funciona em qualquer telemóvel",
+          "text": "O SMS não precisa de internet nem de smartphone, por isso chega onde outros canais não chegam."
+        }
+      ]
+    },
+    "steps": {
+      "title": "Como funciona",
+      "items": [
+        {
+          "title": "Enviar",
+          "text": "Crie um grupo de contactos e envie um comunicado por SMS."
+        },
+        {
+          "title": "Os cidadãos respondem",
+          "text": "Qualquer pessoa pode responder ao SMS com uma pergunta, na sua própria língua."
+        },
+        {
+          "title": "A IA responde ou passa a uma pessoa",
+          "text": "A IA responde com base nos documentos aprovados, ou passa a conversa a uma pessoa."
+        }
+      ]
+    }
   },
   "language": {
     "pt": "Português",
@@ -44,15 +96,17 @@
       "approved": "Aprovado",
       "rejected": "Rejeitado",
       "suspended": "Suspenso"
-    }
+    },
+    "legalLabel": "Informação legal"
   },
   "auth": {
     "menu": {
       "features": "Funcionalidades",
       "tutorials": "Tutoriais",
-      "contact": "Contacto",
       "register": "Registar",
-      "login": "Entrar"
+      "login": "Entrar",
+      "howItWorks": "Como funciona",
+      "source": "Código-fonte"
     },
     "fields": {
       "email": "Email",
@@ -67,7 +121,8 @@
       "emailHint": "nome@instituicao.org",
       "submit": "Entrar",
       "forgotPassword": "Esqueci-me da palavra-passe",
-      "phrase": "Transforme anúncios institucionais em conversas reais."
+      "phrase": "Transforme anúncios institucionais em conversas reais.",
+      "forgotPasswordNotice": "A recuperação da palavra-passe por email estará disponível em breve. Até lá, peça ajuda ao administrador da sua instituição."
     },
     "testUsers": {
       "title": "Utilizadores de teste"
@@ -196,7 +251,9 @@
       "invalidRequest": "Pedido inválido. Verifique os dados e tente novamente.",
       "invalidEmails": "Pedido inválido. Verifique os emails.",
       "invalidName": "Pedido inválido. Verifique o nome."
-    }
+    },
+    "soon": "Em breve",
+    "comingSoonLabel": "{name} (em breve)"
   },
   "dashboard": {
     "title": "Painel",
@@ -541,6 +598,83 @@
       "apiKeyKeep": "Deixe como está para manter a chave actual, ou escreva uma nova para a substituir.",
       "url": "URL (opcional)",
       "urlLabel": "URL do modelo"
+    }
+  },
+  "notFound": {
+    "title": "Esta página desapareceu",
+    "text": "Como um fantasma à meia-noite. As suas conversas continuam seguras.",
+    "home": "Ir para a página inicial",
+    "signIn": "Entrar"
+  },
+  "legal": {
+    "notice": "O Kiola Messenger é um protótipo construído para o hackathon Kiroween 2026. Estes textos foram escritos para esse fim e não tiveram revisão jurídica.",
+    "terms": {
+      "title": "Termos de utilização",
+      "updated": "Última actualização: 2 de Dezembro de 2026",
+      "sections": [
+        {
+          "heading": "O que é o serviço",
+          "body": "O Kiola Messenger permite a uma instituição enviar comunicados por SMS a grupos de pessoas, receber as respostas e respondê-las com a ajuda de IA, a partir de documentos que a instituição aprovou."
+        },
+        {
+          "heading": "Quem pode usar",
+          "body": "As instituições que se registaram e foram aprovadas, e as pessoas que uma instituição adiciona como administradores ou operadores. Quem recebe um SMS é destinatário e não precisa de conta."
+        },
+        {
+          "heading": "Contas",
+          "body": "Mantenha as suas credenciais privadas. É responsável pelo que se faz com a sua conta. Avise o administrador da sua instituição se achar que outra pessoa a usou."
+        },
+        {
+          "heading": "Utilização aceitável",
+          "body": "Envie apenas mensagens que os destinatários esperam e podem receber. Não envie spam nem conteúdo ilegal ou enganador, e não tente aceder aos dados de outra instituição."
+        },
+        {
+          "heading": "Respostas da IA",
+          "body": "A IA responde apenas a partir dos documentos da instituição e mesmo assim pode errar. Quando não consegue responder com segurança, a conversa passa a uma pessoa. Uma resposta é informação, não é aconselhamento jurídico, médico ou financeiro."
+        },
+        {
+          "heading": "Disponibilidade",
+          "body": "Esta versão é um protótipo e é oferecida tal como está, sem garantia de estar sempre disponível."
+        },
+        {
+          "heading": "Alterações",
+          "body": "Estes termos podem mudar. A data no início indica a última actualização."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacidade",
+      "updated": "Última actualização: 2 de Dezembro de 2026",
+      "sections": [
+        {
+          "heading": "O que recolhemos",
+          "body": "Dados de conta (nome, email, telefone e função), os números de telefone e os nomes dos contactos que uma instituição carrega, e as mensagens enviadas e recebidas."
+        },
+        {
+          "heading": "Para quê",
+          "body": "Para enviar os comunicados de uma instituição, receber as respostas, permitir que a IA e os operadores as respondam, e mostrar à instituição como vão as suas conversas."
+        },
+        {
+          "heading": "Onde fica guardado",
+          "body": "Num servidor da Oracle Cloud Infrastructure controlado pelo projecto. Os documentos ficam no armazenamento de objectos do projecto e as palavras-passe ficam guardadas apenas como um hash."
+        },
+        {
+          "heading": "Quem trata os dados",
+          "body": "O fornecedor do modelo de IA escolhido pela instituição recebe o texto de uma pergunta e as passagens encontradas nos documentos aprovados, para escrever uma resposta. O fornecedor de SMS recebe as mensagens que entrega."
+        },
+        {
+          "heading": "Durante quanto tempo",
+          "body": "Enquanto a instituição usar o serviço. Uma instituição pode pedir que os seus dados sejam apagados."
+        },
+        {
+          "heading": "Os seus direitos",
+          "body": "Pode pedir para ver, corrigir ou apagar os seus dados. Quem recebe um SMS pode responder STOP para deixar de receber mensagens dessa instituição."
+        },
+        {
+          "heading": "Como pedir",
+          "body": "Abra uma questão (issue) no repositório do projecto, ou peça ao administrador da sua instituição."
+        }
+      ]
     }
   }
 }

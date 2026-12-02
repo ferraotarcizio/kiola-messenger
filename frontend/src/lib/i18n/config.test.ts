@@ -151,9 +151,9 @@ describe("resolveLocaleRedirect", () => {
     expect(resolveLocaleRedirect("/en", "?a=1", "pt", "pt")).toBeNull();
   });
 
-  test("the root path opens the login page", () => {
-    expect(resolveLocaleRedirect("/", "", undefined, "pt-PT")).toBe("/pt/login");
-    expect(resolveLocaleRedirect("/", "", undefined, undefined)).toBe("/en/login");
+  test("the root path opens the home page of the locale", () => {
+    expect(resolveLocaleRedirect("/", "", undefined, "pt-PT")).toBe("/pt");
+    expect(resolveLocaleRedirect("/", "", undefined, undefined)).toBe("/en");
   });
 
   test("puts the chosen locale in front of any other path and keeps the query", () => {
@@ -167,7 +167,7 @@ describe("resolveLocaleRedirect", () => {
 
   test("the cookie wins over the header", () => {
     expect(resolveLocaleRedirect("/login", "", "en", "pt-PT")).toBe("/en/login");
-    expect(resolveLocaleRedirect("/", "", "pt", "en-GB")).toBe("/pt/login");
+    expect(resolveLocaleRedirect("/", "", "pt", "en-GB")).toBe("/pt");
   });
 
   test("a first segment that is not a locale is a normal path", () => {

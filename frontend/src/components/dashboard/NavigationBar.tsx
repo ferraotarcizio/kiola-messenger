@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu as MenuIcon, X } from "lucide-react";
-import { getMenuItemsForRole, type MenuItem } from "@/helpers/menuItems";
+import { getMenuItemsForRole, type MenuItem, type MenuSubLink } from "@/helpers/menuItems";
 import { LanguageButton } from "@/components/common/LanguageButton";
+import { interpolate } from "@/lib/i18n/format";
 import { useDictionary, useLocalePath } from "@/lib/i18n/I18nProvider";
 
 interface NavigationBarProps {
@@ -43,11 +44,47 @@ const BAR_CLASSES = {
 /** More items than this need the wide bar. */
 const MAX_ITEMS_IN_NORMAL_BAR = 6;
 
+interface SubLinkProps {
+  sub: MenuSubLink;
+  /** Classes of the entry, whatever it is. */
+  layout: string;
+  /** Classes added when it is a link. */
+  linkClasses: string;
+  onNavigate: () => void;
+}
+
+/** A sub-link of a grouped item: a link, or a Coming soon entry that is shown and is not a link. */
+function SubLink({ sub, layout, linkClasses, onNavigate }: SubLinkProps) {
+  const localePath = useLocalePath();
+  const { common } = useDictionary();
+
+  if (sub.comingSoon) {
+    return (
+      <span
+        role="link"
+        aria-disabled="true"
+        aria-label={interpolate(common.comingSoonLabel, { name: sub.label })}
+        className={`${layout} flex cursor-not-allowed items-center justify-between gap-3 text-neutral-500`}
+      >
+        {sub.label}
+        <span className="rounded-full border border-neutral-300 bg-white px-2 text-caption text-neutral-500">
+          {common.soon}
+        </span>
+      </span>
+    );
+  }
+
+  return (
+    <Link href={localePath(sub.href)} onClick={onNavigate} className={`${layout} ${linkClasses}`}>
+      {sub.label}
+    </Link>
+  );
+}
+
 /** A single grouped item: label + dropdown with its two sub-links. Closes on outside click. */
 function GroupedMenuButton({ item }: { item: Extract<MenuItem, { type: "grouped" }> }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const localePath = useLocalePath();
 
   useEffect(() => {
     if (!open) return;
@@ -78,14 +115,13 @@ function GroupedMenuButton({ item }: { item: Extract<MenuItem, { type: "grouped"
       {open && (
         <div className="absolute left-1/2 top-full z-50 mt-1 w-max min-w-40 -translate-x-1/2 rounded-lg border border-neutral-200 bg-white p-1 shadow-lg">
           {item.subLinks.map((sub) => (
-            <Link
+            <SubLink
               key={sub.href}
-              href={localePath(sub.href)}
-              onClick={() => setOpen(false)}
-              className="block whitespace-nowrap rounded-md px-3 py-2 text-button font-button text-blue-900 hover:bg-blue-50"
-            >
-              {sub.label}
-            </Link>
+              sub={sub}
+              layout="block whitespace-nowrap rounded-md px-3 py-2 text-button font-button"
+              linkClasses="text-blue-900 hover:bg-blue-50"
+              onNavigate={() => setOpen(false)}
+            />
           ))}
         </div>
       )}
@@ -102,7 +138,6 @@ function MobileGroupedMenuItem({
   onNavigate: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const localePath = useLocalePath();
   const GroupIcon = item.icon;
 
   return (
@@ -124,14 +159,13 @@ function MobileGroupedMenuItem({
       {expanded && (
         <div className="flex flex-col gap-1 pr-6">
           {item.subLinks.map((sub) => (
-            <Link
+            <SubLink
               key={sub.href}
-              href={localePath(sub.href)}
-              onClick={onNavigate}
-              className="rounded-md px-4 py-2 text-right text-button font-button text-blue-900 hover:bg-blue-100"
-            >
-              {sub.label}
-            </Link>
+              sub={sub}
+              layout="rounded-md px-4 py-2 text-right text-button font-button"
+              linkClasses="text-blue-900 hover:bg-blue-100"
+              onNavigate={onNavigate}
+            />
           ))}
         </div>
       )}

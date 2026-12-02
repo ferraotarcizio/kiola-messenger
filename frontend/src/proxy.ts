@@ -3,7 +3,7 @@ import { LOCALE_COOKIE, resolveLocaleRedirect } from "@/lib/i18n/config";
 
 /**
  * Puts the locale in front of every page path that has none (`/login` becomes `/pt/login`),
- * and sends the root path `/` to the login page of the chosen locale.
+ * and sends the root path `/` to the home page of the chosen locale.
  * The locale comes from the language cookie, then from `Accept-Language`, then it is English
  * (see `resolveLocaleRedirect`). Redirecting here, before any page renders, avoids calling
  * `redirect()` inside a Server Component, which conflicts with the `cacheComponents` / PPR

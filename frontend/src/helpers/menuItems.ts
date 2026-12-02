@@ -44,7 +44,15 @@ export interface GroupedMenuItem {
   id: MenuItemId;
   label: string;
   icon: LucideIcon;
-  subLinks: { label: string; href: string }[];
+  subLinks: MenuSubLink[];
+}
+
+export interface MenuSubLink {
+  label: string;
+  /** Path without a locale. */
+  href: string;
+  /** Planned and not built yet: shown with a "Soon" label, never a link. */
+  comingSoon?: boolean;
 }
 
 export type MenuItem = SimpleMenuItem | GroupedMenuItem;
@@ -184,7 +192,7 @@ function buildInstitutions(nav: NavDictionary): GroupedMenuItem {
     label: nav.institutions,
     icon: Building2,
     subLinks: [
-      { label: nav.search, href: "/dashboard/institutions/search" },
+      { label: nav.search, href: "/dashboard/institutions/search", comingSoon: true },
       { label: nav.list, href: "/dashboard/institutions/list" },
     ],
   };
@@ -197,8 +205,8 @@ function buildBilling(nav: NavDictionary): GroupedMenuItem {
     label: nav.billing,
     icon: CircleDollarSign,
     subLinks: [
-      { label: nav.revenue, href: "/dashboard/billing/revenue" },
-      { label: nav.coupons, href: "/dashboard/billing/coupons" },
+      { label: nav.revenue, href: "/dashboard/billing/revenue", comingSoon: true },
+      { label: nav.coupons, href: "/dashboard/billing/coupons", comingSoon: true },
     ],
   };
 }

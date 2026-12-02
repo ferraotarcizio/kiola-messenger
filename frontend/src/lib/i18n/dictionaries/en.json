@@ -4,7 +4,59 @@
     "description": "Kiola Messenger — institutional SMS communication platform"
   },
   "landing": {
-    "goToLogin": "Go to sign in"
+    "hero": {
+      "title": "Turn one-way SMS announcements into two-way conversations, answered by AI using your approved documents.",
+      "text": "Citizens reply by SMS and get the answer in the same conversation. People step in when it matters.",
+      "signIn": "Sign in",
+      "register": "Register your institution"
+    },
+    "features": {
+      "title": "What Kiola does",
+      "subtitle": "One platform for governments and NGOs that want to hear back from the people they inform.",
+      "items": [
+        {
+          "title": "Campaign-aware SMS",
+          "text": "A reply stays tied to the campaign and the institution that sent the message, so every answer has context."
+        },
+        {
+          "title": "Answers from your documents",
+          "text": "The AI searches only the documents that your institution approved. It does not guess, and it never reads another institution's files."
+        },
+        {
+          "title": "People in the loop",
+          "text": "When a question needs judgement or the documents do not cover it, the conversation goes to an operator with a note on why."
+        },
+        {
+          "title": "Insights that matter",
+          "text": "See which questions come back, which conversations are still open, and how your messages are doing, month by month."
+        },
+        {
+          "title": "Many institutions, one platform",
+          "text": "Each institution has its own contacts, groups, documents and AI models, isolated from the others."
+        },
+        {
+          "title": "Works on any phone",
+          "text": "SMS needs no internet and no smartphone, so it reaches people where other channels do not."
+        }
+      ]
+    },
+    "steps": {
+      "title": "How it works",
+      "items": [
+        {
+          "title": "Send",
+          "text": "Create a group of contacts and send an announcement by SMS."
+        },
+        {
+          "title": "Citizens reply",
+          "text": "Anyone can answer the SMS with a question, in their own language."
+        },
+        {
+          "title": "AI answers or hands over",
+          "text": "The AI replies from the approved documents, or passes the conversation to a person."
+        }
+      ]
+    }
   },
   "language": {
     "pt": "Português",
@@ -44,15 +96,17 @@
       "approved": "Approved",
       "rejected": "Rejected",
       "suspended": "Suspended"
-    }
+    },
+    "legalLabel": "Legal"
   },
   "auth": {
     "menu": {
       "features": "Features",
       "tutorials": "Tutorials",
-      "contact": "Contact",
       "register": "Register",
-      "login": "Sign in"
+      "login": "Sign in",
+      "howItWorks": "How it works",
+      "source": "Source code"
     },
     "fields": {
       "email": "Email",
@@ -67,7 +121,8 @@
       "emailHint": "name@institution.org",
       "submit": "Sign in",
       "forgotPassword": "Forgot my password",
-      "phrase": "Turn institutional announcements into real conversations."
+      "phrase": "Turn institutional announcements into real conversations.",
+      "forgotPasswordNotice": "Password reset by email is coming soon. Until then, ask the administrator of your institution for help."
     },
     "testUsers": {
       "title": "Test users"
@@ -196,7 +251,9 @@
       "invalidRequest": "Invalid request. Check the data and try again.",
       "invalidEmails": "Invalid request. Check the emails.",
       "invalidName": "Invalid request. Check the name."
-    }
+    },
+    "soon": "Soon",
+    "comingSoonLabel": "{name} (coming soon)"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -541,6 +598,83 @@
       "apiKeyKeep": "Leave as it is to keep the current key, or type a new one to replace it.",
       "url": "URL (optional)",
       "urlLabel": "Model URL"
+    }
+  },
+  "notFound": {
+    "title": "This page has vanished",
+    "text": "Like a ghost at midnight. Your conversations are still safe.",
+    "home": "Go to the home page",
+    "signIn": "Sign in"
+  },
+  "legal": {
+    "notice": "Kiola Messenger is a prototype built for the Kiroween 2026 hackathon. These texts were written for that purpose and have not had a legal review.",
+    "terms": {
+      "title": "Terms of use",
+      "updated": "Last updated: 2 December 2026",
+      "sections": [
+        {
+          "heading": "What the service is",
+          "body": "Kiola Messenger lets an institution send SMS announcements to groups of people, receive their replies, and answer them with the help of AI, using documents that the institution has approved."
+        },
+        {
+          "heading": "Who may use it",
+          "body": "Institutions that have registered and been approved, and the people that an institution adds as administrators or operators. A person who receives an SMS is a recipient and does not need an account."
+        },
+        {
+          "heading": "Accounts",
+          "body": "Keep your credentials private. You are responsible for what is done with your account. Tell the administrator of your institution if you think someone else has used it."
+        },
+        {
+          "heading": "Acceptable use",
+          "body": "Send only messages that the recipients expect and are allowed to receive. Do not send spam, unlawful or misleading content, and do not try to reach the data of another institution."
+        },
+        {
+          "heading": "Answers from the AI",
+          "body": "The AI answers only from the documents of the institution and can still be wrong. When it cannot answer reliably, the conversation is handed to a person. An answer is information, not legal, medical or financial advice."
+        },
+        {
+          "heading": "Availability",
+          "body": "This version is a prototype and is offered as it is, with no promise that it will always be available."
+        },
+        {
+          "heading": "Changes",
+          "body": "These terms can change. The date at the top shows the last update."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy",
+      "updated": "Last updated: 2 December 2026",
+      "sections": [
+        {
+          "heading": "What we collect",
+          "body": "Account data (name, email, phone number and role), the phone numbers and names of the contacts that an institution loads, and the messages that are sent and received."
+        },
+        {
+          "heading": "Why",
+          "body": "To send the announcements of an institution, to receive the replies, to let the AI and the operators answer them, and to show the institution how its conversations are going."
+        },
+        {
+          "heading": "Where it is stored",
+          "body": "On a server of Oracle Cloud Infrastructure that the project controls. Documents are kept in the project's object storage, and passwords are kept only as a hash."
+        },
+        {
+          "heading": "Who processes it",
+          "body": "The AI model provider that the institution chooses receives the text of a question and the passages found in the approved documents, in order to write an answer. The SMS provider receives the messages that it delivers."
+        },
+        {
+          "heading": "How long we keep it",
+          "body": "While the institution uses the service. An institution can ask for its data to be deleted."
+        },
+        {
+          "heading": "Your rights",
+          "body": "You can ask to see, correct or delete your data. A person who receives an SMS can reply STOP to stop receiving messages from that institution."
+        },
+        {
+          "heading": "How to ask",
+          "body": "Open an issue in the project's repository, or ask the administrator of your institution."
+        }
+      ]
     }
   }
 }

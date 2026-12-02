@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useImperativeHandle, useState, forwardRef } from "react";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/common/Button";
+import { Dialogo } from "@/components/common/Dialogo";
 import { TextField } from "@/components/common/TextField";
 import { useLogin } from "@/hooks/useLogin";
 import { useDictionary, useLocalePath } from "@/lib/i18n/I18nProvider";
@@ -21,6 +22,7 @@ export const LoginForm = forwardRef<LoginFormHandle>(function LoginForm(_props, 
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showForgotNotice, setShowForgotNotice] = useState(false);
 
   useImperativeHandle(ref, () => ({
     fillCredentials: (nextEmail: string, nextPassword: string) => {
@@ -97,11 +99,18 @@ export const LoginForm = forwardRef<LoginFormHandle>(function LoginForm(_props, 
         type="button"
         variant="text"
         size="small"
-        onClick={() => router.push(localePath("/forgot-password"))}
+        onClick={() => setShowForgotNotice(true)}
         className="self-center"
       >
         {auth.login.forgotPassword}
       </Button>
+
+      <Dialogo
+        open={showForgotNotice}
+        title={auth.login.forgotPassword}
+        text={auth.login.forgotPasswordNotice}
+        onClose={() => setShowForgotNotice(false)}
+      />
     </form>
   );
 });

@@ -17,8 +17,6 @@ const SKIPPED_FILES = [
   /\/renderWithI18n\.tsx$/,
   // The comments of the rules of the guard itself.
   /^lib\/i18n\/hardCodedText\.test\.ts$/,
-  // Names of people for the login test panel: data, not product text.
-  /^helpers\/testUsers\.ts$/,
 ];
 
 /** Literal values that are not translated: brand names and similar. */

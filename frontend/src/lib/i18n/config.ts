@@ -100,7 +100,7 @@ export function localePath(locale: Locale, path: string): string {
 /**
  * Decides where a request without a locale must go.
  * Returns `null` when the path already has a locale, and the target (path and query) otherwise.
- * The root path opens the login page.
+ * The root path opens the home page of the locale (`/pt` or `/en`).
  */
 export function resolveLocaleRedirect(
   pathname: string,
@@ -111,6 +111,5 @@ export function resolveLocaleRedirect(
   if (stripLocale(pathname).locale !== null) return null;
 
   const locale = chooseLocale(cookie, acceptLanguage);
-  const target = pathname === "/" ? "/login" : pathname;
-  return `${localePath(locale, target)}${search}`;
+  return `${localePath(locale, pathname)}${search}`;
 }
