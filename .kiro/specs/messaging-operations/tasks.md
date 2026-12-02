@@ -6,7 +6,7 @@ Backend first (`backend/app/modules/messaging/`), then the frontend (`frontend/s
 
 ## Tasks
 
-- [ ] 1. Backend additions
+- [x] 1. Backend additions
   - [x] 1.1 Add bulk contact creation
     - `ContactBulkRow`, `ContactBulkRequest`, `ContactBulkResult` in `schemas.py`; `create_contacts_bulk` in `service.py` (200-row limit, constant statement count, optional group upsert); `POST /messaging/contacts/bulk` declared before the `/contacts/{id}` routes, `local: "contact_bulk_create"`
     - _Requirements: 6.2, 6.3, 6.4, 10.1, 10.2, 10.3, 10.4, 10.5_
@@ -23,10 +23,10 @@ Backend first (`backend/app/modules/messaging/`), then the frontend (`frontend/s
     - Example tests for the error table (over 200 rows, inactive or unknown group) and a statement-count check on the bulk route
     - **Validates: Requirements 6.3, 10.1, 10.2, 10.3, 10.4, 11.1, 11.2**
 
-- [ ] 2. Checkpoint - Ensure all tests pass
+- [x] 2. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 3. Frontend foundations
+- [x] 3. Frontend foundations
   - [x] 3.1 Create `types/messaging.ts` and `helpers/messaging.ts`
     - Types as listed in the design (`Group`, `Contact`, `GroupMember`, `Broadcast`, `Conversation`, `ConversationDetail`, `Message`, status unions, bulk types, `ApiResponse<T>`, `ListResponse<T>`)
     - Pure functions `deliveryIndicator`, `conversationBadge` and `pendingCount`
@@ -63,12 +63,12 @@ Backend first (`backend/app/modules/messaging/`), then the frontend (`frontend/s
     - `ContactPicker` with "+" / "-" and search; `CreateGroup` saves the group, then adds and removes members; close on success; `addGroupMembers` in `lib/api/messaging.ts`
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6_
 
-- [ ] 5. Final checkpoint - Ensure all tests pass
+- [x] 5. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
 
-- Tasks marked with `*` are optional and can be skipped for a faster MVP
+- Tasks marked with `*` are optional and can be skipped for a faster MVP. The two optional test tasks (1.3 and 3.4) were skipped before the submission deadline and stay unchecked because the tests do not exist. The backend suite (`backend/tests/`) now exists for other modules, and the frontend has a Vitest runner
 - Each task references specific requirements for traceability
 - Tasks 1.1 and 1.2 sit in separate waves because both edit `schemas.py`, `service.py` and `router.py`
 - Sending through Africa's Talking is out of scope: "Enviar" only stores `pending` messages

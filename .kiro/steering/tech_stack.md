@@ -25,6 +25,9 @@ Modular, containerized backend with a separately deployed web frontend. Designed
 - Celery Beat
 - LLM API
 - Embedding Model
-- Africa's Talking (SMS gateway, sandbox initially)
+- SMS providers, one adapter each (see `.kiro/specs/multi-providers/`):
+  - Virtual provider, built in and used by the Test Kit (virtual phones, no real SMS)
+  - Twilio (Trial account, the only one prepared for live testing)
+  - Vonage, Infobip and Telnyx (built from the documented payloads, no live or automated tests yet)
 - Docker / Docker Compose
-- Oracle Cloud Infrastructure (OCI) — initial hosting
+- Amazon Web Services (AWS) — hosting of the backend containers

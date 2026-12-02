@@ -6,7 +6,7 @@ Each institution registers its own SMS providers and chooses one as preferred. A
 
 Inbound replies are accepted through any provider registered by the institution, whether or not it is the preferred one, as long as the authenticity check passes (Requirements 9 and 10). Switching the preferred provider therefore never loses replies. A reply is refused only when the provider configuration no longer exists, or when the institution and provider ids do not match. Delivery reports follow the same access rule as before.
 
-Only Twilio (Trial account) can be live-tested before the submission deadline of 4 December 2026. Vonage, Infobip and Telnyx are contract-tested only, using fixtures built from documented payloads.
+Only Twilio (Trial account) can be prepared for live testing before the submission deadline of 4 December 2026. Vonage, Infobip and Telnyx are built from their documented payloads, with no live tests. Contract tests with fixtures are planned as optional tasks and were not written before the deadline.
 
 Out of scope: RAG, LLM, MSG91, Africa's Talking, Plivo, Sinch, WhatsApp and MMS.
 

@@ -21,6 +21,6 @@
 - [x] 7. Apply authorisation and document the endpoints
   - Role and institution from the JWT, `docs/development_endpoints.md`
   - _Requirements: 6.1, 6.2, 6.3_
-- [ ] 8. Write backend tests
-  - `backend/tests/` is still empty
+- [ ]* 8. Write backend tests
+  - Descoped before the submission deadline: reclassified as optional because no operator tests were written. `backend/tests/` now holds tests for other modules, and the seed test signs in an operator through the login route, but the invitation, registration and status routes have no tests
   - _Requirements: 2.1, 3.3, 3.5, 5.2_

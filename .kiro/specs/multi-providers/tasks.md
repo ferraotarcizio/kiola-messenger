@@ -273,7 +273,7 @@ The plan follows the design order: configuration and dependencies, crypto module
 
 ## Notes
 
-- Tasks marked with `*` are optional and can be skipped for a faster MVP.
+- Tasks marked with `*` are optional and can be skipped for a faster MVP. The optional test tasks were not written before the submission deadline, so they stay unchecked. In particular there are no automated contract tests for the Vonage, Infobip and Telnyx adapters yet: they follow the documented payloads and are not exercised against live accounts.
 - Only Twilio (Trial account) can be tested live before the deadline. Vonage, Infobip and Telnyx are contract-tested against fixtures built from documented payloads; the items marked U in the design's payload reference must be confirmed at first real use.
 - Backend tests run from `backend/` with `pytest` against the Compose PostgreSQL; each test task writes its own `tests/test_multi_providers_*.py` file. Outbound HTTP uses `httpx.MockTransport`.
 - The frontend has no test runner. Task 17 relies on `tsc`, `eslint`, `next build` and the manual script.

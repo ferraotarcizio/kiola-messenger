@@ -217,7 +217,7 @@ The plan follows the design order: configuration and test infrastructure, migrat
 
 ## Notes
 
-- Tasks marked with `*` are optional and can be skipped for a faster MVP.
+- Tasks marked with `*` are optional and can be skipped for a faster MVP. The optional test tasks were not written before the submission deadline, so they stay unchecked. The Test Kit is verified by using it (virtual phones, webhook, AI worker) rather than by automated tests.
 - Backend tests run from `backend/` with `pytest` against the Compose PostgreSQL (`docker compose up -d db`); `kiola_test` is created automatically.
 - The frontend has no test runner. Verify it manually:
   - Sign in as `admin`, open Mensagens > Testar, send to "Group Test 1" and see the message on phones 1 to 3 within 3 s.
