@@ -1,0 +1,220 @@
+# Production stack of Kiola Messenger: one Ubuntu VM (an AWS EC2 instance), Docker Compose, Caddy in front.
+#
+# Start (from the root of the repository, with backend/.env filled from .env.production.example):
+#   docker compose --env-file backend/.env -f docker-compose.prod.yml up -d --build
+#
+# `--env-file` makes backend/.env the source of the ${...} values below, and every service reads
+# the same file with `env_file`, so a value is written once. The full guide is docs/deployment.md.
+#
+# Rules of this file (checked by backend/tests/test_deployment_compose.py):
+#  - only `caddy` publishes ports (80 and 443); the database, Redis, MinIO and the API are
+#    reachable only inside the Docker network;
+#  - every service restarts by itself, has a memory limit and rotates its logs;
+#  - no code is mounted from the host: a container runs the code that was built;
+#  - no pgAdmin and no Mailpit.
+
+# The project name keeps this stack apart from the development one (`docker-compose.yml`), so the
+# two never share a volume, even when they run on the same machine. The volumes are named
+# kiola-prod_db_data, kiola-prod_minio_data, and so on.
+name: kiola-prod
+
+x-restart-and-logs: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+# One image for the API, the workers and beat. They run the same code and the same
+# requirements.txt with a different command, so one build keeps them in step.
+x-backend: &backend
+  <<: *common
+  build: ./backend
+  image: kiola-backend:latest
+  env_file:
+    - ./backend/.env
+  environment: &backend-environment
+    # Built here from the variables of backend/.env, so that the database user and the password
+    # of the connection string can never disagree with the ones of the `db` service.
+    DATABASE_URL: postgresql+psycopg://kiola:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}@db:5432/kiola
+    REDIS_URL: redis://redis:6379/0
+    MINIO_ENDPOINT: minio:9000
+    MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in backend/.env}
+    MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in backend/.env}
+    HF_HOME: /hf_cache
+
+services:
+  caddy:
+    <<: *common
+    image: caddy:2
+    container_name: kiola-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_HOST: ${API_HOST:?Set API_HOST in backend/.env (for example kiola-messenger.duckdns.org)}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 128m
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    <<: *backend
+    container_name: kiola-backend
+    volumes:
+      - hf_cache:/hf_cache
+    # The API loads the embedding model for a search and frees it when it is idle.
+    mem_limit: 2g
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+  # Runs once, after the database is healthy, and ends. The API and the workers wait for it.
+  # Running it again on a database that is up to date changes nothing.
+  migrate:
+    <<: *backend
+    container_name: kiola-migrate
+    restart: "no"
+    command: alembic upgrade head
+    mem_limit: 512m
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    <<: *backend
+    container_name: kiola-worker
+    command: celery -A app.workers.celery_app worker --loglevel=info
+    mem_limit: 512m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  # Document ingestion: one task at a time, and each task runs in a child process that exits
+  # afterwards, so the memory of the embedding model returns to the system.
+  worker-rag:
+    <<: *backend
+    container_name: kiola-worker-rag
+    command: celery -A app.workers.celery_app worker -Q rag -n rag@%h --concurrency=1 --max-tasks-per-child=1 --loglevel=info
+    volumes:
+      - hf_cache:/hf_cache
+    mem_limit: 3g
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+  # Answers inbound SMS with the AI (embedding model + LLM call). One task at a time. The same
+  # settings as in development, where they were measured: --max-memory-per-child (KiB) sits below
+  # mem_limit, so Celery recycles the child before Docker would kill the container.
+  worker-ai:
+    <<: *backend
+    container_name: kiola-worker-ai
+    command: celery -A app.workers.celery_app worker -Q ai -n ai@%h --concurrency=1 --prefetch-multiplier=1 --max-tasks-per-child=200 --max-memory-per-child=3500000 --loglevel=info
+    environment:
+      <<: *backend-environment
+      OMP_NUM_THREADS: "2"
+      TOKENIZERS_PARALLELISM: "false"
+      EMBEDDING_IDLE_SECONDS: "300"
+      RERANKER_IDLE_SECONDS: "300"
+      # `shared` keeps both models in memory while they are used. `single` frees each one after every
+      # search: slower, but it needs less memory (see the guide, section 13, if a worker is killed).
+      RAG_MODEL_RESIDENCY: ${RAG_MODEL_RESIDENCY:-shared}
+    volumes:
+      - hf_cache:/hf_cache
+    mem_limit: 4g
+    cpus: 2
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  beat:
+    <<: *backend
+    container_name: kiola-beat
+    command: celery -A app.workers.celery_app beat --loglevel=info
+    mem_limit: 256m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  db:
+    <<: *common
+    image: pgvector/pgvector:pg18
+    container_name: kiola-database
+    environment:
+      POSTGRES_USER: kiola
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}
+      POSTGRES_DB: kiola
+    volumes:
+      - db_data:/var/lib/postgresql
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kiola -d kiola"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    <<: *common
+    image: redis:7-alpine
+    container_name: kiola-redis
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  minio:
+    <<: *common
+    image: minio/minio:latest
+    container_name: kiola-minio
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in backend/.env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in backend/.env}
+    volumes:
+      - minio_data:/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  db_data:
+  hf_cache:
+  minio_data:
+  caddy_data:
+  caddy_config:

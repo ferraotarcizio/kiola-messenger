@@ -1,0 +1,25 @@
+# The Edge: the only public entry of the VM. Caddy asks Let's Encrypt for the certificate of
+# {$API_HOST} by itself (HTTP-01 on port 80) and renews it, and redirects HTTP to HTTPS.
+#
+# {$API_HOST} is the DuckDNS name of the VM (for example kiola-messenger.duckdns.org). The name must
+# already point to the public IP of the VM, or the certificate is not issued.
+#
+# For a test on a development machine, set API_HOST=http://localhost: a site address with the
+# `http://` scheme is served without a certificate.
+
+{$API_HOST} {
+	encode zstd gzip
+
+	# The API accepts a document of at most 3 MB; the multipart envelope adds a little.
+	request_body {
+		max_size 4MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	reverse_proxy backend:8000
+}

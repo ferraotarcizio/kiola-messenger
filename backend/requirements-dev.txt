@@ -9,3 +9,5 @@ twilio
 
 # Benchmark corpus generator (tests/rag_eval/corpus/build_corpus.py)
 reportlab
+# Reads docker-compose.prod.yml in tests/test_deployment_compose.py
+pyyaml

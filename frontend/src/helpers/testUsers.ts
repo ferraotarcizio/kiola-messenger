@@ -1,12 +1,13 @@
 /**
- * Development-only test user credentials.
+ * The demo accounts of Kiola Messenger, for the "Test users" panel of the login screen.
  *
- * Used exclusively by the "Test users" debug panel on the login screen to
- * speed up manual testing. This file MUST NOT be used outside development:
- * it contains plaintext passwords and is only imported by components that
- * are gated behind `process.env.NODE_ENV !== "production"`.
+ * They are the accounts that `backend/scripts/seed_demo.py` creates: a platform administrator and
+ * three demo institutions (health, agriculture, education), each with an administrator and two
+ * operators that share one password. The passwords are demo passwords on purpose: they protect
+ * nothing but demo data. Never put the email or the password of a real person here.
+ *
+ * The panel that reads this file is hidden when `process.env.NODE_ENV` is `production`.
  */
-
 export interface TestUser {
   name: string;
   role: string;
@@ -14,47 +15,45 @@ export interface TestUser {
   password: string;
 }
 
+/** The domain of every demo email. A test keeps this file free of any other address. */
+export const DEMO_EMAIL_DOMAIN = "@kiola.demo";
+
+/** One demo institution: the sector is the start of its emails, and the password is shared. */
+function institutionUsers(
+  sector: string,
+  label: string,
+  password: string,
+): TestUser[] {
+  return [
+    {
+      name: `${label} Admin`,
+      role: "admin",
+      email: `${sector}.admin${DEMO_EMAIL_DOMAIN}`,
+      password,
+    },
+    {
+      name: `${label} Operator 1`,
+      role: "operator",
+      email: `${sector}.operator1${DEMO_EMAIL_DOMAIN}`,
+      password,
+    },
+    {
+      name: `${label} Operator 2`,
+      role: "operator",
+      email: `${sector}.operator2${DEMO_EMAIL_DOMAIN}`,
+      password,
+    },
+  ];
+}
+
 export const TEST_USERS: TestUser[] = [
   {
-    name: "Tarcízio Ferrão",
+    name: "Demo Platform Admin",
     role: "admin_major",
-    email: "ferraotarcizio@gmail.com",
-    password: "123@456",
+    email: `platform${DEMO_EMAIL_DOMAIN}`,
+    password: "Platform@Demo26",
   },
-  {
-    name: "Marcos Augusto",
-    role: "admin",
-    email: "instituition1@gmail.com",
-    password: "instituition1@",
-  },
-  {
-    name: "Abilio Zeca",
-    role: "operator",
-    email: "operator1@gmail.com",
-    password: "operator1@",
-  },
-  {
-    name: "Mario Albino",
-    role: "admin",
-    email: "instituition2@gmail.com",
-    password: "instituition2@",
-  },
-  {
-    name: "Adelino Zeca",
-    role: "operator",
-    email: "operator2@gmail.com",
-    password: "operator2@",
-  },
-  {
-    name: "Marta Bernardo",
-    role: "operator",
-    email: "operator3@gmail.com",
-    password: "operator3@",
-  },
-  {
-    name: "Joana Arlindo",
-    role: "operator",
-    email: "operator4@gmail.com",
-    password: "operator4@",
-  },
+  ...institutionUsers("health", "Health", "Health@Demo26"),
+  ...institutionUsers("agriculture", "Agriculture", "Agriculture@Demo26"),
+  ...institutionUsers("education", "Education", "Education@Demo26"),
 ];
