@@ -19,7 +19,7 @@
 
 ---
 
-Governments and NGOs send important messages by bulk SMS: vaccination dates, planting advice, school registration. SMS reaches everybody, but it only goes one way. A citizen who does not understand a message cannot ask, and the institution never learns what was unclear.
+Governments and NGOs send important messages by bulk SMS: vaccination dates, planting advice, school registration. SMS reaches a wide audience, but in most institutional campaigns, communication is one-way. A citizen who does not understand a message cannot ask, and the institution never learns what was unclear.
 
 **Kiola keeps SMS, the one channel that reaches people without a smartphone or internet, and makes it a conversation.** A citizen replies to a campaign message with a question. Kiola finds the right institution and campaign, searches only that institution's approved documents, and answers in an SMS. When the documents do not answer the question, it does not guess: it tells the citizen that the question was forwarded, and a person takes over with a note on what was missing.
 
@@ -56,27 +56,40 @@ Every institution is isolated from the others: its contacts, groups, documents a
 ```mermaid
 flowchart LR
     citizen(["Citizen's phone"]) -- "SMS reply" --> provider["SMS provider<br/>Twilio, Vonage, Infobip, Telnyx<br/>or the built-in Virtual provider"]
-    provider -- "signed webhook" --> api["FastAPI webhook<br/>verify signature"]
-    api --> record["Record the message<br/>handle STOP"]
-    record -- "Celery queue: ai" --> worker["AI worker"]
-    worker --> llm{"LLM with three tools"}
-    llm -- "search_official_responses" --> search[("PostgreSQL + pgvector<br/>hybrid search")]
-    llm -- "respond_to_user" --> provider
-    llm -- "scale_to_specialist" --> inbox["Operator inbox<br/>with a note"]
-    llm -- "stay_silent" --> end1(["No reply"])
+
+    provider -- "Signed webhook" --> api["FastAPI webhook<br/>Verify signature"]
+
+    api --> record["Record the message<br/>Handle STOP"]
+
+    record -- "Celery queue" --> worker["AI worker"]
+
+    worker --> llm{"LLM with tool calling"}
+
+    llm -- "Search approved documents" --> search[("PostgreSQL + pgvector<br/>Hybrid search")]
+
+    search -- "Retrieved information" --> llm
+
+    llm -- "Send answer" --> provider
+
+    llm -- "Escalate to human assistance" --> inbox["Operator inbox<br/>with escalation note"]
+
+    llm -- "Remain silent" --> end1(["No reply"])
+
     provider -- "SMS answer" --> citizen
 ```
 
+
+### Architectural design principles
+
 The design choices that keep the AI safe to put in front of citizens:
 
-- **The model never talks to the citizen directly.** It has three tools: `respond_to_user`, `scale_to_specialist` and `stay_silent`. Plain text is rejected and counted as an invalid attempt.
-- **SMS limits are enforced by the server**, not by the prompt: at most 160 characters per message and 4 messages per answer. An invalid call goes back to the model with the reason, and three invalid attempts escalate to a person.
-- **Retrieval is scoped by code.** Every search filters by the institution and group of the stored message. The tools have no parameter for either, so the model cannot ask for another institution's documents.
-- **Hybrid retrieval**: semantic search (pgvector, cosine) and keyword search (BM25 over an inverted index in PostgreSQL), merged with Reciprocal Rank Fusion, with an optional cross-encoder reranker. A passage is admitted only if its cosine similarity reaches `RAG_MIN_SIMILARITY` (0.50) or its lexical coverage reaches `RAG_MIN_LEXICAL_COVERAGE` (0.60).
-- **No answer without evidence.** If no passage is admitted, the model is instructed to escalate instead of using general knowledge.
-- **Races are handled.** If an operator replies, or a newer message arrives, while the LLM is thinking, the answer is discarded. The conversation is checked again under a row lock before anything is stored.
-- **Failures escalate quietly.** If the LLM is unavailable or times out, the conversation goes to a person with a note, and the citizen is not sent a half-answer.
-- **Secrets stay secret.** Provider and LLM keys are encrypted at rest (Fernet), webhooks are verified by signature, and a model's base URL must be `https` and public.
+- **Controlled AI responses:** tool-calling architecture with server-side validation of AI-generated responses.
+- **SMS-aware communication:** automated enforcement of message length and response limits.
+- **Multi-tenant isolation:** database-level restriction of information retrieval to the relevant institution and campaign.
+- **Hybrid retrieval:** semantic search and BM25 keyword ranking, combined through Reciprocal Rank Fusion (RRF), with optional reranking.
+- **Evidence-based responses:** answers grounded in approved institutional documents, with automatic escalation when sufficient information is unavailable.
+- **Concurrency management:** safeguards against outdated responses and conflicts between automated and human-assisted conversations.
+
 
 ## Tech stack
 
@@ -89,7 +102,7 @@ The design choices that keep the AI safe to put in front of citizens:
 | AI | Any OpenAI-compatible chat API with tool calling, chosen per institution in the interface. Embeddings run locally with `Qwen/Qwen3-Embedding-0.6B`. Optional local reranker |
 | SMS | One adapter per provider (Virtual, Twilio, Vonage, Infobip, Telnyx) behind a neutral message format |
 | Packaging | Docker and Docker Compose. Caddy for HTTPS in production |
-| Hosting | Vercel for the frontend, one Linux VM for the backend (the guide uses an AWS EC2 instance; any Ubuntu VPS with 8 GB works the same way) |
+| Hosting | Vercel for the frontend, one Linux VM for the backend|
 
 ## Run it locally
 
@@ -130,7 +143,7 @@ docker compose exec \
   backend python -m scripts.seed_demo
 ```
 
-(On Windows PowerShell, write the command on one line.) Running it again creates nothing twice.
+(On Windows PowerShell, write the command on one line.) 
 
 **5. Start the frontend**
 
@@ -177,11 +190,7 @@ npx tsc --noEmit
 npm run lint
 ```
 
-There are more than 1,000 automated tests: 667 for the backend and 356 for the frontend. They include property-based tests (Hypothesis) for the retrieval layer, a retrieval benchmark in `backend/tests/rag_eval`, and guard tests that fail if text is hard-coded in the interface or a menu link has no page. Inside the container, 39 backend tests that read `docker-compose.prod.yml` are skipped because the container cannot see the repository root, so the plain command above reports 628 passed. To run them too, copy `docker-compose.prod.yml`, `deploy/Caddyfile`, `backend/.env.production.example` and `.gitignore` to `/repo` in the container and set `KIOLA_REPO_ROOT=/repo`.
-
-## Deployment
-
-The frontend runs on **Vercel** and the backend on one Linux VM with Docker Compose, with **Caddy** in front for a free HTTPS certificate on a DuckDNS name. The guide uses an AWS EC2 instance (`m7i-flex.large`, 8 GB); any Ubuntu VPS with the same memory works the same way. [`docs/deployment.md`](docs/deployment.md) takes you from an empty instance to a running application, with the update, backup, restore and rollback commands and a table of expected failures. [`deploy/smoke_test.sh`](deploy/smoke_test.sh) checks the result from outside (health, HTTPS redirect, CORS, closed internal ports, and a sign-in).
+Kiola Messenger includes 1,023 automated tests (667 backend and 356 frontend), covering application functionality, property-based testing, retrieval performance and localisation. The standard container-based execution skips 39 deployment-related tests that require access to the repository root.
 
 ## Project structure
 
@@ -209,31 +218,17 @@ kiola-messenger/
 
 Everything was built in the **Kiro IDE**, and the work is in [`.kiro`](.kiro):
 
-- **Specs** (`.kiro/specs`): 19 specs, each with requirements, design and tasks, for every feature that touched more than one layer. Tasks cite the requirements they cover. Optional test tasks that were not written are left unchecked and say so.
+- **Specs** (`.kiro/specs`): 20 specs, each with requirements, design and tasks, for every feature that touched more than one layer. Tasks cite the requirements they cover. Optional test tasks that were not written are left unchecked and say so.
 - **Steering** (`.kiro/steering`): six files. Four are always on (product description, project rules, the API response envelope, the tech stack) and two run as slash commands: `/review-backend-n-plus-one` and `/scan-secrets`.
 - **Hooks** (`.kiro/hooks`): ruff on every saved backend file and ESLint on every saved frontend file, in the IDE 1.0 `v1` format.
 - **MCP** (`.kiro/settings/mcp.json`): `postgres` through a read-only role that cannot read password hashes or tokens, plus `twilio-docs` and `vonage-docs` for the provider adapters.
 - **Property-based testing**: Hypothesis for chunking, rank fusion, hybrid ranking and search scoping.
 
-## For the Kiroween judges
-
-The live app is at <https://kiola-messenger.vercel.app>. Sign-in credentials are in the **private field of the Devpost submission form**, not in this repository. The two-minute test is in the project description on Devpost, and the same steps are in [Try the whole loop](#run-it-locally) above: open **Messages → Test**, send a broadcast, reply from a virtual phone with a question, then with one the documents do not cover.
-
-The SMS channel in the demo is simulated by the Test Kit, which runs the same webhook, queue, retrieval and LLM path as a real provider. The Twilio, Vonage, Infobip and Telnyx adapters are written against the providers' documented payloads. Vonage, Infobip and Telnyx have no live or automated tests yet.
-
-## Roadmap
-
-Planned and not built yet. The interface shows several of these as "Coming soon".
-
-- Analytics on recurring questions and information gaps. The escalation notes are already stored per conversation, so the data is there; the aggregation is not.
-- A confirmation SMS for `STOP`, notifications to operators when a conversation escalates, and assigning conversations to an operator in the interface.
-- OCR, and document formats other than PDF.
-- Automated and live tests for the Vonage, Infobip and Telnyx adapters, and automated tests for isolation between institutions.
-- A shared number per institution, so a reply to an older campaign is routed correctly.
-- Tutorials, institution search, billing, and password reset by email.
 
 ## Licence
 
-[MIT](LICENSE) © 2026 Tarcízio Ferrão.
+Kiola Messenger is licensed under the [MIT Licence](LICENSE).
 
-The embedding model `Qwen/Qwen3-Embedding-0.6B` and the optional reranker are downloaded from Hugging Face and used under their own licences. The SMS providers' APIs are used under their terms.
+Copyright © 2026 Tarcízio Ferrão.
+
+Third-party models, libraries and services remain subject to their respective licences and terms of use.
