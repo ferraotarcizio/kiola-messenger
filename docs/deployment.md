@@ -3,7 +3,7 @@
 This guide takes you from nothing to a running public application:
 
 - the **frontend** on Vercel (HTTPS, from the `frontend` folder of the repository);
-- the **backend** on one AWS EC2 instance (Ubuntu, x86_64, 2 vCPU, 8 GB) with Docker Compose;
+- the **backend** on one Ubuntu VPS (x86_64, 8 GB of memory) with Docker Compose;
 - **Caddy** in front of the backend, with a free HTTPS certificate for a **DuckDNS** name.
 
 ```text
@@ -11,7 +11,7 @@ Browser ──HTTPS──> Vercel (Next.js) ──server routes──┐
    │                                                  │  https://<API host>/api/v1
    └────────────── CORS calls (sign in) ──────────────┤
                                                       v
-                       EC2 instance  80/443 ──> caddy ──> backend ──> db, redis, minio
+                       VPS  80/443 ──> caddy ──> backend ──> db, redis, minio
                                                        workers (ai, rag, default), beat
                        (only caddy is public; everything else is inside the Docker network)
 ```
@@ -19,14 +19,14 @@ Browser ──HTTPS──> Vercel (Next.js) ──server routes──┐
 Do the steps in order. Where a step needs a value from an earlier one, the guide says so.
 
 Words used below: **API host** is your DuckDNS name (for example `kiola-messenger.duckdns.org`),
-**VM IP** is the public (Elastic) IP of the EC2 instance, **Vercel origin** is the production address
-of your Vercel project (for example `https://kiola-messenger.vercel.app`).
+**VM IP** is the public IPv4 address of the VPS, **Vercel origin** is the production address of your
+Vercel project (for example `https://kiola-messenger.vercel.app`).
 
 ## 0. What you need
 
 | Account | For | Cost |
 | --- | --- | --- |
-| AWS (free plan) | the instance | paid from the account credits, see below |
+| A VPS provider (see Section 1) | the server | about 9 to 50 US dollars a month, billed monthly |
 | DuckDNS (sign in with GitHub or Google) | the free `*.duckdns.org` name | free |
 | Vercel (sign in with GitHub) | the frontend | free (Hobby) |
 | GitHub | the repository | free |
@@ -34,84 +34,70 @@ of your Vercel project (for example `https://kiola-messenger.vercel.app`).
 
 On your own computer: `git`, `ssh` and a terminal.
 
-### The AWS credits decide how long it stays online
+The application must stay online until the end of the judging period (29 January 2027). Choose
+**monthly billing with no long contract**, and remember to delete the server afterwards.
 
-The application must stay online, for free for the judges, until the end of the judging period
-(29 January 2027). On the AWS free plan the instance is paid from your **credits**: $100 when the
-account is created, and up to $100 more at $20 for each of five activities (see **Explore AWS** in
-the console).
+## 1. Get the VPS
 
-| Item | Approximate cost |
+**What to ask for**
+
+| Requirement | Why |
 | --- | --- |
-| `m7i-flex.large` (2 vCPU, 8 GB), about $0.10 per hour (check the price on the launch screen), 24 hours a day for 8 weeks | $130 |
-| 40 GB disk (gp3), public IPv4 address, data out | $10 to $15 |
+| **8 GB of RAM** or more | the two AI models and the workers need it; with 4 GB the stack is killed for memory |
+| 4 vCPU, 60 GB of disk or more | PyTorch, the images and the models take about 15 GB |
+| **x86_64** (Intel or AMD) | the guide and the tests use this architecture |
+| **Ubuntu 24.04** (22.04 also works) | the commands below are for Ubuntu |
+| A public **IPv4** address | the DuckDNS name points to it |
+| Ports **80 and 443** reachable from the internet | the certificate challenge and HTTPS |
+| **Monthly** billing, no commitment | you need it for about two months |
 
-That is about **$145**, so the first $100 are **not enough**. Do these before you rely on it:
+**Options that were checked in December 2026** (prices change: read them at checkout)
 
-1. **AWS Budgets** (create a monthly cost budget with an email alert): $20.
-2. **Amazon EC2**: launch a throw-away `t3.micro` and terminate it: $20.
-3. **AWS Lambda** (a function with a function URL): $20. Amazon RDS and Amazon Bedrock are the other two.
+| Provider | Plan that fits | Approximate price | Notes |
+| --- | --- | --- | --- |
+| OVHcloud VPS | 4 vCores, 8 GB, 75 GB NVMe (or the 12 GB plan) | from about 8.50 to 12.50 US dollars a month | the cheapest that fits; a new account may be asked to verify identity before the server is delivered |
+| DigitalOcean (Droplet) | 4 vCPU, 8 GB (Basic) | about 48 US dollars a month, billed by the hour | delivered in under a minute; use it if another provider is slow to activate |
 
-Check **Billing and Cost Management → Credits** (it can take 10 minutes to show). Aim for $160 or
-more. If the credits run low (the console emails you at 50, 25 and 10 percent), **upgrade to the
-paid plan** with a card: unused credits are kept for 12 months, and the instance keeps running.
-If the free plan ends with the credits used up, the account must be upgraded to the paid plan to keep working (AWS gives 90 days to do it), so upgrade before that happens.
+**Create it**
 
-## 1. Create the instance (AWS)
+1. On the provider's site create the account, choose the plan above, the **Ubuntu 24.04** image,
+   and the data centre nearest to you (the choice matters little here).
+2. **Login.** If the form asks for an SSH key, create one on your computer and paste the content of
+   the `.pub` file. Otherwise the provider sends a user and a password by email.
 
-1. Open the console in the region **Europe (Stockholm) `eu-north-1`**. On the free plan the project is
-   tied to one region (the console says so: "Your project is assigned to Europe (Stockholm)"), and
-   other regions need an upgrade of the plan. Open
-   `https://eu-north-1.console.aws.amazon.com/ec2/home?region=eu-north-1` directly, or use the region
-   name at the top right of the console. Keep the same region for every step below. If your project
-   is assigned to another region, use that one: the steps are the same.
-2. **EC2 → Launch instance**.
-   - **Name**: `kiola`.
-   - **Image (AMI)**: **Ubuntu Server 24.04 LTS**, architecture **64-bit (x86)**.
-   - **Instance type**: **`m7i-flex.large`** (marked *Free plan eligible*). Do not choose a smaller
-     one: the AI models need the memory.
-   - **Key pair**: **Create new key pair**, name `kiola-key`, type **ED25519**, format **.pem**. The
-     file is downloaded once. Keep it safe, and move it to `~/.ssh/kiola-key.pem`.
-   - **Network settings → Edit**: keep the default VPC and subnet, **Auto-assign public IP: Enable**,
-     and **Create security group** named `kiola-sg` with these inbound rules:
+   ```bash
+   # Linux and macOS
+   ssh-keygen -t ed25519 -f ~/.ssh/kiola_vps -C kiola
+   cat ~/.ssh/kiola_vps.pub
+   ```
 
-     | Type | Port | Source | For |
-     | --- | --- | --- | --- |
-     | SSH | 22 | **My IP** | SSH |
-     | HTTP | 80 | Anywhere (`0.0.0.0/0`) | the certificate challenge and the redirect to HTTPS |
-     | HTTPS | 443 | Anywhere (`0.0.0.0/0`) | HTTPS |
-
-   - **Storage**: **40 GiB**, gp3. PyTorch, the images and the models need the room.
-   - **Advanced details → Termination protection: Enable**, so the instance cannot be deleted by
-     a wrong click.
-3. **Launch instance** and wait until **Instance state** is *Running* and the status checks pass.
+   ```powershell
+   # Windows PowerShell
+   ssh-keygen -t ed25519 -f $HOME\.ssh\kiola_vps -C kiola
+   Get-Content $HOME\.ssh\kiola_vps.pub
+   ```
+3. When the server is **running**, note its **public IPv4 address** (the VM IP) and the **user name**
+   (`ubuntu` on OVHcloud, `root` on DigitalOcean).
+4. If the provider has a **cloud firewall** (a panel that lists inbound rules), allow TCP **22**
+   (SSH), **80** and **443**. Many providers have none, and then nothing is blocked.
 
 Nothing else is opened: PostgreSQL, Redis and MinIO are not published by the stack.
 
-**Keep the IP.** **EC2 → Elastic IPs → Allocate Elastic IP address → Allocate**, then **Actions →
-Associate Elastic IP address** and choose the `kiola` instance. This is the **VM IP**. An address
-that is attached to a running instance costs the same as the automatic one.
-
-If your own IP changes and SSH stops answering, edit the SSH rule of `kiola-sg` (**EC2 → Security
-Groups**) and choose **My IP** again.
-
 ## 2. First login, updates and swap
 
-On your computer (Windows PowerShell also works), make the key file private and log in:
+On your computer, replace `<user>` by the user of Section 1 and `<VM IP>` by the address:
 
 ```bash
-# Linux and macOS
-chmod 600 ~/.ssh/kiola-key.pem
-ssh -i ~/.ssh/kiola-key.pem ubuntu@<VM IP>
+# Linux and macOS (with a key)
+ssh -i ~/.ssh/kiola_vps <user>@<VM IP>
 ```
 
 ```powershell
-# Windows PowerShell: the key must be readable only by you, or ssh refuses it
-icacls $HOME\.ssh\kiola-key.pem /inheritance:r /grant:r "$($env:USERNAME):R"
-ssh -i $HOME\.ssh\kiola-key.pem ubuntu@<VM IP>
+# Windows PowerShell (with a key). With a password, leave out -i and the key.
+ssh -i $HOME\.ssh\kiola_vps <user>@<VM IP>
 ```
 
-On the instance:
+On the server:
 
 ```bash
 sudo apt-get update && sudo apt-get -y upgrade
@@ -129,12 +115,12 @@ sudo sysctl --system
 free -h        # Swap: 4.0Gi
 ```
 
-## 3. Firewall of the instance
+## 3. Firewall of the server
 
-The firewall is the **security group** `kiola-sg` of Section 1. Ubuntu on AWS has no firewall rule
-of its own that drops 80 or 443, so there is nothing more to open on the instance. Do not enable
-`ufw` unless you also allow 22, 80 and 443.
-
+The firewall is the provider's cloud firewall, if it has one (Section 1, step 4). Ubuntu images
+have no rule of their own that drops 80 or 443, so there is nothing more to open on the server.
+Do not enable `ufw` unless you also allow 22, 80 and 443. If `curl https://<API host>/health` times
+out later, this is the first place to look.
 ## 4. Install Docker
 
 ```bash
@@ -423,8 +409,8 @@ the dump taken before the update.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `InsufficientInstanceCapacity` when launching the instance | AWS has no `m7i-flex.large` free in that availability zone right now | Launch again and, under **Network settings → Subnet**, choose another availability zone of `eu-north-1`; or try again in a few minutes |
-| `curl https://<API host>/health` times out | Port 80 or 443 is not open in the security group, or the DuckDNS name points to an old IP | **EC2 → Security Groups → `kiola-sg` → Inbound rules**: 80 and 443 from `0.0.0.0/0`. Check that the Elastic IP is attached and that `dig +short <API host>` gives it |
+| The provider says the plan is **out of stock** or the order is **pending verification** | Providers run out of a plan in a data centre, and some check a new account before they deliver | Choose another data centre or plan, or use a provider that delivers at once (DigitalOcean). Do not wait: the identity check can take hours |
+| `curl https://<API host>/health` times out | Port 80 or 443 is closed in the provider's cloud firewall, or the DuckDNS name points to an old IP | Open 80 and 443 in the firewall panel of the provider. Check that `dig +short <API host>` gives the VM IP, and that Caddy is running (`kc ps`) |
 | Certificate is not issued; Caddy logs show an ACME error | The DuckDNS name does not point to the VM, or port 80 is closed | `dig +short <API host>` must give the VM IP; open port 80; then `kc restart caddy`. Let's Encrypt blocks a name after 5 failed tries in an hour: wait and retry |
 | Browser console: **CORS policy** error | `CORS_ALLOWED_ORIGINS` is not exactly the Vercel origin (an `http://`, a `/` at the end, a preview address) | Fix it in `backend/.env`, then `kc up -d --force-recreate backend` |
 | The Vercel page opens but sign-in shows a network error | `NEXT_PUBLIC_API_BASE_URL` is wrong, or was changed without a new deploy | Fix it in Vercel and **redeploy** |
@@ -432,7 +418,7 @@ the dump taken before the update.
 | `kiola-migrate` is **exited (1)** and nothing else starts | The migration failed | `kc logs migrate`; fix the cause (usually a wrong `POSTGRES_PASSWORD`, or an old volume made with another one: `kc down -v` deletes the volumes and starts from empty) |
 | `kc up` says `Set POSTGRES_PASSWORD in backend/.env` | A required value is empty | Fill it in `backend/.env` |
 | A worker restarts again and again; `docker inspect -f '{{.State.OOMKilled}}' kiola-worker-ai` says `true` | The container reached its memory limit | Check `free -h` (swap on?), set `RAG_MODEL_RESIDENCY=single` in `backend/.env` (one model at a time), or raise the limit of that service in `docker-compose.prod.yml` |
-| The build stops with `no space left on device` | The disk is too small for the images, PyTorch and the models | Increase the volume (**EC2 → Volumes → Modify volume**, for example 60 GiB), then `sudo growpart /dev/nvme0n1 1 && sudo resize2fs /dev/root`, and run `kc build` again |
+| The build stops with `no space left on device` | The disk is too small for the images, PyTorch and the models | Choose a plan with at least 60 GB, or free space with `docker system prune -af` (it removes unused images) and run `kc build` again |
 | The first AI answer takes a minute | The models were not downloaded yet | Run the command of Section 9 ("Download the models once") |
 | SMS from the provider does not arrive | Webhook URL | Use the webhook URL shown on the provider screen; it starts with `PUBLIC_BASE_URL` |
 
@@ -441,7 +427,7 @@ the dump taken before the update.
 - [ ] `backend/.env` is only on the VM, with mode `600`, and in your private backup.
 - [ ] No secret is in the repository: run the project's `scan-secrets` hook, or
       `git grep -I -n -E "sk-[A-Za-z0-9]{20,}|BEGIN .*PRIVATE KEY"` before you make it public.
-- [ ] The security group `kiola-sg` allows only 22 (from your IP), 80 and 443.
+- [ ] The provider's firewall (if any) allows only 22, 80 and 443, and `kc ps` shows ports only on `kiola-caddy`.
 - [ ] `kc ps` shows ports only on `kiola-caddy`.
 - [ ] The demo passwords are not used anywhere else.
 - [ ] The LLM key was entered in the dashboard, not in a file.

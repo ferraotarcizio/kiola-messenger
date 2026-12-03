@@ -35,7 +35,7 @@ First the personal data leaves the repository and the demo accounts exist, becau
   - _Requirements: 2.2, 9.1 to 9.4_
 
 - [ ] 8. Deploy by the guide
-  - The owner follows `docs/deployment.md` on the AWS instance and on Vercel, runs the smoke test, and reports any step that did not work, so that the guide is corrected
+  - The owner follows `docs/deployment.md` on the VPS and on Vercel, runs the smoke test, and reports any step that did not work, so that the guide is corrected
   - _Requirements: 1.1 to 1.4, 2.4, 8.1_
 
 ## Notes

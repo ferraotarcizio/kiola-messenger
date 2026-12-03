@@ -1,4 +1,4 @@
-# Production stack of Kiola Messenger: one Ubuntu VM (an AWS EC2 instance), Docker Compose, Caddy in front.
+# Production stack of Kiola Messenger: one Ubuntu VPS (x86_64, 8 GB), Docker Compose, Caddy in front.
 #
 # Start (from the root of the repository, with backend/.env filled from .env.production.example):
 #   docker compose --env-file backend/.env -f docker-compose.prod.yml up -d --build

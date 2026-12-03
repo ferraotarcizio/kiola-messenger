@@ -2,14 +2,14 @@
 
 ## Overview
 
-Two deployments that meet at one environment variable. Vercel builds `frontend/` and calls the backend at `NEXT_PUBLIC_API_BASE_URL`. The backend runs on one EC2 instance as a Docker Compose stack, with Caddy in front. Nothing in the application code changes, except the two scripts that held personal credentials and the way demo data is created.
+Two deployments that meet at one environment variable. Vercel builds `frontend/` and calls the backend at `NEXT_PUBLIC_API_BASE_URL`. The backend runs on one Ubuntu VPS as a Docker Compose stack, with Caddy in front. Nothing in the application code changes, except the two scripts that held personal credentials and the way demo data is created.
 
 ```text
 Browser ──HTTPS──> Vercel (Next.js)  ──server routes──┐
    │                                                   │  https://<API host>/api/v1
    └─────────────── CORS calls (login, register) ──────┤
                                                        v
-                    AWS EC2 m7i-flex.large (Ubuntu, x86_64, 2 vCPU, 8 GB)
+                    Ubuntu VPS (x86_64, 4 vCPU, 8 GB)
                     ┌──────────────────────────────────────────────┐
    80, 443 ───────> │ caddy ──> backend ──> db (pgvector)          │
                     │             │  └───> redis ──> worker, worker-ai,│
@@ -107,8 +107,7 @@ The ceilings add up to a little more than the machine, on purpose: the AI worker
 
 ## Network and firewall
 
-- AWS: one security group with ingress for TCP 22 (from the owner's IP), 80 and 443 only. An Elastic IP keeps the address.
-- Ubuntu on AWS has no host firewall rule that drops 80 or 443, so the security group is the firewall.
+- The provider's cloud firewall, when it has one, allows ingress for TCP 22, 80 and 443 only. Many VPS providers have none, and Ubuntu images have no host firewall rule that drops 80 or 443.
 - DuckDNS: the guide gives the update URL and a cron line that refreshes the address every 5 minutes, so a changed public IP is followed.
 
 ## Demo data
@@ -125,9 +124,9 @@ A Vercel preview URL is a different origin and is not allowed; only the producti
 
 ## Risks
 
-- **Credits.** The free plan pays the instance from credits ($100, and up to $100 more for five activities). An `m7i-flex.large` running until 29 January costs about $145 with disk and address, so the guide has the owner earn the extra credits first and upgrade to the paid plan before the credits end, or the account stops.
+- **Cost and verification.** The AWS free plan was tried first, but its account verification did not finish in time, so the stack moved to a VPS billed monthly. An 8 GB plan costs between about 9 and 50 US dollars a month depending on the provider, and must run until 29 January 2027. The guide says to choose monthly billing and to delete the server afterwards.
 - **Memory.** 8 GB is less than the sum of the service limits (see the memory budget). The mitigations are swap, `RAG_MODEL_RESIDENCY=single`, and the table of expected failures.
-- **Capacity.** A launch can fail with insufficient capacity in one availability zone. The guide says to choose another zone.
+- **Delivery time.** Some providers verify a new account before they deliver a server. The guide lists one that delivers at once as the alternative.
 - **First request after idle.** The first search after a quiet period loads the embedding model (a few seconds). This is the same as in development.
 - **Email.** The deployment has no SMTP, so the registration that sends a code does not complete. The demo accounts are the way in. The task that sends the email fails in the worker log and does not stop the API.
 - **DuckDNS** is a free service. If it is down at judging time the HTTPS name does not resolve. The guide keeps the IP as a way to check the VM directly.

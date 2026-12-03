@@ -2,11 +2,11 @@
 
 ## Introduction
 
-Kiola Messenger gets a public deployment that the Kiroween judges can open and test: the frontend on Vercel, and the backend on one AWS EC2 instance (free plan, region `eu-north-1`, `m7i-flex.large`, Ubuntu, x86_64, 2 vCPU, 8 GB) with Docker Compose. A reverse proxy (Caddy) is the only public entry of the VM and gets a free HTTPS certificate for a DuckDNS name. The stack is simple to start, restarts by itself, keeps its data in volumes, and keeps the database and the other internal services off the internet. A guide with every command takes a person from an empty VM to a running application. Demo accounts that are already verified replace the email registration for the judges.
+Kiola Messenger gets a public deployment that the Kiroween judges can open and test: the frontend on Vercel, and the backend on one Ubuntu VPS (x86_64, 4 vCPU, 8 GB; the AWS free plan was tried first and its account verification did not finish in time) with Docker Compose. A reverse proxy (Caddy) is the only public entry of the VM and gets a free HTTPS certificate for a DuckDNS name. The stack is simple to start, restarts by itself, keeps its data in volumes, and keeps the database and the other internal services off the internet. A guide with every command takes a person from an empty VM to a running application. Demo accounts that are already verified replace the email registration for the judges.
 
 ## Glossary
 
-- **VM**: the AWS EC2 Ubuntu instance that runs the backend stack.
+- **VM**: the Ubuntu VPS that runs the backend stack.
 - **Stack**: the services of `docker-compose.prod.yml`.
 - **Edge**: Caddy, the reverse proxy. It is the only service that publishes ports.
 - **API host**: the DuckDNS name of the VM, for example `kiola-messenger.duckdns.org`.
@@ -33,7 +33,7 @@ Kiola Messenger gets a public deployment that the Kiroween judges can open and t
 #### Acceptance Criteria
 
 1. `docker-compose.prod.yml` SHALL define the Edge, the API, the worker, the AI worker, the RAG worker, beat, PostgreSQL with pgvector, Redis and MinIO. It SHALL NOT define pgAdmin or Mailpit.
-2. THE images SHALL build for `linux/amd64` (the EC2 instance) and for `linux/arm64`, and every third-party image SHALL have an `arm64` variant.
+2. THE images SHALL build for `linux/amd64` (the VPS) and for `linux/arm64`, and every third-party image SHALL have an `arm64` variant.
 3. THE services SHALL run from the image built from the cloned repository. The code SHALL NOT be mounted from the host, so that a container always runs the code that was built.
 4. THE command `docker compose -f docker-compose.prod.yml up -d --build` SHALL bring the whole stack up from an empty VM that has the `.env` file, with the database migrated (Requirement 5).
 
@@ -46,7 +46,7 @@ Kiola Messenger gets a public deployment that the Kiroween judges can open and t
 1. THE Edge SHALL be the only service with published ports: 80 (certificate challenge and redirect to HTTPS) and 443.
 2. PostgreSQL, Redis, MinIO and every worker SHALL be reachable only inside the Docker network, with no published port. The API SHALL be reachable only through the Edge.
 3. THE Edge SHALL forward to the API and SHALL add the security headers `Strict-Transport-Security` and `X-Content-Type-Options`. It SHALL allow a request body large enough for a document upload (the limit of the API).
-4. THE guide SHALL open only ports 22, 80 and 443 in the AWS security group, and SHALL restrict port 22 to the owner's address.
+4. THE guide SHALL open only ports 22, 80 and 443 in the provider's cloud firewall when it has one, and SHALL say to restrict port 22 to the owner's address when it is known.
 
 ### Requirement 4: It stays up and keeps its data
 

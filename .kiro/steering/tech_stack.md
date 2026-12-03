@@ -30,4 +30,4 @@ Modular, containerized backend with a separately deployed web frontend. Designed
   - Twilio (Trial account, the only one prepared for live testing)
   - Vonage, Infobip and Telnyx (built from the documented payloads, no live or automated tests yet)
 - Docker / Docker Compose
-- Amazon Web Services (AWS) — hosting of the backend containers
+- One Ubuntu VPS (x86_64, 8 GB) — hosting of the backend containers
