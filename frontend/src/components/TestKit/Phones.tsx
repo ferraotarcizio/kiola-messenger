@@ -139,7 +139,7 @@ function Phone({ device, onOpenAnother }: PhoneProps) {
 
   return (
     <section aria-label={phoneLabel} className="flex flex-col gap-2">
-      <div className="flex h-[34rem] w-full flex-col overflow-hidden rounded-[2rem] border-8 border-secondary bg-white shadow-xl">
+      <div className="flex h-[38rem] w-full flex-col overflow-hidden rounded-[2rem] border-8 border-secondary bg-white shadow-xl">
         {/* Notch and header */}
         <div className="flex flex-col items-center bg-secondary pb-2">
           <span className="mb-1 h-1.5 w-16 rounded-full bg-neutral-700" aria-hidden="true" />
