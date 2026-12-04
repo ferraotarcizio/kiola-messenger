@@ -53,30 +53,59 @@ Every institution is isolated from the others: its contacts, groups, documents a
 
 ## How it works
 
-```mermaid
-flowchart LR
-    citizen(["Citizen's phone"]) -- "SMS reply" --> provider["SMS provider<br/>Twilio, Vonage, Infobip, Telnyx<br/>or the built-in Virtual provider"]
+flowchart TB
+    subgraph CITIZEN["01 · Citizen"]
+        A(["Citizen's phone"])
+    end
 
-    provider -- "Signed webhook" --> api["FastAPI webhook<br/>Verify signature"]
+    subgraph SMS["02 · SMS communication"]
+        B["SMS provider"]
+        P["Twilio · Vonage · Infobip<br/>Telnyx · Virtual SMS"]
+        P -.- B
+    end
 
-    api --> record["Record the message<br/>Handle STOP"]
+    subgraph KIOLA["03 · Kiola Messenger — AI processing"]
+        C["FastAPI webhook<br/>Signature verification"]
+        D["Message processing<br/>Campaign identification"]
+        E["Celery queue"]
+        F{"LLM with tool calling"}
+        G[("Approved documents<br/>Hybrid RAG · pgvector")]
+        C --> D --> E --> F
+        F -- "Search" --> G
+        G -- "Retrieved information" --> F
+    end
 
-    record -- "Celery queue" --> worker["AI worker"]
+    subgraph RESPONSE["04 · Response management"]
+        H["Send SMS answer"]
+        I["Escalate to<br/>human assistance"]
+        J["Remain silent"]
+        K["Operator inbox"]
+        I --> K
+    end
 
-    worker --> llm{"LLM with tool calling"}
+    A -- "SMS question" --> B
+    B -- "Signed webhook" --> C
+    F --> H
+    F --> I
+    F --> J
+    H --> B
+    K -- "Human response" --> B
+    B -- "SMS reply" --> A
 
-    llm -- "Search approved documents" --> search[("PostgreSQL + pgvector<br/>Hybrid search")]
+    classDef citizen fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px;
+    classDef sms fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px;
+    classDef backend fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:2px;
+    classDef ai fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px;
+    classDef human fill:#FFEDD5,stroke:#EA580C,color:#7C2D12,stroke-width:2px;
+    classDef silent fill:#E2E8F0,stroke:#64748B,color:#334155,stroke-width:1.5px;
 
-    search -- "Retrieved information" --> llm
-
-    llm -- "Send answer" --> provider
-
-    llm -- "Escalate to human assistance" --> inbox["Operator inbox<br/>with escalation note"]
-
-    llm -- "Remain silent" --> end1(["No reply"])
-
-    provider -- "SMS answer" --> citizen
-```
+    class A citizen;
+    class B,P sms;
+    class C,D,E backend;
+    class F,G ai;
+    class H backend;
+    class I,K human;
+    class J silent;
 
 
 ### Architectural design principles
