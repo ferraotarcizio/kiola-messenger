@@ -53,6 +53,7 @@ Every institution is isolated from the others: its contacts, groups, documents a
 
 ## How it works
 
+```mermaid
 flowchart TB
     subgraph CITIZEN["01 · Citizen"]
         A(["Citizen's phone"])
@@ -70,6 +71,7 @@ flowchart TB
         E["Celery queue"]
         F{"LLM with tool calling"}
         G[("Approved documents<br/>Hybrid RAG · pgvector")]
+
         C --> D --> E --> F
         F -- "Search" --> G
         G -- "Retrieved information" --> F
@@ -80,18 +82,22 @@ flowchart TB
         I["Escalate to<br/>human assistance"]
         J["Remain silent"]
         K["Operator inbox"]
+
         I --> K
     end
 
     A -- "SMS question" --> B
     B -- "Signed webhook" --> C
+
     F --> H
     F --> I
     F --> J
+
     H --> B
     K -- "Human response" --> B
     B -- "SMS reply" --> A
 
+    %% Visual styling
     classDef citizen fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px;
     classDef sms fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px;
     classDef backend fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:2px;
@@ -106,7 +112,7 @@ flowchart TB
     class H backend;
     class I,K human;
     class J silent;
-
+```
 
 ### Architectural design principles
 
